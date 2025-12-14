@@ -1,53 +1,81 @@
 import { AppLayout } from "@/components/layout/AppLayout";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { SEED_CONTENT, SEED_IDEAS } from "@/lib/mock-data";
-import { Filter, MoreHorizontal, PenTool, Plus, Sparkles, Lightbulb, Copy, CalendarPlus } from "lucide-react";
+import { Filter, MoreHorizontal, PenTool, Plus, Sparkles, Lightbulb, Copy, CalendarPlus, Trash2, Edit } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from "@/components/ui/sheet";
+import { useState } from "react";
+import { toast } from "@/hooks/use-toast";
 
 export default function ContentStudio() {
+  const [ideas, setIdeas] = useState(SEED_IDEAS);
+  const [isIdeaDrawerOpen, setIsIdeaDrawerOpen] = useState(false);
+  const [newIdea, setNewIdea] = useState({ title: "", description: "", channel: "instagram", language: "English" });
+
+  const handleAddIdea = () => {
+    const idea = {
+        id: Math.random().toString(),
+        title: newIdea.title,
+        description: newIdea.description,
+        channel: [newIdea.channel],
+        language: newIdea.language,
+        tags: ["new"]
+    };
+    setIdeas([idea, ...ideas]);
+    setIsIdeaDrawerOpen(false);
+    toast({ title: "Idea Added", description: "New content idea saved successfully." });
+  };
+
+  const handleDeleteIdea = (id: string) => {
+    setIdeas(ideas.filter(i => i.id !== id));
+    toast({ title: "Idea Deleted", description: "Idea removed from your list." });
+  };
+
   return (
     <AppLayout>
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-bold font-display tracking-tight">Content Studio</h2>
+            <h2 className="text-3xl font-bold font-display tracking-tight text-white">Content Studio</h2>
             <p className="text-muted-foreground mt-1">Manage your ideas, generation, and library.</p>
           </div>
         </div>
 
         <Tabs defaultValue="generate" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 max-w-[400px]">
-            <TabsTrigger value="ideas">Ideas</TabsTrigger>
-            <TabsTrigger value="generate">Generate</TabsTrigger>
-            <TabsTrigger value="library">Library</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3 max-w-[400px] bg-white/5">
+            <TabsTrigger value="ideas" className="data-[state=active]:bg-purple-600 data-[state=active]:text-white">Ideas</TabsTrigger>
+            <TabsTrigger value="generate" className="data-[state=active]:bg-purple-600 data-[state=active]:text-white">Generate</TabsTrigger>
+            <TabsTrigger value="library" className="data-[state=active]:bg-purple-600 data-[state=active]:text-white">Library</TabsTrigger>
           </TabsList>
 
           {/* IDEAS TAB */}
           <TabsContent value="ideas" className="mt-6 space-y-6">
              <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold">Content Ideas</h3>
-                <Button size="sm"><Plus className="w-4 h-4 mr-2"/> Add Idea</Button>
+                <h3 className="text-lg font-semibold text-white">Content Ideas</h3>
+                <Button size="sm" onClick={() => setIsIdeaDrawerOpen(true)} className="bg-white text-black hover:bg-gray-200"><Plus className="w-4 h-4 mr-2"/> Add Idea</Button>
              </div>
              
              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {SEED_IDEAS.map(idea => (
-                    <Card key={idea.id} className="cursor-pointer hover:border-primary/50 transition-colors">
+                {ideas.map(idea => (
+                    <Card key={idea.id} className="cursor-pointer bg-white/5 border-white/10 hover:border-purple-500/50 transition-colors group">
                         <CardHeader className="pb-2">
                             <div className="flex justify-between items-start">
-                                <Badge variant="outline" className="mb-2 bg-yellow-50 text-yellow-700 border-yellow-200">{idea.offerTag || "General"}</Badge>
-                                <Button variant="ghost" size="icon" className="h-6 w-6"><MoreHorizontal className="w-4 h-4"/></Button>
+                                <Badge variant="outline" className="mb-2 bg-yellow-500/10 text-yellow-500 border-yellow-500/20">{idea.offerTag || "General"}</Badge>
+                                <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-white" onClick={(e) => { e.stopPropagation(); handleDeleteIdea(idea.id); }}>
+                                    <Trash2 className="w-4 h-4"/>
+                                </Button>
                             </div>
-                            <CardTitle className="text-base">{idea.title}</CardTitle>
+                            <CardTitle className="text-base text-white">{idea.title}</CardTitle>
                         </CardHeader>
                         <CardContent>
                             <p className="text-sm text-muted-foreground mb-4">{idea.description}</p>
                             <div className="flex flex-wrap gap-2">
-                                {idea.tags.map(tag => <Badge key={tag} variant="secondary" className="text-[10px]">{tag}</Badge>)}
+                                {idea.tags.map(tag => <Badge key={tag} variant="secondary" className="text-[10px] bg-white/10 text-gray-300 hover:bg-white/20">{tag}</Badge>)}
                             </div>
                         </CardContent>
                         <CardFooter className="pt-0 text-xs text-muted-foreground flex gap-2">
@@ -55,12 +83,67 @@ export default function ContentStudio() {
                         </CardFooter>
                     </Card>
                 ))}
-                
-                <Card className="border-dashed flex flex-col items-center justify-center p-6 text-muted-foreground hover:bg-accent/50 cursor-pointer min-h-[200px]">
-                    <Lightbulb className="w-8 h-8 mb-2 opacity-50"/>
-                    <p>Add new idea</p>
-                </Card>
              </div>
+
+             {/* Add Idea Drawer */}
+             <Sheet open={isIdeaDrawerOpen} onOpenChange={setIsIdeaDrawerOpen}>
+                <SheetContent className="bg-black border-l border-white/10 text-white">
+                    <SheetHeader>
+                        <SheetTitle className="text-white">Add New Idea</SheetTitle>
+                        <SheetDescription>Capture a thought for your next post.</SheetDescription>
+                    </SheetHeader>
+                    <div className="space-y-4 py-6">
+                        <div className="space-y-2">
+                            <Label>Title</Label>
+                            <Input 
+                                className="bg-white/5 border-white/10" 
+                                placeholder="e.g. Diwali Flash Sale" 
+                                value={newIdea.title}
+                                onChange={(e) => setNewIdea({...newIdea, title: e.target.value})}
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Description</Label>
+                            <Textarea 
+                                className="bg-white/5 border-white/10" 
+                                placeholder="What's this idea about?"
+                                value={newIdea.description}
+                                onChange={(e) => setNewIdea({...newIdea, description: e.target.value})}
+                            />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label>Channel</Label>
+                                <select 
+                                    className="w-full p-2 rounded bg-black border border-white/10 text-white text-sm"
+                                    value={newIdea.channel}
+                                    onChange={(e) => setNewIdea({...newIdea, channel: e.target.value})}
+                                >
+                                    <option value="instagram">Instagram</option>
+                                    <option value="whatsapp">WhatsApp</option>
+                                    <option value="linkedin">LinkedIn</option>
+                                </select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Language</Label>
+                                <select 
+                                    className="w-full p-2 rounded bg-black border border-white/10 text-white text-sm"
+                                    value={newIdea.language}
+                                    onChange={(e) => setNewIdea({...newIdea, language: e.target.value})}
+                                >
+                                    <option>English</option>
+                                    <option>Hinglish</option>
+                                    <option>Hindi</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <SheetFooter>
+                        <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white" onClick={handleAddIdea}>Save Idea</Button>
+                    </SheetFooter>
+                </SheetContent>
+             </Sheet>
+
           </TabsContent>
 
           {/* GENERATE TAB */}
@@ -68,15 +151,15 @@ export default function ContentStudio() {
             <div className="grid lg:grid-cols-3 gap-6">
                 
                 {/* Input Panel */}
-                <Card className="lg:col-span-1 h-fit">
+                <Card className="lg:col-span-1 h-fit bg-white/5 border-white/10">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Sparkles className="w-5 h-5 text-indigo-600"/> AI Generator</CardTitle>
+                        <CardTitle className="flex items-center gap-2 text-white"><Sparkles className="w-5 h-5 text-purple-400"/> AI Generator</CardTitle>
                         <CardDescription>Create commerce-focused content.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
-                            <Label>Content Type</Label>
-                            <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                            <Label className="text-gray-300">Content Type</Label>
+                            <select className="flex h-10 w-full rounded-md border border-white/10 bg-black px-3 py-2 text-sm text-white focus:ring-purple-500">
                                 <option>Product Post</option>
                                 <option>Offer / Promo</option>
                                 <option>Testimonial</option>
@@ -86,44 +169,44 @@ export default function ContentStudio() {
                             </select>
                         </div>
                         <div className="space-y-2">
-                            <Label>Channel</Label>
+                            <Label className="text-gray-300">Channel</Label>
                             <div className="flex gap-2">
-                                <Badge variant="outline" className="cursor-pointer bg-primary/10 border-primary text-primary">Instagram</Badge>
-                                <Badge variant="outline" className="cursor-pointer hover:bg-muted">WhatsApp</Badge>
-                                <Badge variant="outline" className="cursor-pointer hover:bg-muted">LinkedIn</Badge>
+                                <Badge variant="outline" className="cursor-pointer bg-purple-500/20 border-purple-500 text-purple-300 hover:bg-purple-500/30">Instagram</Badge>
+                                <Badge variant="outline" className="cursor-pointer hover:bg-white/10 border-white/10 text-gray-400">WhatsApp</Badge>
+                                <Badge variant="outline" className="cursor-pointer hover:bg-white/10 border-white/10 text-gray-400">LinkedIn</Badge>
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <Label>Language</Label>
-                            <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                            <Label className="text-gray-300">Language</Label>
+                            <select className="flex h-10 w-full rounded-md border border-white/10 bg-black px-3 py-2 text-sm text-white focus:ring-purple-500">
                                 <option>English</option>
                                 <option>Hinglish</option>
                                 <option>Hindi</option>
                             </select>
                         </div>
                         <div className="space-y-2">
-                            <Label>Instructions / Topic</Label>
-                            <Textarea placeholder="e.g. Promote our new Vitamin C serum for glow..." className="min-h-[100px]" />
+                            <Label className="text-gray-300">Instructions / Topic</Label>
+                            <Textarea placeholder="e.g. Promote our new Vitamin C serum for glow..." className="min-h-[100px] bg-black border-white/10 text-white placeholder:text-gray-600" />
                         </div>
-                        <Button className="w-full bg-indigo-600 hover:bg-indigo-700">Generate Content</Button>
+                        <Button className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg shadow-purple-900/20 border-0">Generate Content</Button>
                     </CardContent>
                 </Card>
 
                 {/* Output Panel (Mock) */}
                 <div className="lg:col-span-2 space-y-4">
-                     <Card className="border-indigo-100 dark:border-indigo-900 bg-indigo-50/20">
+                     <Card className="border-purple-500/30 bg-purple-500/5 shadow-[0_0_20px_rgba(168,85,247,0.05)]">
                         <CardHeader className="flex flex-row items-center justify-between pb-2">
                             <div className="space-y-1">
-                                <CardTitle className="text-base">Option 1: Engaging Hook</CardTitle>
-                                <CardDescription>Optimized for Instagram • Hinglish</CardDescription>
+                                <CardTitle className="text-base text-white">Option 1: Engaging Hook</CardTitle>
+                                <CardDescription className="text-purple-300">Optimized for Instagram • Hinglish</CardDescription>
                             </div>
                             <div className="flex gap-2">
-                                <Button variant="ghost" size="icon"><Copy className="w-4 h-4"/></Button>
-                                <Button variant="ghost" size="icon"><CalendarPlus className="w-4 h-4"/></Button>
+                                <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white"><Copy className="w-4 h-4"/></Button>
+                                <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white"><CalendarPlus className="w-4 h-4"/></Button>
                             </div>
                         </CardHeader>
                         <CardContent>
-                            <div className="bg-background border rounded-md p-4 text-sm whitespace-pre-wrap">
+                            <div className="bg-black/50 border border-white/10 rounded-md p-4 text-sm whitespace-pre-wrap text-gray-200 font-mono">
                                 Want that festive glow? ✨{"\n\n"}
                                 Diwali aa rahi hai and your skin needs some love! 🪔 Our Vitamin C Serum is packed with pure goodness to give you that instant radiance.{"\n\n"}
                                 ✅ 100% Natural{"\n"}
@@ -134,32 +217,32 @@ export default function ContentStudio() {
                             </div>
                         </CardContent>
                         <CardFooter className="flex justify-end gap-2">
-                            <Button variant="outline" size="sm">Edit</Button>
-                            <Button size="sm">Save to Library</Button>
+                            <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5 text-gray-300">Edit</Button>
+                            <Button size="sm" className="bg-white text-black hover:bg-gray-200">Save to Library</Button>
                         </CardFooter>
                      </Card>
 
-                     <Card>
+                     <Card className="bg-white/5 border-white/10">
                         <CardHeader className="flex flex-row items-center justify-between pb-2">
                             <div className="space-y-1">
-                                <CardTitle className="text-base">Option 2: Direct Benefit</CardTitle>
+                                <CardTitle className="text-base text-white">Option 2: Direct Benefit</CardTitle>
                                 <CardDescription>Optimized for Instagram • Hinglish</CardDescription>
                             </div>
                             <div className="flex gap-2">
-                                <Button variant="ghost" size="icon"><Copy className="w-4 h-4"/></Button>
-                                <Button variant="ghost" size="icon"><CalendarPlus className="w-4 h-4"/></Button>
+                                <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white"><Copy className="w-4 h-4"/></Button>
+                                <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white"><CalendarPlus className="w-4 h-4"/></Button>
                             </div>
                         </CardHeader>
                         <CardContent>
-                            <div className="bg-background border rounded-md p-4 text-sm whitespace-pre-wrap">
+                            <div className="bg-black/50 border border-white/10 rounded-md p-4 text-sm whitespace-pre-wrap text-gray-200 font-mono">
                                 Dull skin? Not anymore. 🙅‍♀️{"\n\n"}
                                 Try the Lumina Vitamin C Serum today. Sirf 2 weeks mein dekho difference!{"\n\n"}
                                 Shop now at lumina.in 🛒
                             </div>
                         </CardContent>
                          <CardFooter className="flex justify-end gap-2">
-                            <Button variant="outline" size="sm">Edit</Button>
-                            <Button size="sm">Save to Library</Button>
+                            <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5 text-gray-300">Edit</Button>
+                            <Button size="sm" className="bg-white text-black hover:bg-gray-200">Save to Library</Button>
                         </CardFooter>
                      </Card>
                 </div>
@@ -169,29 +252,29 @@ export default function ContentStudio() {
           {/* LIBRARY TAB */}
           <TabsContent value="library" className="mt-6">
              <div className="flex gap-2 mb-4">
-                <Button variant="outline" size="sm"><Filter className="w-4 h-4 mr-2"/> Filter</Button>
-                <Input className="max-w-[300px] h-9" placeholder="Search library..."/>
+                <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5 text-gray-300"><Filter className="w-4 h-4 mr-2"/> Filter</Button>
+                <Input className="max-w-[300px] h-9 bg-black border-white/10 text-white placeholder:text-gray-600" placeholder="Search library..."/>
              </div>
 
              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {SEED_CONTENT.map((item) => (
-                    <Card key={item.id} className="group hover:shadow-md transition-all cursor-pointer">
+                    <Card key={item.id} className="group bg-white/5 border-white/10 hover:border-purple-500/50 transition-all cursor-pointer">
                     <CardHeader className="p-4 pb-2 flex flex-row items-start justify-between space-y-0">
-                        <Badge variant="secondary" className="capitalize">{item.channel}</Badge>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
+                        <Badge variant="secondary" className="capitalize bg-white/10 text-gray-300">{item.channel}</Badge>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-white">
                         <MoreHorizontal className="w-4 h-4" />
                         </Button>
                     </CardHeader>
                     <CardContent className="p-4 pt-2 space-y-3">
                         <div className="flex justify-between items-start">
-                             <h3 className="font-medium line-clamp-1">{item.title}</h3>
-                             {item.type && <Badge variant="outline" className="text-[10px]">{item.type}</Badge>}
+                             <h3 className="font-medium line-clamp-1 text-white">{item.title}</h3>
+                             {item.type && <Badge variant="outline" className="text-[10px] border-white/20 text-gray-400">{item.type}</Badge>}
                         </div>
-                        <p className="text-sm text-muted-foreground line-clamp-3 bg-muted/30 p-2 rounded-md italic">
+                        <p className="text-sm text-gray-400 line-clamp-3 bg-black/30 p-2 rounded-md italic border border-white/5">
                         "{item.content}"
                         </p>
                         <div className="flex items-center justify-between text-xs text-muted-foreground pt-2">
-                        <span className={item.status === 'published' ? 'text-green-600 font-medium' : item.status === 'scheduled' ? 'text-blue-600 font-medium' : ''}>
+                        <span className={item.status === 'published' ? 'text-green-400 font-medium' : item.status === 'scheduled' ? 'text-blue-400 font-medium' : ''}>
                             {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
                         </span>
                         <span>{item.language}</span>

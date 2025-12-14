@@ -1,0 +1,53 @@
+1. UX Audit & Fixes
+
+1.1 Onboarding & Authentication
+	•	Sign‑up/Login – make sure email/password and magic‑link login screens have validation and error messages.
+	•	Workspace Creation – after login, check if the user has an existing workspace; if not, prompt to create a workspace (owner) or join an existing one.
+	•	Multi‑step onboarding wizard – persist state across steps and provide clear progress indicators:
+	1.	Brand Basics (name, website, description, industry, locations)
+	2.	Products & Offers (top products/services, offers, price range, differentiator)
+	3.	Customers & Channels (ICP, languages, channels including WhatsApp, blog)
+	4.	Brand Voice (paste samples or adjust tone sliders)
+	5.	Confirmation & First Actions (summarise choices and suggest next actions)
+	•	Redirect users to the Dashboard once onboarding is complete; if they return later, skip onboarding.
+
+1.2 Layout & Navigation
+	•	Use a persistent left sidebar with: Dashboard (Today), Brand & Tone, Content Studio, Planner, Lead Inbox, Insights, and Settings/Billing.  Each link should navigate to its own route (/dashboard, /brand, etc.).
+	•	Use a top bar for workspace switching and user menu.  Show the current workspace name and allow quick switching (future multi‑workspace support).
+	•	Make sure the layout collapses gracefully on mobile – collapse the sidebar into a drawer and maintain the top bar for navigation.
+
+1.3 Dashboard (Today)
+	•	Show priority action cards based on simple rules: e.g., if no scheduled posts, show “Plan your next 7 days”; if leads exist, show “Respond to high‑intent leads”; if no posts generated, show “Generate your first 10 product posts”. Each card should link to the relevant page.
+	•	Provide content summary: number of posts scheduled this week and number published (seed or real counts), plus a small list of upcoming scheduled posts.
+	•	Show leads summary: count of new leads and high‑intent leads, with a CTA to the Lead Inbox.
+	•	Offer an insight teaser: a simple text like “Instagram promos are driving most inquiries this week” (mock for now).  Use icons for quick visual cues.
+
+1.4 Brand & Tone
+	•	Two tabs: Brand Profile and Tone Profile.
+	•	Brand Profile form should be pre‑filled from onboarding, with editable fields (brand name, description, industry, locations, top products, price range, differentiator).  Provide save button with success messages.
+	•	Tone Profile should show either the uploaded samples or the selected tone slider values.  Allow uploading more samples and adjusting sliders.  Store these as ToneProfile and ToneSample records.
+
+1.5 Content Studio
+	•	Organise into Ideas, Generate, and Library.
+	•	Ideas – list existing content ideas; create new ones with title, description, product/offer tags, target channels, target language, and optional tags (promo, launch, testimonial, FAQ, etc.).  Provide edit and delete actions.
+	•	Generate – stub AI generation.  Users can select an idea, choose channel(s) and language, pick the content type (product post, testimonial, FAQ, WhatsApp broadcast, blog, etc.), and add optional instructions.  Submit should call the AI (DeepSeek) and show results.  Allow editing and provide two buttons: Save to Library and Send to Planner.
+	•	Library – display all content items (draft, scheduled, published).  Provide filters by channel, language, status, and a search bar.  Each item has an edit drawer where users can adjust the title, body, hashtags, channel, and status.
+
+1.6 Planner
+	•	Provide a calendar view (default Week; optional Month).  Each day shows the count of scheduled posts with small tags for channel and language.
+	•	Schedule content – button to open a modal listing draft items from the library.  Allow selecting items, choosing date/time, confirming channel and language, then saving as a ScheduleEntry.
+	•	Edit scheduled entry – clicking an entry opens a drawer with content text, scheduled time, channel, and actions: reschedule, unschedule (move back to drafts), or mark as posted (for cron later).  Future integration with social APIs can be added later.
+
+1.7 Lead Inbox
+	•	List view with columns: platform, excerpt, language, intent (Low/Medium/High), and created date.  Provide filters by status (New/Replied/Ignored) and intent.
+	•	When clicking a lead, open a detail panel showing full text, platform, language, classification fields (type: question/price query/complaint, intent level), and a suggested reply field.  Provide Mark Replied and Mark Ignored buttons.  For AI suggestions, call DeepSeek.
+
+1.8 Insights
+	•	Use summary cards: total posts this month, best performing channel, average engagement (mocked data from PerformanceSnapshot).
+	•	Show top content table with columns: Title, Channel, Date, Score (mock).  Seed this with sample data.
+	•	Provide recommendation list (rule‑based or static) to drive next actions: “Plan 2 offers this week”, “WhatsApp replies increase conversions; add reply templates”.
+
+1.9 Settings & Billing
+	•	Profile Settings – update name, email, password.  Use multi‑step or drawers for password changes.
+	•	Workspace Settings – update brand name, timezone, primary language, and upload logo (place a file upload placeholder for now).  Save changes with feedback.
+	•	Billing – add a pricing card explaining Free vs Pro plan.  Add a button to Upgrade to Pro (which triggers payment flow).  After the subscription is upgraded, reflect it in the UI (e.g., highlight Pro plan).
