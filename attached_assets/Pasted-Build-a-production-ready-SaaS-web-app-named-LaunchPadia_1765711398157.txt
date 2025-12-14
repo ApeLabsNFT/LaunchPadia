@@ -1,0 +1,110 @@
+Build a production-ready SaaS web app named LaunchPadia.
+
+Positioning:
+LaunchPadia is a multilingual growth workspace for Indian founders, SMBs, creators, and agencies. It helps them onboard their brand (in any Indian language), generate content, plan and schedule posts, discover inbound leads (mock for MVP), and see simple performance insights (demo for MVP). WhatsApp-first workflows included.
+
+Tech stack (opinionated, scalable):
+- Next.js 14+ (App Router) + TypeScript
+- TailwindCSS + shadcn/ui (Radix) for UI
+- PostgreSQL + Prisma ORM
+- Auth.js (NextAuth v5):
+  - Credentials (email + password)
+  - Magic link login via Resend (Email provider)
+- Zod + React Hook Form for forms and validation
+- Use Server Actions for CRUD; use Route Handlers only where necessary
+
+Core requirements:
+- Browser-based, mobile responsive UI (desktop-first but fully usable on mobile)
+- Protect all app routes with auth middleware
+- Workspace model with roles:
+  - WorkspaceMember role: owner, member
+  - Scope all data reads/writes by workspaceId
+- Multilingual-ready:
+  - Store user preferred UI language (default English)
+  - All content fields must support Unicode + code-mixed text
+- Timezone-aware scheduling:
+  - Store scheduledAt in UTC
+  - Workspace has timezone (default Asia/Kolkata), convert for display
+
+Database models (Prisma):
+User, Workspace, WorkspaceMember
+BrandProfile, ToneProfile, ToneSample
+ContentIdea, ContentItem
+ChannelAccount
+ScheduleEntry
+Lead
+PerformanceSnapshot
+
+App screens and flows:
+1) Auth & entry:
+- Sign up / Login
+- Forgot/reset password
+- Magic link login
+- After login:
+  - If user has no workspace -> Create/Join workspace -> Onboarding
+  - Else -> Dashboard (“Today”)
+
+2) Onboarding wizard (multi-step, persisted):
+Step 1 Basic Brand Details:
+- brand name, website optional, what do you sell, industry select, target locations
+Step 2 Audience & Offers:
+- ICP paragraph, top offers list, positioning (budget/mid/premium)
+Step 3 Languages & Channels:
+- primary language, secondary languages multi-select
+- channels: LinkedIn, Instagram, Facebook, WhatsApp, Blog/Website
+- checkbox: allow code-mixed content
+Step 4 Tone Setup:
+- Option A: paste 3–10 samples (store as ToneSample)
+- Option B: tone sliders: formal/informal, playful/serious, storytelling/direct, minimal emojis/emoji-friendly
+Step 5 Confirmation + First Actions cards
+On completion -> Dashboard Today
+
+3) Main layout:
+- Left sidebar navigation + Top bar (workspace switcher placeholder, user menu)
+Nav: Dashboard (Today), Brand & Tone, Content Studio, Planner, Lead Inbox, Insights, Settings/Billing
+
+4) Page specs:
+- Dashboard Today:
+  - Priority actions cards (rule-based)
+  - Content summary: scheduled this week, published this week (mock counters ok)
+  - Upcoming scheduled posts list
+  - Leads summary count + CTA
+  - Insights teaser (demo)
+- Brand & Tone:
+  - Tabs: Brand Profile (editable) / Tone Profile (editable + samples list)
+  - Fields from onboarding + brand one-liner + tagline
+- Content Studio:
+  - Ideas CRUD + tags + filters
+  - Generate: stub generation (template outputs), edit inline, save to library, send to planner
+  - Library: content items list with filters + edit drawer
+- Planner:
+  - Week and Month toggle calendar
+  - Schedule content from library (modal)
+  - ScheduleEntry CRUD + drawer edit/unschedule
+  - No social posting integration in MVP
+- Lead Inbox:
+  - List + detail panel
+  - Fields: platform, text, language, type, intent, status, sourceUrl, suggestedReply
+  - Actions: mark replied / ignored, copy reply
+  - Seed demo leads
+- Insights:
+  - Summary cards, top content table (mock score), recommendations (static/rule-based)
+  - Store demo snapshots in PerformanceSnapshot
+- Settings/Billing:
+  - Profile settings (name/email/password change placeholder)
+  - Workspace settings: logo upload placeholder, brand name, timezone, primary language
+  - Billing shell: Free/Pro placeholder
+
+Seed data:
+- Create a seeded workspace with completed onboarding:
+  - BrandProfile + ToneProfile + 5 ToneSamples
+  - 5 content ideas, 10 content items (mix of channels/languages)
+  - 6 schedule entries (this week)
+  - 8 leads
+  - 2 performance snapshots
+
+Deliverables:
+- Clean project structure (lib/, server/, components/, app/)
+- Prisma schema + migrations + seed script
+- Route protection + workspace authorization utilities
+- Responsive UI with consistent typography and spacing
