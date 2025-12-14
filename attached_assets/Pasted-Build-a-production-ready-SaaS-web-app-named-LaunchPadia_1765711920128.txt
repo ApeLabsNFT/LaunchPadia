@@ -1,0 +1,175 @@
+Build a production-ready SaaS web app named LaunchPadia.
+
+Core positioning:
+LaunchPadia is an India-first, multilingual growth workspace for D2C businesses and SMB brands. It helps a brand onboard its business profile (in any Indian language), generate commerce-focused content, plan and schedule posts, manage inbound leads (WhatsApp/Instagram/FB/LinkedIn inquiries), and view simple performance insights. WhatsApp-first is mandatory.
+
+Tech stack:
+- Next.js 14+ (App Router) + TypeScript
+- TailwindCSS + shadcn/ui
+- PostgreSQL + Prisma ORM
+- Auth.js (NextAuth v5): email/password + magic link (Resend)
+- Zod + React Hook Form
+- Prefer Server Actions for CRUD
+
+Non-functional requirements:
+- Fully browser-based, mobile responsive
+- Auth middleware to protect all app routes
+- Workspace model with roles: owner, member
+- All data scoped by workspaceId (enforced in server actions)
+- Unicode-ready content fields; support Hindi/English/code-mixed
+- Timezone-aware scheduling (store UTC, show in workspace timezone default Asia/Kolkata)
+- Input validation + basic security best practices
+
+Primary use-cases to optimize for:
+- Brand onboarding for D2C/SMB
+- Product/offer-led content generation (promos, launches, testimonials, FAQs, UGC prompts, festival offers)
+- Lead capture and triage (inquiries and purchase intent)
+- Simple planning and performance summaries
+
+Database models (Prisma):
+User, Workspace, WorkspaceMember
+BrandProfile, ToneProfile, ToneSample
+ContentIdea, ContentItem
+ChannelAccount
+ScheduleEntry
+Lead
+PerformanceSnapshot
+
+Onboarding wizard (multi-step, persisted):
+Step 1 – Brand Basics
+- Brand name
+- Website optional
+- What do you sell? (short description)
+- Industry select list: D2C (beauty, fashion, food, wellness), restaurant, salon, coaching, services, real estate, local retail, tech SaaS, agency
+- Target locations (city/state/region free text + suggestions)
+
+Step 2 – Products, Offers & Positioning (commerce-first)
+- Top products / services (list)
+- Top 2–3 offers currently running or planned (list)
+- Price range / positioning: budget, mid, premium
+- Key differentiator (short)
+
+Step 3 – Customers & Channels
+- Ideal customer profile paragraph
+- Primary language + secondary languages
+- Channels: Instagram, Facebook, WhatsApp, LinkedIn, Website/Blog
+- Checkbox: open to code-mixed content (Hinglish etc.)
+
+Step 4 – Brand Voice (Tone)
+- Option A: paste 3–10 customer messages / brand captions / WhatsApp replies (ToneSamples)
+- Option B: tone sliders: formal↔informal, playful↔serious, storytelling↔direct, minimal emojis↔emoji-friendly
+- Store as ToneProfile + ToneSamples
+
+Step 5 – Confirmation + First Actions
+- Summary: brand one-liner, ICP, channels, languages, tone
+- First action cards focused on D2C:
+  - “Generate 10 product posts”
+  - “Create a WhatsApp reply bank”
+  - “Plan next 7 days promo calendar”
+Redirect to Dashboard Today
+
+Main layout:
+- Sidebar + top bar (workspace switcher placeholder, user menu)
+Nav: Dashboard (Today), Brand & Tone, Content Studio, Planner, Lead Inbox, Insights, Settings/Billing
+
+Page specs:
+
+Dashboard Today (D2C-focused):
+- Priority actions (rule-based):
+  - If no scheduled posts -> “Plan your next 7 days”
+  - If no WhatsApp reply bank content -> “Create WhatsApp reply bank”
+  - If leads exist -> “Respond to high-intent leads”
+- Content summary:
+  - Scheduled this week count
+  - Published this week count (mock counters ok)
+  - Upcoming scheduled posts list (channel + time)
+- Leads summary:
+  - New leads count and High-intent count
+- Insights teaser:
+  - Non-technical statement like “Instagram promos are driving most inquiries this week” (demo)
+
+Brand & Tone:
+- Tabs: Brand Profile and Tone Profile
+- Editable fields from onboarding + Brand one-liner + Tagline
+- Tone sliders + list of samples with add/edit
+
+Content Studio (commerce-first):
+Tabs: Ideas, Generate, Library
+
+Ideas:
+- Add content ideas with:
+  - Title + description
+  - Offer/product tag (text)
+  - Target channel(s)
+  - Target language
+  - Tags: promo, new launch, testimonial, FAQ, behind-the-scenes, festival offer, comparison, how-to
+- Filter by tag/channel/language
+
+Generate (AI stub, commerce templates):
+Inputs:
+- Select idea optional
+- Select channel(s)
+- Select language from workspace languages
+- Content type: Product post, Offer post, Testimonial post, FAQ post, Reel caption, Carousel outline, WhatsApp broadcast, WhatsApp reply template, Blog
+- Instructions text area
+Output:
+- Generated items with title/hook, body, hashtags optional
+Actions:
+- Edit inline
+- Save to Library
+- Send to Planner
+
+Library:
+- List content items with filters:
+  - Channel, Language, Status (draft/scheduled/published)
+- Drawer edit for content + metadata
+
+Planner:
+- Week + Month calendar toggle
+- Schedule from Library:
+  - pick items, set date/time, confirm channel
+- ScheduleEntry: contentItemId, scheduledAt UTC, channel, status scheduled/posted/cancelled
+- Drawer edit/unschedule
+
+Lead Inbox (purchase-intent oriented):
+- Lead list fields:
+  - Platform (WhatsApp/Instagram/Facebook/LinkedIn)
+  - Excerpt
+  - Language
+  - Intent (Low/Medium/High)
+  - Created date
+- Detail panel:
+  - Full text + source URL
+  - Type: question, interest, price query, complaint, availability
+  - Suggested reply field (manual/placeholder)
+  - Actions: Mark Replied, Mark Ignored, Copy reply
+
+Insights (demo but integration-ready):
+- Summary cards:
+  - Posts published this month
+  - Best performing channel
+  - Average engagement per post (mock)
+- Top content table (mock score)
+- Recommendations (rule-based):
+  - “Plan 2 offer posts per week”
+  - “WhatsApp replies reduce drop-offs; add reply templates”
+
+Settings/Billing:
+- Profile settings shell
+- Workspace settings: logo upload placeholder, timezone, primary language
+- Billing shell (Free/Pro placeholders)
+
+Seed data (must feel like a D2C brand):
+- Seed one workspace with completed onboarding for a sample D2C brand
+- 5 commerce-focused ideas (promo, launch, testimonial, FAQ)
+- 10 content items across Instagram/WhatsApp/Facebook
+- 6 schedule entries for the current week
+- 8 leads including price queries and availability questions
+- 2 performance snapshots
+
+Deliverables:
+- Full codebase
+- Prisma schema + migrations + seed
+- Responsive UI
+- Clean folder structure: app/, components/, lib/, server/, prisma/
+- Workspace-scoped authorization helpers used everywhere

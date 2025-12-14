@@ -60,7 +60,7 @@ export default function BrandTone() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label>Ideal Customer Profile (ICP)</Label>
-                  <Textarea className="min-h-[80px]" defaultValue="Founders, SMB owners, and creators in India who want to grow their online presence but lack time or expertise." />
+                  <Textarea className="min-h-[80px]" defaultValue={BRAND_PROFILE.icp} />
                 </div>
               </CardContent>
             </Card>
@@ -118,7 +118,7 @@ export default function BrandTone() {
                   {[1, 2, 3].map((i) => (
                     <div key={i} className="flex gap-4 p-4 border rounded-lg bg-muted/30 items-start group">
                       <div className="flex-1">
-                        <p className="text-sm text-muted-foreground italic">"Building in public is not just about sharing wins. It's about sharing the struggles, the pivots, and the lessons. That's where the real connection happens."</p>
+                        <p className="text-sm text-muted-foreground italic">"Hey lovelies! ✨ Can't believe the response to our new Vitamin C serum. You guys are the best! 💖 #GlowUp"</p>
                       </div>
                       <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100 transition-opacity">
                         <Trash2 className="w-4 h-4 text-destructive" />

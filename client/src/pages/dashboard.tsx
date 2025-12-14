@@ -7,7 +7,9 @@ import {
   Calendar as CalendarIcon, 
   TrendingUp, 
   MessageCircle,
-  Clock
+  Clock,
+  ShoppingBag,
+  MessageSquare
 } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { Badge } from "@/components/ui/badge";
@@ -21,60 +23,64 @@ export default function Dashboard() {
         {/* Welcome Section */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-bold font-display tracking-tight text-foreground">Good Morning, John! ☀️</h2>
-            <p className="text-muted-foreground mt-1">Here's what's happening with your brand today.</p>
+            <h2 className="text-3xl font-bold font-display tracking-tight text-foreground">Good Morning, Lumina! ☀️</h2>
+            <p className="text-muted-foreground mt-1">Ready to grow your D2C brand today?</p>
           </div>
           <div className="flex gap-2">
             <Button>Create Content</Button>
           </div>
         </div>
 
-        {/* Priority Actions */}
+        {/* D2C Priority Actions */}
         <div className="grid gap-4 md:grid-cols-3">
-          <Card className="bg-gradient-to-br from-indigo-50 to-white dark:from-indigo-950/20 dark:to-card border-l-4 border-l-primary shadow-sm hover:shadow-md transition-shadow">
+          
+          {/* Action 1: High Intent Leads */}
+          <Card className="bg-gradient-to-br from-indigo-50 to-white dark:from-indigo-950/20 dark:to-card border-l-4 border-l-primary shadow-sm hover:shadow-md transition-shadow cursor-pointer">
             <CardHeader className="pb-2">
               <CardDescription className="flex items-center gap-2 text-primary font-medium">
                 <MessageCircle className="w-4 h-4" />
-                Action Required
+                Sales Opportunity
               </CardDescription>
-              <CardTitle className="text-lg">Unanswered Leads</CardTitle>
+              <CardTitle className="text-lg">2 High-Intent Leads</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground mb-4">You have 3 high-intent leads waiting for a reply.</p>
+              <p className="text-sm text-muted-foreground mb-4">Customers asking about <strong>Vitamin C Serum</strong> pricing.</p>
               <Button variant="outline" size="sm" className="w-full justify-between group">
-                Go to Inbox <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                Reply Now <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Button>
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-orange-50 to-white dark:from-orange-950/20 dark:to-card border-l-4 border-l-orange-500 shadow-sm hover:shadow-md transition-shadow">
+          {/* Action 2: WhatsApp Reply Bank */}
+          <Card className="bg-gradient-to-br from-green-50 to-white dark:from-green-950/20 dark:to-card border-l-4 border-l-green-600 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
             <CardHeader className="pb-2">
+              <CardDescription className="flex items-center gap-2 text-green-700 font-medium">
+                <MessageSquare className="w-4 h-4" />
+                Automation
+              </CardDescription>
+              <CardTitle className="text-lg">Setup Reply Bank</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground mb-4">Save time on "Where is my order?" queries.</p>
+              <Button variant="outline" size="sm" className="w-full justify-between group">
+                Create Templates <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Action 3: Planning */}
+          <Card className="bg-gradient-to-br from-orange-50 to-white dark:from-orange-950/20 dark:to-card border-l-4 border-l-orange-500 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+             <CardHeader className="pb-2">
               <CardDescription className="flex items-center gap-2 text-orange-600 font-medium">
                 <CalendarIcon className="w-4 h-4" />
-                Schedule
+                Consistency
               </CardDescription>
-              <CardTitle className="text-lg">Empty Queue</CardTitle>
+              <CardTitle className="text-lg">Plan Weekend Promo</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground mb-4">Your content calendar is empty for Friday.</p>
+              <p className="text-sm text-muted-foreground mb-4">No content scheduled for Saturday & Sunday.</p>
               <Button variant="outline" size="sm" className="w-full justify-between group">
-                Schedule Post <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-gradient-to-br from-green-50 to-white dark:from-green-950/20 dark:to-card border-l-4 border-l-green-500 shadow-sm hover:shadow-md transition-shadow">
-             <CardHeader className="pb-2">
-              <CardDescription className="flex items-center gap-2 text-green-600 font-medium">
-                <TrendingUp className="w-4 h-4" />
-                Performance
-              </CardDescription>
-              <CardTitle className="text-lg">Weekly Growth</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground mb-4">Your engagement is up 12% this week!</p>
-              <Button variant="outline" size="sm" className="w-full justify-between group">
-                View Insights <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                Open Planner <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Button>
             </CardContent>
           </Card>
@@ -84,9 +90,14 @@ export default function Dashboard() {
           
           {/* Upcoming Schedule */}
           <Card className="col-span-1 lg:col-span-2 shadow-sm">
-            <CardHeader>
-              <CardTitle>Upcoming Schedule</CardTitle>
-              <CardDescription>Posts scheduled for the next few days</CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle>Upcoming Schedule</CardTitle>
+                <CardDescription>Posts scheduled for this week</CardDescription>
+              </div>
+              <Badge variant="outline" className="ml-auto">
+                2 Scheduled
+              </Badge>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
@@ -94,8 +105,14 @@ export default function Dashboard() {
                   UPCOMING_SCHEDULE.map((item) => (
                     <div key={item.id} className="flex items-center justify-between p-4 border rounded-lg bg-card hover:bg-accent/5 transition-colors">
                       <div className="flex items-center gap-4">
-                        <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                          {item.channel === 'linkedin' ? 'In' : item.channel === 'instagram' ? 'Ig' : 'Tw'}
+                        <div className={`h-10 w-10 rounded-full flex items-center justify-center text-white shadow-sm ${
+                            item.channel === 'whatsapp' ? 'bg-green-500' : 
+                            item.channel === 'instagram' ? 'bg-pink-600' : 
+                            'bg-blue-500'
+                        }`}>
+                          {item.channel === 'whatsapp' ? <MessageSquare className="w-5 h-5"/> : 
+                           item.channel === 'instagram' ? <div className="font-bold">Ig</div> : 
+                           <div className="font-bold">Tw</div>}
                         </div>
                         <div>
                           <p className="font-medium text-sm">{item.title}</p>
@@ -115,38 +132,52 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          {/* Quick Stats / Insights Teaser */}
-          <Card className="shadow-sm">
+          {/* Insights Teaser */}
+          <Card className="shadow-sm border-indigo-100 dark:border-indigo-900 bg-indigo-50/50 dark:bg-indigo-950/10">
              <CardHeader>
-              <CardTitle>Engagement Trend</CardTitle>
-              <CardDescription>Last 7 days</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-indigo-600" />
+                Insight of the Week
+              </CardTitle>
             </CardHeader>
-            <CardContent className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={INSIGHTS_DATA}>
-                  <defs>
-                    <linearGradient id="colorEngagement" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}`} />
-                  <Tooltip 
-                    contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                  />
-                  <Area type="monotone" dataKey="engagement" stroke="hsl(var(--primary))" fillOpacity={1} fill="url(#colorEngagement)" strokeWidth={2} />
-                </AreaChart>
-              </ResponsiveContainer>
+            <CardContent className="space-y-4">
+              <p className="text-lg font-medium leading-snug">
+                Instagram promos are driving <span className="text-indigo-600 font-bold">80%</span> of your WhatsApp inquiries this week. 🚀
+              </p>
+              <Separator className="bg-indigo-200 dark:bg-indigo-800"/>
+              <div className="h-[200px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={INSIGHTS_DATA}>
+                    <defs>
+                      <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+                      </linearGradient>
+                    </defs>
+                    <XAxis dataKey="name" fontSize={10} tickLine={false} axisLine={false} />
+                    <Tooltip 
+                        labelStyle={{ color: 'black' }}
+                        contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                    />
+                    <Area type="monotone" dataKey="sales" stroke="hsl(var(--primary))" fillOpacity={1} fill="url(#colorSales)" strokeWidth={2} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
             </CardContent>
           </Card>
         </div>
 
-         {/* Recent Leads */}
+         {/* Recent Leads Summary */}
          <Card className="shadow-sm">
-            <CardHeader>
-              <CardTitle>Recent Leads</CardTitle>
-              <CardDescription>Latest inbound messages from your channels</CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <div>
+                <CardTitle>Recent Inquiries</CardTitle>
+                <CardDescription>Latest questions from customers</CardDescription>
+              </div>
+              <div className="flex gap-2">
+                  <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">3 High Intent</Badge>
+                  <Button variant="ghost" size="sm" className="h-6 text-xs">View All</Button>
+              </div>
             </CardHeader>
             <CardContent>
               <div className="space-y-0">
@@ -156,14 +187,14 @@ export default function Dashboard() {
                     index !== SEED_LEADS.length - 1 && "border-b"
                   )}>
                     <div className="flex gap-4">
-                       <div className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground font-bold shrink-0">
-                          {lead.sender[0]}
+                       <div className="h-10 w-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground font-bold shrink-0 text-xs">
+                          {lead.platform === 'whatsapp' ? 'WA' : lead.sender[0]}
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
                             <p className="font-medium text-sm">{lead.sender}</p>
-                            <Badge variant="outline" className="text-[10px] h-5 px-1.5">{lead.platform}</Badge>
-                            {lead.intent === 'high' && <Badge className="text-[10px] h-5 px-1.5 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 hover:bg-green-200 border-green-200">High Intent</Badge>}
+                            <Badge variant="outline" className="text-[10px] h-5 px-1.5 capitalize">{lead.platform}</Badge>
+                            {lead.intent === 'high' && <Badge className="text-[10px] h-5 px-1.5 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 hover:bg-green-200 border-green-200 shadow-none">High Intent</Badge>}
                           </div>
                           <p className="text-sm text-muted-foreground mt-1 line-clamp-1">{lead.text}</p>
                         </div>
@@ -180,3 +211,5 @@ export default function Dashboard() {
     </AppLayout>
   );
 }
+
+import { Separator } from "@/components/ui/separator";
