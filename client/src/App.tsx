@@ -13,11 +13,12 @@ import Planner from "@/pages/planner";
 import Leads from "@/pages/leads";
 import Insights from "@/pages/insights";
 import Settings from "@/pages/settings";
+import LandingPage from "@/pages/landing";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={AuthPage} />
+      <Route path="/" component={LandingPage} />
       <Route path="/login" component={AuthPage} />
       <Route path="/onboarding" component={Onboarding} />
       
