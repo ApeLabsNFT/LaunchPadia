@@ -8,7 +8,8 @@ import {
   Settings, 
   Zap,
   Menu,
-  X
+  X,
+  LogOut
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -30,14 +31,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const NavContent = () => (
-    <div className="flex flex-col h-full bg-sidebar text-sidebar-foreground">
-      <div className="h-16 flex items-center px-6 border-b border-sidebar-border">
-        <div className="flex items-center gap-2 font-display font-bold text-xl tracking-tight">
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground">
-            L
+    <div className="flex flex-col h-full bg-black/95 text-white border-r border-white/10">
+      <div className="h-16 flex items-center px-6 border-b border-white/10">
+        <Link href="/">
+          <div className="flex items-center gap-2 font-display font-bold text-xl tracking-tight cursor-pointer">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white shadow-[0_0_10px_rgba(168,85,247,0.4)]">
+              L
+            </div>
+            LaunchPadia
           </div>
-          LaunchPadia
-        </div>
+        </Link>
       </div>
 
       <div className="flex-1 py-6 px-3 space-y-1">
@@ -47,13 +50,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <Link key={item.name} href={item.href}>
               <div
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors cursor-pointer",
+                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all cursor-pointer group",
                   isActive
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+                    ? "bg-purple-600/20 text-purple-300 border border-purple-500/20 shadow-[0_0_10px_rgba(168,85,247,0.1)]"
+                    : "text-muted-foreground hover:bg-white/5 hover:text-white"
                 )}
               >
-                <item.icon className="w-5 h-5" />
+                <item.icon className={cn("w-5 h-5 transition-colors", isActive ? "text-purple-400" : "text-muted-foreground group-hover:text-white")} />
                 {item.name}
               </div>
             </Link>
@@ -61,39 +64,42 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         })}
       </div>
 
-      <div className="p-4 border-t border-sidebar-border">
+      <div className="p-4 border-t border-white/10">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-sidebar-accent flex items-center justify-center text-sidebar-foreground font-medium">
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 border border-white/10 flex items-center justify-center text-white font-medium">
             JD
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate">John Doe</p>
-            <p className="text-xs text-sidebar-foreground/60 truncate">john@example.com</p>
+            <p className="text-sm font-medium truncate text-white">Lumina Organics</p>
+            <p className="text-xs text-muted-foreground truncate">Pro Plan</p>
           </div>
+          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-white">
+            <LogOut className="w-4 h-4" />
+          </Button>
         </div>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen bg-background flex text-foreground">
       {/* Desktop Sidebar */}
-      <div className="hidden md:block w-64 flex-shrink-0 border-r border-border">
+      <div className="hidden md:block w-64 flex-shrink-0">
         <NavContent />
       </div>
 
       {/* Mobile Sidebar */}
       <div className="md:hidden">
         <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
-          <SheetContent side="left" className="p-0 w-64 border-r-0">
+          <SheetContent side="left" className="p-0 w-64 border-r-0 bg-black">
             <NavContent />
           </SheetContent>
         </Sheet>
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 border-b border-border bg-card/50 backdrop-blur-sm flex items-center justify-between px-4 md:px-8 sticky top-0 z-10">
+      <div className="flex-1 flex flex-col min-w-0 bg-background">
+        <header className="h-16 border-b border-white/10 bg-background/50 backdrop-blur-sm flex items-center justify-between px-4 md:px-8 sticky top-0 z-10">
           <div className="flex items-center gap-4">
              <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
               <SheetTrigger asChild>
@@ -102,12 +108,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 </Button>
               </SheetTrigger>
             </Sheet>
-            <h1 className="text-lg font-semibold font-display">
+            <h1 className="text-lg font-semibold font-display text-white">
               {NAVIGATION.find((n) => n.href === location)?.name || "LaunchPadia"}
             </h1>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" className="hidden sm:flex" data-testid="button-create-post">
+            <Button size="sm" className="hidden sm:flex bg-white text-black hover:bg-gray-200" data-testid="button-create-post">
               <PenTool className="w-4 h-4 mr-2" />
               Create Post
             </Button>
