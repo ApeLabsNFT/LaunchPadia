@@ -3,7 +3,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { SEED_CONTENT, SEED_IDEAS } from "@/lib/mock-data";
 import { Filter, MoreHorizontal, Plus, Sparkles, Copy, CalendarPlus, Trash2, Edit, Save, Loader2, RefreshCw, Check } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,12 +13,30 @@ import { useState, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export default function ContentStudio() {
-  const [ideas, setIdeas] = useState(SEED_IDEAS);
-  const [library, setLibrary] = useState(SEED_CONTENT);
+  const queryClient = useQueryClient();
   const [isIdeaDrawerOpen, setIsIdeaDrawerOpen] = useState(false);
   const [newIdea, setNewIdea] = useState({ title: "", description: "", channel: "instagram", language: "English", offerTag: "General" });
+
+  const { data: ideas = [] } = useQuery({
+    queryKey: ['content-ideas'],
+    queryFn: async () => {
+      const res = await fetch('/api/content-ideas');
+      if (!res.ok) throw new Error('Failed to fetch ideas');
+      return res.json();
+    }
+  });
+
+  const { data: library = [] } = useQuery({
+    queryKey: ['content-library'],
+    queryFn: async () => {
+      const res = await fetch('/api/content-library');
+      if (!res.ok) throw new Error('Failed to fetch library');
+      return res.json();
+    }
+  });
   
   // Generation State
   const [activeTab, setActiveTab] = useState("ideas");
@@ -51,71 +68,112 @@ export default function ContentStudio() {
     if (instruction) setGenInstruction(instruction);
   }, []);
 
+  const addIdeaMutation = useMutation({
+    mutationFn: async (ideaData: any) => {
+      const res = await fetch('/api/content-ideas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ideaData)
+      });
+      if (!res.ok) throw new Error('Failed to add idea');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['content-ideas'] });
+      setIsIdeaDrawerOpen(false);
+      toast({ title: "Idea Added", description: "New content idea saved successfully." });
+    }
+  });
+
+  const deleteIdeaMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch(`/api/content-ideas/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Failed to delete idea');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['content-ideas'] });
+      toast({ title: "Idea Deleted", description: "Idea removed from your list." });
+    }
+  });
+
   const handleAddIdea = () => {
-    const idea = {
-        id: Math.random().toString(),
-        title: newIdea.title,
-        description: newIdea.description,
-        channel: [newIdea.channel],
-        language: newIdea.language,
-        tags: ["new"],
-        offerTag: newIdea.offerTag
-    };
-    setIdeas([idea, ...ideas]);
-    setIsIdeaDrawerOpen(false);
-    toast({ title: "Idea Added", description: "New content idea saved successfully." });
+    addIdeaMutation.mutate({
+      title: newIdea.title,
+      description: newIdea.description,
+      channel: [newIdea.channel],
+      language: newIdea.language,
+      tags: ["new"],
+      offerTag: newIdea.offerTag
+    });
   };
 
   const handleDeleteIdea = (id: string) => {
-    setIdeas(ideas.filter(i => i.id !== id));
-    toast({ title: "Idea Deleted", description: "Idea removed from your list." });
+    deleteIdeaMutation.mutate(id);
   };
+
+  const generateMutation = useMutation({
+    mutationFn: async (params: any) => {
+      const res = await fetch('/api/generate-content', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(params)
+      });
+      if (!res.ok) throw new Error('Failed to generate content');
+      return res.json();
+    },
+    onSuccess: (data) => {
+      setGeneratedResults(data.options.map((opt: any, i: number) => ({
+        id: Math.random().toString(),
+        title: `Option ${i + 1}`,
+        content: opt.content,
+        description: `Optimized for ${genChannel} • ${opt.language || 'Hinglish'}`,
+        saved: false
+      })));
+      toast({ title: "Content Generated", description: "AI has created options for you." });
+    }
+  });
 
   const handleGenerate = () => {
     setIsGenerating(true);
-    setGeneratedResults([]); // Clear previous results
+    setGeneratedResults([]);
     
-    // Simulate AI generation delay
-    setTimeout(() => {
-        setIsGenerating(false);
-        setGeneratedResults([
-            {
-                id: Math.random().toString(),
-                title: "Option 1: Engaging Hook",
-                content: genType === 'WhatsApp Reply Template' 
-                    ? "Hi there! 👋 Thanks for checking. Your order is currently being packed with love 📦 and will be shipped within 24 hours. You'll get a tracking link soon! - Team Lumina"
-                    : "Want that festive glow? ✨\n\nDiwali aa rahi hai and your skin needs some love! 🪔 Our Vitamin C Serum is packed with pure goodness to give you that instant radiance.\n\n✅ 100% Natural\n✅ Paraben Free\n✅ Made for Indian Skin\n\nGrab yours now! Link in bio. 🛍️\n\n#GlowUp #DiwaliReady #SkincareRoutine #LuminaOrganics",
-                description: `Optimized for ${genChannel} • Hinglish`,
-                saved: false
-            },
-            {
-                id: Math.random().toString(),
-                title: "Option 2: Direct Benefit",
-                content: "Dull skin? Not anymore. 🙅‍♀️\n\nTry the Lumina Vitamin C Serum today. Sirf 2 weeks mein dekho difference!\n\nShop now at lumina.in 🛒",
-                description: `Optimized for ${genChannel} • Hinglish`,
-                saved: false
-            }
-        ]);
-        toast({ title: "Content Generated", description: "AI has created 2 options for you." });
-    }, 2000);
+    generateMutation.mutate({
+      type: genType,
+      channel: genChannel,
+      instruction: genInstruction
+    });
+    
+    setTimeout(() => setIsGenerating(false), 2000);
   };
 
+  const saveToLibraryMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await fetch('/api/content-library', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('Failed to save to library');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['content-library'] });
+      toast({ title: "Saved to Library", description: "Content saved as draft." });
+    }
+  });
+
   const handleSaveToLibrary = (resultId: string, content: string) => {
-    // Update button state to "Saved"
     setGeneratedResults(prev => prev.map(r => r.id === resultId ? { ...r, saved: true } : r));
 
-    // Add to library
-    const newItem = {
-        id: Math.random().toString(),
-        title: "Generated Content",
-        content: content,
-        channel: genChannel as "instagram" | "whatsapp" | "linkedin",
-        status: "draft",
-        language: "Hinglish",
-        type: genType
-    };
-    setLibrary([newItem, ...library]);
-    toast({ title: "Saved to Library", description: "Content saved as draft." });
+    saveToLibraryMutation.mutate({
+      title: "Generated Content",
+      content: content,
+      channel: genChannel,
+      status: "draft",
+      language: "Hinglish",
+      type: genType
+    });
   };
 
   const handleOpenSchedule = (contentId: string) => {
@@ -134,16 +192,49 @@ export default function ContentStudio() {
       setIsEditDrawerOpen(true);
   };
 
-  const handleSaveEdit = () => {
-      setLibrary(prev => prev.map(item => item.id === editingContent.id ? editingContent : item));
+  const updateLibraryMutation = useMutation({
+    mutationFn: async ({ id, data }: any) => {
+      const res = await fetch(`/api/content-library/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('Failed to update content');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['content-library'] });
       setIsEditDrawerOpen(false);
       toast({ title: "Changes Saved", description: "Content updated successfully." });
+    }
+  });
+
+  const deleteLibraryMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch(`/api/content-library/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Failed to delete content');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['content-library'] });
+      setIsEditDrawerOpen(false);
+      toast({ title: "Deleted", description: "Content removed from library." });
+    }
+  });
+
+  const handleSaveEdit = () => {
+      updateLibraryMutation.mutate({
+        id: editingContent.id,
+        data: {
+          title: editingContent.title,
+          content: editingContent.content,
+          status: editingContent.status
+        }
+      });
   };
 
   const handleDeleteContent = (id: string) => {
-      setLibrary(prev => prev.filter(item => item.id !== id));
-      setIsEditDrawerOpen(false);
-      toast({ title: "Deleted", description: "Content removed from library." });
+      deleteLibraryMutation.mutate(id);
   };
 
   return (
