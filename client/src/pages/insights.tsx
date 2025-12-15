@@ -1,6 +1,6 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { INSIGHTS_DATA, SEED_CONTENT } from "@/lib/mock-data";
+import { INSIGHTS_DATA } from "@/lib/mock-data";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -9,11 +9,21 @@ import { useLocation } from "wouter";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useState } from "react";
 import { toast } from "@/hooks/use-toast";
+import { useQuery } from "@tanstack/react-query";
 
 export default function Insights() {
   const [, setLocation] = useLocation();
   const [selectedContent, setSelectedContent] = useState<any>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  const { data: library = [] } = useQuery({
+    queryKey: ['content-library'],
+    queryFn: async () => {
+      const res = await fetch('/api/content-library');
+      if (!res.ok) throw new Error('Failed to fetch library');
+      return res.json();
+    }
+  });
 
   const handleCreatePlan = () => {
     setLocation("/planner");
@@ -89,7 +99,7 @@ export default function Insights() {
                 </CardHeader>
                 <CardContent>
                     <div className="space-y-4">
-                        {SEED_CONTENT.slice(0, 3).map((item, i) => (
+                        {library.slice(0, 3).map((item: any, i: number) => (
                             <div 
                                 key={item.id} 
                                 className="flex items-center justify-between p-4 border border-white/10 rounded-lg bg-black/20 hover:bg-white/5 transition-colors cursor-pointer group"
@@ -111,6 +121,9 @@ export default function Insights() {
                                 </div>
                             </div>
                         ))}
+                        {library.length === 0 && (
+                            <p className="text-center text-muted-foreground py-8">No content in library yet. Create some in Content Studio!</p>
+                        )}
                     </div>
                 </CardContent>
              </Card>
