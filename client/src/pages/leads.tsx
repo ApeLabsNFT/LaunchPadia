@@ -138,6 +138,16 @@ export default function Leads() {
       toast({ title: "Archived", description: "Lead moved to ignored list." });
   };
 
+  if (!selectedLead) {
+    return (
+      <AppLayout>
+        <div className="flex items-center justify-center h-96">
+          <p className="text-gray-400">Loading leads...</p>
+        </div>
+      </AppLayout>
+    );
+  }
+
   return (
     <AppLayout>
       <div className="h-[calc(100vh-8rem)] flex flex-col">
