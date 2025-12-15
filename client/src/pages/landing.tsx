@@ -26,14 +26,14 @@ export default function LandingPage() {
           </div>
 
           <div className="hidden md:flex items-center gap-4">
-            <Link href="/login">
+            <a href="/api/login">
               <Button variant="ghost" className="text-white/80 hover:bg-white/5 hover:text-white" data-testid="button-login">Log in</Button>
-            </Link>
-            <Link href="/onboarding">
+            </a>
+            <a href="/api/login">
               <Button className="bg-white text-neutral-900 hover:bg-zinc-200 rounded-full px-6 font-semibold shadow-lg hover:-translate-y-0.5 transition-all" data-testid="button-get-started">
                 Get Started
               </Button>
-            </Link>
+            </a>
           </div>
 
           <div className="md:hidden">
@@ -49,9 +49,9 @@ export default function LandingPage() {
             <a href="#features" className="block text-white/70 hover:text-white py-2">Features</a>
             <a href="#who-can-use" className="block text-white/70 hover:text-white py-2">Who It's For</a>
             <a href="#pricing" className="block text-white/70 hover:text-white py-2">Pricing</a>
-            <Link href="/onboarding">
+            <a href="/api/login">
               <Button className="w-full bg-white text-neutral-900 rounded-full mt-2">Get Started</Button>
-            </Link>
+            </a>
           </div>
         )}
       </nav>
@@ -88,7 +88,7 @@ export default function LandingPage() {
 
             {/* CTA Buttons */}
             <div className="flex gap-4 mt-8 items-center flex-col sm:flex-row">
-              <Link href="/onboarding">
+              <a href="/api/login">
                 <button type="button" className="animated-cta-button" data-testid="button-signup">
                   <div className="points-wrapper">
                     <i className="point"></i>
@@ -107,7 +107,7 @@ export default function LandingPage() {
                     <ArrowRight className="w-4 h-4" />
                   </span>
                 </button>
-              </Link>
+              </a>
               
               <a 
                 href="#how-it-works"
@@ -366,11 +366,11 @@ export default function LandingPage() {
                   Basic analytics
                 </li>
               </ul>
-              <Link href="/onboarding">
+              <a href="/api/login">
                 <Button variant="outline" className="w-full rounded-full border-white/20 text-white hover:bg-white/10" data-testid="button-free-tier">
                   Get Started
                 </Button>
-              </Link>
+              </a>
             </div>
 
             {/* Pro Tier */}
@@ -402,11 +402,11 @@ export default function LandingPage() {
                   Priority support
                 </li>
               </ul>
-              <Link href="/onboarding">
+              <a href="/api/login">
                 <Button className="w-full bg-white text-neutral-900 hover:bg-zinc-200 rounded-full" data-testid="button-pro-tier">
                   Start Pro Trial
                 </Button>
-              </Link>
+              </a>
             </div>
 
             {/* Enterprise Tier */}
@@ -448,7 +448,7 @@ export default function LandingPage() {
           <p className="text-zinc-400 text-lg mb-10 max-w-2xl mx-auto">
             Join 150+ founders, SMBs, creators, and agencies scaling with LaunchPadia.
           </p>
-          <Link href="/onboarding">
+          <a href="/api/login">
             <Button 
               size="lg" 
               className="bg-white text-neutral-900 hover:bg-zinc-200 rounded-full px-8 py-4 text-base font-semibold shadow-lg hover:-translate-y-0.5 transition-all"
@@ -457,7 +457,7 @@ export default function LandingPage() {
               Start Growing Free
               <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
-          </Link>
+          </a>
         </div>
       </section>
 
