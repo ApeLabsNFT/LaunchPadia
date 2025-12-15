@@ -1,6 +1,7 @@
 import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 import { 
   insertBrandProfileSchema,
   insertContentIdeaSchema,
@@ -9,12 +10,9 @@ import {
   insertLeadSchema
 } from "@shared/schema";
 
-// Mock user ID for MVP - in production, use proper authentication
-const MOCK_USER_ID = "demo-user-123";
-
-// Middleware to simulate logged-in user
-function getMockUserId(req: Request): string {
-  return MOCK_USER_ID;
+function getUserId(req: Request): string {
+  const user = req.user as any;
+  return user?.claims?.sub;
 }
 
 export async function registerRoutes(
@@ -22,10 +20,23 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   
-  // Brand Profile Routes
-  app.get("/api/brand-profile", async (req, res) => {
+  await setupAuth(app);
+
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = getMockUserId(req);
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+  
+  // Brand Profile Routes
+  app.get("/api/brand-profile", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
       const profile = await storage.getBrandProfile(userId);
       res.json(profile || null);
     } catch (error) {
@@ -34,9 +45,9 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/brand-profile", async (req, res) => {
+  app.post("/api/brand-profile", isAuthenticated, async (req, res) => {
     try {
-      const userId = getMockUserId(req);
+      const userId = getUserId(req);
       const validated = insertBrandProfileSchema.parse({ ...req.body, userId });
       const profile = await storage.upsertBrandProfile(validated);
       res.json(profile);
@@ -47,9 +58,9 @@ export async function registerRoutes(
   });
 
   // Content Ideas Routes
-  app.get("/api/content-ideas", async (req, res) => {
+  app.get("/api/content-ideas", isAuthenticated, async (req, res) => {
     try {
-      const userId = getMockUserId(req);
+      const userId = getUserId(req);
       const ideas = await storage.getContentIdeas(userId);
       res.json(ideas);
     } catch (error) {
@@ -58,9 +69,9 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/content-ideas", async (req, res) => {
+  app.post("/api/content-ideas", isAuthenticated, async (req, res) => {
     try {
-      const userId = getMockUserId(req);
+      const userId = getUserId(req);
       const validated = insertContentIdeaSchema.parse({ ...req.body, userId });
       const idea = await storage.createContentIdea(validated);
       res.json(idea);
@@ -70,7 +81,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/content-ideas/:id", async (req, res) => {
+  app.delete("/api/content-ideas/:id", isAuthenticated, async (req, res) => {
     try {
       await storage.deleteContentIdea(req.params.id);
       res.json({ success: true });
@@ -81,9 +92,9 @@ export async function registerRoutes(
   });
 
   // Content Library Routes
-  app.get("/api/content-library", async (req, res) => {
+  app.get("/api/content-library", isAuthenticated, async (req, res) => {
     try {
-      const userId = getMockUserId(req);
+      const userId = getUserId(req);
       const library = await storage.getContentLibrary(userId);
       res.json(library);
     } catch (error) {
@@ -92,7 +103,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/content-library/:id", async (req, res) => {
+  app.get("/api/content-library/:id", isAuthenticated, async (req, res) => {
     try {
       const content = await storage.getContentById(req.params.id);
       if (!content) {
@@ -105,9 +116,9 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/content-library", async (req, res) => {
+  app.post("/api/content-library", isAuthenticated, async (req, res) => {
     try {
-      const userId = getMockUserId(req);
+      const userId = getUserId(req);
       const validated = insertContentLibrarySchema.parse({ ...req.body, userId });
       const content = await storage.createContent(validated);
       res.json(content);
@@ -117,7 +128,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/content-library/:id", async (req, res) => {
+  app.patch("/api/content-library/:id", isAuthenticated, async (req, res) => {
     try {
       const content = await storage.updateContent(req.params.id, req.body);
       res.json(content);
@@ -127,7 +138,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/content-library/:id", async (req, res) => {
+  app.delete("/api/content-library/:id", isAuthenticated, async (req, res) => {
     try {
       await storage.deleteContent(req.params.id);
       res.json({ success: true });
@@ -138,9 +149,9 @@ export async function registerRoutes(
   });
 
   // Scheduled Content Routes
-  app.get("/api/scheduled-content", async (req, res) => {
+  app.get("/api/scheduled-content", isAuthenticated, async (req, res) => {
     try {
-      const userId = getMockUserId(req);
+      const userId = getUserId(req);
       const scheduled = await storage.getScheduledContent(userId);
       res.json(scheduled);
     } catch (error) {
@@ -149,9 +160,9 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/scheduled-content", async (req, res) => {
+  app.post("/api/scheduled-content", isAuthenticated, async (req, res) => {
     try {
-      const userId = getMockUserId(req);
+      const userId = getUserId(req);
       const validated = insertScheduledContentSchema.parse({ ...req.body, userId });
       const scheduled = await storage.createScheduledContent(validated);
       res.json(scheduled);
@@ -161,7 +172,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/scheduled-content/:id", async (req, res) => {
+  app.delete("/api/scheduled-content/:id", isAuthenticated, async (req, res) => {
     try {
       await storage.deleteScheduledContent(req.params.id);
       res.json({ success: true });
@@ -172,9 +183,9 @@ export async function registerRoutes(
   });
 
   // Leads Routes
-  app.get("/api/leads", async (req, res) => {
+  app.get("/api/leads", isAuthenticated, async (req, res) => {
     try {
-      const userId = getMockUserId(req);
+      const userId = getUserId(req);
       const leads = await storage.getLeads(userId);
       res.json(leads);
     } catch (error) {
@@ -183,9 +194,9 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/leads", async (req, res) => {
+  app.post("/api/leads", isAuthenticated, async (req, res) => {
     try {
-      const userId = getMockUserId(req);
+      const userId = getUserId(req);
       const validated = insertLeadSchema.parse({ ...req.body, userId });
       const lead = await storage.createLead(validated);
       res.json(lead);
@@ -195,7 +206,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/leads/:id", async (req, res) => {
+  app.patch("/api/leads/:id", isAuthenticated, async (req, res) => {
     try {
       const lead = await storage.updateLead(req.params.id, req.body);
       res.json(lead);
@@ -205,7 +216,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/leads/:id", async (req, res) => {
+  app.delete("/api/leads/:id", isAuthenticated, async (req, res) => {
     try {
       await storage.deleteLead(req.params.id);
       res.json({ success: true });
@@ -216,13 +227,13 @@ export async function registerRoutes(
   });
 
   // AI Generation Endpoint using DeepSeek API
-  app.post("/api/generate-content", async (req, res) => {
+  app.post("/api/generate-content", isAuthenticated, async (req, res) => {
     try {
       if (!process.env.DEEPSEEK_API_KEY) {
         return res.status(500).json({ error: "AI service not configured. Please add DEEPSEEK_API_KEY." });
       }
       
-      const userId = getMockUserId(req);
+      const userId = getUserId(req);
       const { type, channel, instruction, language } = req.body;
       
       // Get brand profile for context
@@ -304,13 +315,13 @@ Make the content authentic, engaging, and optimized for Indian audiences. Use ap
   });
 
   // AI Suggested Reply using DeepSeek API
-  app.post("/api/generate-reply", async (req, res) => {
+  app.post("/api/generate-reply", isAuthenticated, async (req, res) => {
     try {
       if (!process.env.DEEPSEEK_API_KEY) {
         return res.status(500).json({ error: "AI service not configured. Please add DEEPSEEK_API_KEY." });
       }
       
-      const userId = getMockUserId(req);
+      const userId = getUserId(req);
       const { leadText, platform, intent } = req.body;
       
       // Get brand profile for context
