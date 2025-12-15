@@ -1,0 +1,48 @@
+1. Dashboard (Today)
+What we see
+
+Hero greeting: a personalized message to the brand owner (“Good Morning, Lumina!”) and a call‑to‑action to grow the brand.
+
+Priority cards: three large cards labelled Sales Opportunity, Automation and Consistency, each hinting at a recommended action (e.g., “Customers asking about Vitamin C Serum pricing”). These cards appear clickable but currently do nothing.
+
+Upcoming Schedule: a list showing two scheduled posts with channel icons (WhatsApp and Instagram) and date/time. A badge shows “2 Scheduled”.
+
+Insight of the Week: a single chart card highlighting that “Instagram promos are driving 80% of your WhatsApp inquiries this week” with a simple line chart.
+
+Recent Inquiries (scrolling further down): shows a list of messages from customers with tags like Whatsapp, High Intent, Price Query and a Reply button for each.【e27e6a56-2272-4e36-af8b-1a23ecd5b155†screenshot】
+
+What’s missing / needs fixing
+
+Card actions: none of the priority cards currently open a page or modal. Sales Opportunity should lead to the Lead Inbox filtered by High Intent; Automation could open the Generate tab or a future Reply Bank; Consistency should open the Planner on this week.
+
+Links to full views: there is no “View All” link for Upcoming Schedule and no way to click an entry to edit or unschedule. Similarly, the Insight card doesn’t link to the Insights page.
+
+Feedback loops: clicking “Reply” next to a customer message should open the conversation in the Lead Inbox with the suggested reply visible. Without this, the user hits a dead end.
+
+Empty states: if there are no scheduled posts or inquiries, the page should show an encouraging illustration and a CTA (“Plan your first post” → Planner / “Invite your first customer reply” → Lead Inbox).
+
+Recommendations
+
+Wire up CTA cards using onClick/router.push to the appropriate pages:
+
+Sales Opportunity → /app/leads?intent=high
+
+Automation → /app/content-studio/generate?preset=whatsapp-replies
+
+Consistency → /app/planner?range=this-week
+
+Make schedule entries clickable: clicking a card should open a drawer or modal in the Planner showing its details with options to reschedule or unschedule.
+
+Add “View All” link next to 2 Scheduled → goes to Planner.
+
+Make Insight card interactive: the headline can link to /app/insights and show more detailed metrics.
+
+For Recent Inquiries, clicking Reply should:
+
+Open the Lead Inbox with that lead selected.
+
+Show the suggested reply in the chat area.
+
+Provide an Insert button to insert the suggested text into the reply box.
+
+Include toast notifications for “Reply sent” and update lead status.

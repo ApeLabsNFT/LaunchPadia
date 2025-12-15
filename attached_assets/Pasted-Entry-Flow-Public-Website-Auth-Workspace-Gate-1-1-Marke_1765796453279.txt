@@ -1,0 +1,446 @@
+Entry Flow: Public Website → Auth → Workspace Gate
+1.1 Marketing / Landing
+
+Buttons that must work
+
+“Get Started” → /auth/signup
+
+“Login” → /auth/login
+
+“Pricing” → /pricing
+
+“Contact” → mailto: or /contact (even if simple)
+
+Empty state / fallback
+
+If pricing isn’t ready: “Pricing coming soon” + CTA “Start Free”
+
+1.2 Signup / Login
+
+Actions
+
+Signup (email/password)
+
+Login (email/password)
+
+Magic link request (email input)
+
+Forgot password
+
+Feedback
+
+Submit: loading
+
+Success: toast (“Check email for magic link”)
+
+Error: toast (“Invalid credentials”, “Email not found”)
+
+Redirect logic (no dead ends)
+
+After successful auth:
+
+If user has 0 workspaces → /workspace/create
+
+Else → /app/today
+
+1.3 Create/Join Workspace
+
+Required for MVP
+
+Create Workspace form:
+
+Workspace name
+
+Timezone (default Asia/Kolkata)
+
+Primary language (default English)
+
+Join workspace can be “Coming soon” (but must not be dead):
+
+disabled button with tooltip “Invites coming soon”
+
+Buttons
+
+Create → creates workspace + membership (owner) → /onboarding/step-1
+
+Skip isn’t allowed (D2C needs onboarding)
+
+2) Onboarding Wizard (5 steps)
+Step 1 – Brand Basics
+
+Fields
+
+Brand name (required)
+
+Website optional
+
+What do you sell (required)
+
+Industry select
+
+Target locations
+
+Buttons
+
+Next (validates) → Step 2
+
+Save & exit → returns to /app/today ONLY if minimum brand exists, otherwise stays
+
+Back (disabled on first step)
+
+Feedback
+
+Inline validation + toast on failure
+
+Save: toast “Saved”
+
+Step 2 – Products & Offers
+
+Fields
+
+Products/services list
+
+Offers list
+
+Positioning (budget/mid/premium)
+
+Differentiator
+
+Buttons
+
+Back → Step 1
+
+Next → Step 3
+
+Step 3 – Languages & Channels
+
+Fields
+
+Primary language
+
+Secondary languages multi-select
+
+Channels (Instagram/Facebook/WhatsApp/LinkedIn/Blog)
+
+Code-mixed checkbox
+
+Buttons
+
+Back → Step 2
+
+Next → Step 4
+
+Guard
+
+Must select at least 1 channel; otherwise show inline error.
+
+Step 4 – Tone Setup
+
+Option A
+
+Paste 3–10 samples (add sample button)
+Option B
+
+Sliders
+
+Buttons
+
+Back → Step 3
+
+Next → Step 5
+
+Feedback
+
+If no samples and sliders untouched: allow but show suggestion text
+
+Step 5 – Confirmation & First Actions
+
+Shows summary + First actions cards
+
+“Generate 10 product posts” → /app/content-studio/generate?preset=products
+
+“Create WhatsApp reply bank” → /app/content-studio/generate?preset=whatsapp-replies
+
+“Plan next 7 days promo calendar” → /app/planner?preset=7days
+
+Buttons
+
+Confirm & Finish → mark onboarding complete → /app/today
+
+3) App Shell (Authenticated Layout)
+Sidebar nav must never break
+
+Links must route to valid pages:
+
+Today → /app/today
+
+Brand & Tone → /app/brand
+
+Content Studio → /app/content-studio
+
+Planner → /app/planner
+
+Lead Inbox → /app/leads
+
+Insights → /app/insights
+
+Settings → /app/settings
+
+Billing → /app/billing
+
+Top bar
+
+Workspace switcher (even if single workspace, show dropdown disabled)
+
+Theme toggle
+
+User menu: profile, logout
+
+4) Dashboard: Today View
+Sections
+4.1 Priority Actions Cards
+
+Each card must have a working CTA:
+
+“Plan your next 7 days” → Planner
+
+“Generate product posts” → Generate tab
+
+“Reply to high intent leads” → Lead Inbox
+
+Logic (rule-based)
+
+No scheduled posts this week → show planning card
+
+No leads → show “Add demo leads / Import later” + CTA “View Lead Inbox”
+
+No content items → show “Generate your first content” card
+
+4.2 Content Summary
+
+Scheduled this week count
+
+Published this week count (can be mock but must be consistent)
+
+Upcoming scheduled list (click row → opens schedule drawer in Planner)
+
+4.3 Leads Summary
+
+New leads count + high intent count
+
+Button → Lead Inbox
+
+4.4 Insights teaser
+
+A short sentence + button → Insights
+
+Empty state handling
+
+If no data: show placeholder card + CTA to create first item.
+
+5) Brand & Tone
+5.1 Brand Profile tab
+
+Editable form
+
+All onboarding fields + brand one-liner + tagline
+Buttons
+
+Save changes → toast success
+
+Cancel → revert unsaved changes
+
+UX requirement
+
+Dirty state indicator (“Unsaved changes”)
+
+5.2 Tone Profile tab
+
+Sliders editable
+
+Tone samples list
+
+Add sample (modal)
+
+Edit sample (drawer/modal)
+
+Delete sample (confirm)
+
+Feedback
+
+Toast on add/edit/delete.
+
+6) Content Studio (Ideas → Generate → Library)
+6.1 Ideas
+
+Actions
+
+Add new idea (modal)
+
+Edit idea (drawer)
+
+Delete (confirm)
+
+Filters by tag/channel/language
+
+Empty state
+
+“No ideas yet” + CTA “Add first idea”
+
+6.2 Generate (DeepSeek later)
+
+For now every button must still work.
+
+Inputs
+
+Select idea optional
+
+Select channels
+
+Select language
+
+Content type
+
+Prompt/instructions
+
+Buttons
+
+Generate → creates output cards (loading + streaming optional later)
+
+Save to Library → persists ContentItem(s) + toast
+
+Send to Planner → opens schedule modal prefilled with selected outputs
+
+Edit inline → updates local state; “Save changes” persists if already saved
+
+Failure state
+
+If Generate fails: show error banner + retry button.
+
+6.3 Library
+
+List
+
+Filters: channel/language/status
+
+Click row → opens edit drawer
+
+Drawer actions
+
+Save (toast)
+
+Duplicate (creates copy)
+
+Schedule (opens schedule modal)
+
+Delete (confirm)
+
+Status rules
+
+Draft → Scheduled when schedule entry created
+
+Scheduled → Draft if unscheduled
+
+Published later (cron)
+
+7) Planner (Week/Month Calendar)
+Actions
+
+“Schedule content” button → schedule modal
+
+Clicking scheduled item → opens schedule drawer
+
+Schedule Modal
+
+Search/select from library
+
+Set date/time
+
+Confirm channel
+
+Buttons
+
+Save schedule → toast success + calendar refresh
+
+Cancel → close
+
+Schedule Drawer
+
+Edit time/channel → save + toast
+
+Unschedule → confirm → returns content to Draft + toast
+
+Empty state
+
+If no schedules: show “Plan your week” + CTA opens modal.
+
+8) Lead Inbox
+Lead List (left)
+
+Filter by status (new/replied/ignored)
+
+Filter by intent
+
+Clicking lead loads details panel
+
+Details Panel (right)
+
+Fields:
+
+Full text
+
+Platform
+
+Type dropdown
+
+Intent dropdown
+
+Suggested reply textarea
+
+Actions:
+
+Copy reply (toast “Copied”)
+
+Mark Replied (status update + toast)
+
+Mark Ignored (status update + toast)
+
+Empty state
+
+“No leads yet” + CTA “Create demo lead” (modal)
+
+9) Insights
+Sections
+
+Summary cards
+
+Top content table
+
+Recommendations list
+
+Buttons
+
+“View in Library” from top content → opens that content item drawer
+
+“Plan more on Instagram” → opens Planner with a filter/preset
+
+Empty state
+
+If no snapshots: show “Generate demo insights” button (creates a snapshot).
+
+10) Settings + Billing
+Settings
+
+Profile update
+
+Workspace update: name, timezone, primary language
+
+Logo upload placeholder (must show “coming soon” and not dead)
+
+Billing (Payments later)
+
+Shows plan and upgrade CTA
+
+Upgrade button must route to /app/billing/checkout (even if stub today)
+
+If payments not configured, show a clear banner: “Payments not active yet”

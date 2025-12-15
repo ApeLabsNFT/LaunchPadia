@@ -1,118 +1,146 @@
 import { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
-import { Lock, Mail } from "lucide-react";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toast } from "@/hooks/use-toast";
+import { Loader2 } from "lucide-react";
 
 export default function AuthPage() {
-  const [isLogin, setIsLogin] = useState(true);
-  const [, setLocation] = useLocation();
+  const [_, setLocation] = useLocation();
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleAuth = (e: React.FormEvent) => {
+  const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulate auth
-    if (isLogin) {
+    setIsLoading(true);
+    // Mock API call
+    setTimeout(() => {
+      setIsLoading(false);
+      toast({ title: "Welcome back!", description: "You have successfully logged in." });
       setLocation("/dashboard");
-    } else {
+    }, 1500);
+  };
+
+  const handleSignup = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    // Mock API call
+    setTimeout(() => {
+      setIsLoading(false);
+      toast({ title: "Account created!", description: "Welcome to LaunchPadia." });
       setLocation("/onboarding");
-    }
+    }, 1500);
+  };
+
+  const handleMagicLink = () => {
+    setIsLoading(true);
+    setTimeout(() => {
+      setIsLoading(false);
+      toast({ title: "Magic Link Sent", description: "Check your email inbox." });
+    }, 1500);
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2">
-      {/* Left Side - Visual */}
-      <div className="hidden lg:flex flex-col bg-sidebar text-sidebar-foreground p-10 relative overflow-hidden">
-        <div className="relative z-10 flex flex-col h-full">
-          <div className="flex items-center gap-2 font-display font-bold text-xl tracking-tight mb-8">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Background Ambience */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-purple-600/20 rounded-full blur-[100px] pointer-events-none"></div>
+      
+      <div className="max-w-md w-full relative z-10">
+        <div className="text-center mb-8">
+           <div className="inline-flex items-center gap-2 font-display font-bold text-3xl tracking-tight mb-2">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white shadow-[0_0_15px_rgba(168,85,247,0.5)]">
               L
             </div>
-            LaunchPadia
+            <span>LaunchPadia</span>
           </div>
+          <p className="text-muted-foreground">The growth OS for Indian D2C brands.</p>
+        </div>
+
+        <Tabs defaultValue="login" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 mb-4 bg-white/5">
+            <TabsTrigger value="login">Login</TabsTrigger>
+            <TabsTrigger value="signup">Sign Up</TabsTrigger>
+          </TabsList>
           
-          <div className="mt-auto mb-20">
-            <h2 className="text-4xl font-display font-bold mb-4 leading-tight">
-              Grow your brand in <br/>
-              <span className="text-primary">Every Indian Language.</span>
-            </h2>
-            <p className="text-sidebar-foreground/80 text-lg max-w-md">
-              The all-in-one growth workspace for founders, creators, and agencies to scale their presence.
-            </p>
-          </div>
-        </div>
-
-        {/* Abstract Pattern Background */}
-        <div className="absolute inset-0 z-0 opacity-10">
-          <svg className="h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d="M0 100 C 20 0 50 0 100 100 Z" fill="currentColor" />
-          </svg>
-        </div>
-      </div>
-
-      {/* Right Side - Form */}
-      <div className="flex items-center justify-center p-4 sm:p-8 bg-background">
-        <div className="w-full max-w-md space-y-8">
-          <div className="text-center lg:text-left">
-            <h1 className="text-2xl font-display font-bold">{isLogin ? "Welcome back" : "Create an account"}</h1>
-            <p className="text-muted-foreground mt-2">
-              {isLogin ? "Enter your email to sign in to your workspace" : "Get started with your 14-day free trial"}
-            </p>
-          </div>
-
-          <Card className="border-0 shadow-none sm:border sm:shadow-sm">
-            <form onSubmit={handleAuth}>
-              <CardContent className="space-y-4 pt-6">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input id="email" placeholder="name@example.com" className="pl-9" type="email" required />
+          {/* LOGIN */}
+          <TabsContent value="login">
+            <Card className="bg-white/5 border-white/10 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle>Welcome back</CardTitle>
+                <CardDescription>Enter your credentials to access your workspace.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleLogin} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Email</Label>
+                    <Input type="email" placeholder="name@brand.com" required className="bg-black/50 border-white/10" />
                   </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input id="password" type="password" className="pl-9" required />
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                        <Label>Password</Label>
+                        <a href="#" className="text-xs text-purple-400 hover:text-purple-300">Forgot password?</a>
+                    </div>
+                    <Input type="password" required className="bg-black/50 border-white/10" />
                   </div>
-                </div>
-                {isLogin && (
-                  <div className="text-right">
-                    <a href="#" className="text-sm text-primary hover:underline">Forgot password?</a>
-                  </div>
-                )}
-              </CardContent>
-              <CardFooter className="flex flex-col gap-4">
-                <Button type="submit" className="w-full" size="lg">
-                  {isLogin ? "Sign In" : "Create Workspace"}
-                </Button>
+                  <Button type="submit" className="w-full bg-purple-600 hover:bg-purple-700 text-white" disabled={isLoading}>
+                    {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                    Log In
+                  </Button>
+                </form>
                 
-                <div className="relative w-full">
-                  <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t" />
-                  </div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
-                  </div>
+                <div className="mt-4 relative">
+                    <div className="absolute inset-0 flex items-center">
+                        <span className="w-full border-t border-white/10" />
+                    </div>
+                    <div className="relative flex justify-center text-xs uppercase">
+                        <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+                    </div>
                 </div>
-
-                <Button variant="outline" type="button" className="w-full">
-                  Google
+                
+                <Button variant="outline" className="w-full mt-4 border-white/10 hover:bg-white/5" onClick={handleMagicLink} disabled={isLoading}>
+                    Send Magic Link
                 </Button>
-              </CardFooter>
-            </form>
-          </Card>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-          <p className="text-center text-sm text-muted-foreground">
-            {isLogin ? "Don't have an account? " : "Already have an account? "}
-            <button onClick={() => setIsLogin(!isLogin)} className="font-medium text-primary hover:underline">
-              {isLogin ? "Sign up" : "Log in"}
-            </button>
-          </p>
-        </div>
+          {/* SIGNUP */}
+          <TabsContent value="signup">
+            <Card className="bg-white/5 border-white/10 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle>Create an account</CardTitle>
+                <CardDescription>Get started with your free workspace.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleSignup} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Full Name</Label>
+                    <Input placeholder="John Doe" required className="bg-black/50 border-white/10" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Work Email</Label>
+                    <Input type="email" placeholder="name@brand.com" required className="bg-black/50 border-white/10" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Password</Label>
+                    <Input type="password" required className="bg-black/50 border-white/10" />
+                  </div>
+                  <Button type="submit" className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white" disabled={isLoading}>
+                    {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                    Create Account
+                  </Button>
+                </form>
+              </CardContent>
+              <CardFooter>
+                 <p className="text-xs text-muted-foreground text-center w-full">
+                    By clicking continue, you agree to our <a href="#" className="underline">Terms of Service</a> and <a href="#" className="underline">Privacy Policy</a>.
+                 </p>
+              </CardFooter>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
