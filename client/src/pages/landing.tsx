@@ -53,18 +53,18 @@ export default function LandingPage() {
         <div className="absolute bottom-0 right-0 w-[800px] h-[600px] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none"></div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          <div className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm font-medium text-purple-300 mb-8 backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <div className="inline-flex items-center rounded-full border border-purple-500/30 bg-purple-500/10 px-4 py-1.5 text-sm font-medium text-purple-300 mb-8 backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-700">
             <span className="flex h-2 w-2 rounded-full bg-purple-500 mr-2 animate-pulse"></span>
-            New: AI Video Generation for Reels
+            Coming Soon: AI Image Post Generation for Brands
           </div>
 
           <h1 className="text-5xl md:text-7xl font-display font-bold tracking-tight mb-8 max-w-5xl mx-auto leading-tight animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-100">
-            The AI Marketing Team for <br/>
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-indigo-400 drop-shadow-sm">D2C Brands</span>
+            Your Complete <br/>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-indigo-400 drop-shadow-sm">Growth Workspace</span>
           </h1>
 
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200">
-            Automate your entire growth stack. From generating viral reels to closing sales on WhatsApp. One platform, infinite growth.
+            Onboard your brand, generate commerce-focused content, plan and schedule posts, capture leads, and track performance. All in one multilingual platform built for Indian founders.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300">
@@ -78,59 +78,152 @@ export default function LandingPage() {
             </Button>
           </div>
           
-          {/* Floating UI Elements / Hero Visual */}
-          <div className="mt-20 relative mx-auto max-w-6xl perspective-1000">
-            <div className="relative z-10 rounded-xl border border-white/10 bg-black/40 backdrop-blur-xl shadow-2xl overflow-hidden aspect-[16/9] md:aspect-[21/9] animate-in fade-in zoom-in-95 duration-1000 delay-500 transform rotate-x-12">
-               {/* Mockup Interface Header */}
-               <div className="h-12 border-b border-white/10 bg-white/5 flex items-center px-4 gap-2">
-                  <div className="flex gap-1.5">
-                    <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
-                    <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
-                    <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
+          {/* Product Dashboard Preview */}
+          <div className="mt-20 relative mx-auto max-w-6xl">
+            <div className="relative z-10 rounded-2xl border border-white/10 bg-gradient-to-b from-gray-900/80 to-black/90 backdrop-blur-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-1000 delay-500">
+               {/* Window Header */}
+               <div className="h-12 border-b border-white/10 bg-black/40 flex items-center px-5 gap-3">
+                  <div className="flex gap-2">
+                    <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                    <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div className="w-3 h-3 rounded-full bg-green-500"></div>
                   </div>
-                  <div className="mx-auto w-1/3 h-6 bg-white/10 rounded-full"></div>
+                  <div className="mx-auto flex items-center gap-2 bg-white/5 rounded-lg px-4 py-1.5">
+                    <div className="w-4 h-4 rounded bg-purple-500/50"></div>
+                    <span className="text-xs text-gray-400">launchpadia.app/dashboard</span>
+                  </div>
                </div>
-               {/* Mockup Content - Abstract Dashboard */}
-               <div className="p-6 grid grid-cols-3 gap-6 h-full">
-                  <div className="col-span-1 space-y-4">
-                    <div className="h-32 rounded-lg bg-gradient-to-br from-purple-500/20 to-transparent border border-purple-500/30"></div>
-                    <div className="h-32 rounded-lg bg-white/5 border border-white/10"></div>
+               
+               {/* Dashboard Content */}
+               <div className="p-6 grid grid-cols-12 gap-5">
+                  {/* Left Column - Content Cards */}
+                  <div className="col-span-4 space-y-4">
+                    {/* Content Library Card */}
+                    <div className="rounded-xl bg-gradient-to-br from-purple-500/10 to-indigo-500/5 border border-purple-500/20 p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-xs font-medium text-purple-300">Content Library</span>
+                        <span className="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full">12 Posts</span>
+                      </div>
+                      <div className="space-y-2">
+                        <div className="h-10 bg-white/5 rounded-lg border border-white/5"></div>
+                        <div className="h-10 bg-white/5 rounded-lg border border-white/5"></div>
+                      </div>
+                    </div>
+                    
+                    {/* Scheduled Posts */}
+                    <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-xs font-medium text-gray-300">Scheduled</span>
+                        <span className="text-[10px] bg-green-500/20 text-green-300 px-2 py-0.5 rounded-full">3 This Week</span>
+                      </div>
+                      <div className="space-y-2">
+                        <div className="h-8 bg-white/5 rounded-lg border border-white/5 flex items-center px-3 gap-2">
+                          <div className="w-2 h-2 rounded-full bg-pink-500"></div>
+                          <span className="text-[10px] text-gray-400">Instagram</span>
+                        </div>
+                        <div className="h-8 bg-white/5 rounded-lg border border-white/5 flex items-center px-3 gap-2">
+                          <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                          <span className="text-[10px] text-gray-400">WhatsApp</span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div className="col-span-2 space-y-4">
-                     <div className="h-16 rounded-lg bg-white/5 border border-white/10 flex items-center px-4 gap-4">
-                        <div className="w-8 h-8 rounded-full bg-indigo-500"></div>
-                        <div className="h-4 w-1/2 bg-white/10 rounded"></div>
+                  
+                  {/* Right Column - Analytics */}
+                  <div className="col-span-8 space-y-4">
+                     {/* Brand Profile Bar */}
+                     <div className="rounded-xl bg-white/5 border border-white/10 p-4 flex items-center gap-4">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center">
+                          <span className="text-white font-bold text-sm">L</span>
+                        </div>
+                        <div className="flex-1">
+                          <div className="h-3 w-32 bg-white/10 rounded mb-1"></div>
+                          <div className="h-2 w-48 bg-white/5 rounded"></div>
+                        </div>
+                        <div className="text-right">
+                          <span className="text-xs text-green-400 font-medium">Active</span>
+                        </div>
                      </div>
-                     <div className="h-48 rounded-lg bg-white/5 border border-white/10 p-4">
-                        <div className="flex items-end gap-2 h-full pb-4">
-                           <div className="w-full bg-purple-500/50 h-[40%] rounded-t"></div>
-                           <div className="w-full bg-purple-500/70 h-[70%] rounded-t"></div>
-                           <div className="w-full bg-purple-500/40 h-[50%] rounded-t"></div>
-                           <div className="w-full bg-purple-500/90 h-[90%] rounded-t relative">
-                              <div className="absolute -top-12 left-1/2 -translate-x-1/2 bg-white text-black text-xs font-bold px-2 py-1 rounded shadow-lg">
-                                +142%
-                              </div>
+                     
+                     {/* Performance Chart */}
+                     <div className="rounded-xl bg-white/5 border border-white/10 p-5">
+                        <div className="flex items-center justify-between mb-4">
+                          <span className="text-sm font-medium text-white">Content Performance</span>
+                          <span className="text-xs text-muted-foreground">Last 7 days</span>
+                        </div>
+                        <div className="flex items-end gap-3 h-32">
+                           <div className="flex-1 flex flex-col items-center gap-1">
+                             <div className="w-full bg-purple-500/40 rounded-t h-[35%]"></div>
+                             <span className="text-[10px] text-gray-500">Mon</span>
                            </div>
-                           <div className="w-full bg-purple-500/60 h-[60%] rounded-t"></div>
+                           <div className="flex-1 flex flex-col items-center gap-1">
+                             <div className="w-full bg-purple-500/60 rounded-t h-[55%]"></div>
+                             <span className="text-[10px] text-gray-500">Tue</span>
+                           </div>
+                           <div className="flex-1 flex flex-col items-center gap-1">
+                             <div className="w-full bg-purple-500/50 rounded-t h-[45%]"></div>
+                             <span className="text-[10px] text-gray-500">Wed</span>
+                           </div>
+                           <div className="flex-1 flex flex-col items-center gap-1">
+                             <div className="w-full bg-purple-500/70 rounded-t h-[65%]"></div>
+                             <span className="text-[10px] text-gray-500">Thu</span>
+                           </div>
+                           <div className="flex-1 flex flex-col items-center gap-1 relative">
+                             <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-white text-black text-[10px] font-bold px-2 py-1 rounded-md shadow-lg whitespace-nowrap">
+                               +89% Engagement
+                             </div>
+                             <div className="w-full bg-gradient-to-t from-purple-600 to-purple-400 rounded-t h-[90%]"></div>
+                             <span className="text-[10px] text-gray-500">Fri</span>
+                           </div>
+                           <div className="flex-1 flex flex-col items-center gap-1">
+                             <div className="w-full bg-purple-500/55 rounded-t h-[50%]"></div>
+                             <span className="text-[10px] text-gray-500">Sat</span>
+                           </div>
+                           <div className="flex-1 flex flex-col items-center gap-1">
+                             <div className="w-full bg-purple-500/65 rounded-t h-[60%]"></div>
+                             <span className="text-[10px] text-gray-500">Sun</span>
+                           </div>
                         </div>
                      </div>
                   </div>
                </div>
                
-               {/* Floating Badge */}
-               <div className="absolute bottom-8 left-8 bg-black/80 backdrop-blur-md border border-white/20 p-4 rounded-xl flex items-center gap-4 shadow-xl animate-bounce duration-[3000ms]">
-                  <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
-                    <MessageSquare className="w-5 h-5 text-white" />
+               {/* Floating Lead Notification */}
+               <div className="absolute bottom-6 left-6 bg-black/90 backdrop-blur-md border border-green-500/30 p-3 rounded-xl flex items-center gap-3 shadow-xl shadow-green-500/10 animate-in slide-in-from-left duration-500">
+                  <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center">
+                    <MessageSquare className="w-4 h-4 text-white" />
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">New Inquiry</p>
-                    <p className="text-sm font-bold text-white">"Price for 500 units?"</p>
+                    <p className="text-[10px] text-green-400 font-medium">New Lead Captured</p>
+                    <p className="text-xs font-semibold text-white">"Interested in bulk order"</p>
                   </div>
+               </div>
+               
+               {/* AI Badge */}
+               <div className="absolute top-20 right-6 bg-gradient-to-r from-purple-500/20 to-indigo-500/20 backdrop-blur-md border border-purple-500/30 px-3 py-1.5 rounded-full flex items-center gap-2 shadow-lg">
+                  <Zap className="w-3 h-3 text-purple-400" />
+                  <span className="text-[10px] font-medium text-purple-300">AI-Powered</span>
                </div>
             </div>
              
-             {/* Glow behind dashboard */}
-             <div className="absolute inset-0 bg-gradient-to-t from-purple-600/20 to-transparent blur-3xl -z-10 transform scale-90 translate-y-10"></div>
+             {/* Glow Effect */}
+             <div className="absolute inset-0 bg-gradient-to-t from-purple-600/20 to-transparent blur-3xl -z-10 transform scale-95 translate-y-10"></div>
+          </div>
+          
+          {/* Stats Row */}
+          <div className="mt-16 grid grid-cols-3 gap-8 max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-700">
+            <div className="text-center">
+              <div className="text-3xl font-bold text-white mb-1">10+</div>
+              <div className="text-sm text-muted-foreground">Languages Supported</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-white mb-1">5</div>
+              <div className="text-sm text-muted-foreground">Core Modules</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-white mb-1">24/7</div>
+              <div className="text-sm text-muted-foreground">AI Assistant</div>
+            </div>
           </div>
         </div>
       </section>
