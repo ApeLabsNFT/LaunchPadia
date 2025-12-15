@@ -4,14 +4,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { SEED_LEADS } from "@/lib/mock-data";
-import { Search, Send, CheckCircle2, XCircle, MoreVertical, Sparkles, MessageSquare, AlertCircle } from "lucide-react";
+import { Search, Send, CheckCircle2, XCircle, MoreVertical, Sparkles, MessageSquare, AlertCircle, Trash2, Archive } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export default function Leads() {
   const [selectedLead, setSelectedLead] = useState(SEED_LEADS[0]);
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [isRegenerating, setIsRegenerating] = useState(false);
+  const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
   const replyInputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -41,6 +46,39 @@ export default function Leads() {
   const filteredLeads = activeFilter === "high" 
     ? SEED_LEADS.filter(l => l.intent === "high")
     : SEED_LEADS;
+
+  const handleInsertReply = () => {
+      if (selectedLead.suggestedReply) {
+          setReplyText(selectedLead.suggestedReply);
+          setTimeout(() => {
+             replyInputRef.current?.focus();
+             // Set cursor to end (simple workaround)
+             if (replyInputRef.current) replyInputRef.current.selectionStart = replyInputRef.current.value.length;
+          }, 50);
+      }
+  };
+
+  const handleRegenerateReply = () => {
+      setIsRegenerating(true);
+      setTimeout(() => {
+          setIsRegenerating(false);
+          toast({ title: "New reply generated", description: "AI has refreshed the suggestion." });
+      }, 1000);
+  };
+
+  const handleSendReply = () => {
+      if(!replyText.trim()) return;
+      
+      toast({ title: "Reply Sent", description: "Marked as replied." });
+      setReplyText("");
+      // Logic to mark as replied would go here in real app
+  };
+
+  const handleArchiveLead = () => {
+      setIsArchiveDialogOpen(false);
+      toast({ title: "Archived", description: "Lead moved to ignored list." });
+      // Logic to remove from list would go here
+  };
 
   return (
     <AppLayout>
@@ -73,7 +111,7 @@ export default function Leads() {
                     <div 
                     key={lead.id} 
                     className={`p-4 border-b border-white/10 cursor-pointer hover:bg-white/5 transition-colors ${selectedLead.id === lead.id ? 'bg-white/10 border-l-4 border-l-purple-500' : 'border-l-4 border-l-transparent'}`}
-                    onClick={() => setSelectedLead(lead)}
+                    onClick={() => { setSelectedLead(lead); setReplyText(""); }}
                     >
                     <div className="flex justify-between items-start mb-1">
                         <span className="font-semibold text-sm text-white">{lead.sender}</span>
@@ -111,8 +149,24 @@ export default function Leads() {
                 </div>
               </div>
               <div className="flex gap-2">
-                 <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white"><CheckCircle2 className="w-5 h-5 text-green-500" /></Button>
-                 <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white"><XCircle className="w-5 h-5" /></Button>
+                 <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white" onClick={() => toast({ title: "Marked as Read", description: "Lead status updated." })}><CheckCircle2 className="w-5 h-5 text-green-500" /></Button>
+                 
+                 <Dialog open={isArchiveDialogOpen} onOpenChange={setIsArchiveDialogOpen}>
+                    <DialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white"><XCircle className="w-5 h-5" /></Button>
+                    </DialogTrigger>
+                    <DialogContent className="bg-black border border-white/10 text-white">
+                        <DialogHeader>
+                            <DialogTitle>Ignore Lead?</DialogTitle>
+                            <DialogDescription>This will move the conversation to the ignored folder.</DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter>
+                            <Button variant="ghost" onClick={() => setIsArchiveDialogOpen(false)} className="hover:bg-white/10">Cancel</Button>
+                            <Button variant="destructive" onClick={handleArchiveLead}>Ignore Lead</Button>
+                        </DialogFooter>
+                    </DialogContent>
+                 </Dialog>
+
                  <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white"><MoreVertical className="w-5 h-5" /></Button>
               </div>
             </div>
@@ -153,14 +207,22 @@ export default function Leads() {
                     </div>
                     <p className="text-sm text-indigo-100">{selectedLead.suggestedReply}</p>
                     <div className="mt-2 flex gap-2">
-                      <Button size="sm" variant="outline" className="h-7 text-xs bg-black border-indigo-500/30 hover:bg-indigo-500/20 text-indigo-200">Insert</Button>
-                      <Button size="sm" variant="ghost" className="h-7 text-xs text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10">Regenerate</Button>
+                      <Button size="sm" variant="outline" className="h-7 text-xs bg-black border-indigo-500/30 hover:bg-indigo-500/20 text-indigo-200" onClick={handleInsertReply}>Insert</Button>
+                      <Button size="sm" variant="ghost" className="h-7 text-xs text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10" onClick={handleRegenerateReply} disabled={isRegenerating}>
+                          {isRegenerating ? "Regenerating..." : "Regenerate"}
+                      </Button>
                     </div>
                  </div>
               )}
               <div className="flex gap-2">
-                <Textarea ref={replyInputRef} placeholder="Type your reply..." className="min-h-[50px] resize-none bg-black/50 border-white/10 text-white placeholder:text-gray-500" />
-                <Button size="icon" className="h-[50px] w-[50px] shrink-0 bg-white text-black hover:bg-gray-200">
+                <Textarea 
+                    ref={replyInputRef} 
+                    placeholder="Type your reply..." 
+                    className="min-h-[50px] resize-none bg-black/50 border-white/10 text-white placeholder:text-gray-500" 
+                    value={replyText}
+                    onChange={(e) => setReplyText(e.target.value)}
+                />
+                <Button size="icon" className="h-[50px] w-[50px] shrink-0 bg-white text-black hover:bg-gray-200" onClick={handleSendReply}>
                   <Send className="w-4 h-4" />
                 </Button>
               </div>

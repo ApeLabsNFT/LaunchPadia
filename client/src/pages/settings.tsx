@@ -1,15 +1,53 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Check, Zap, Crown } from "lucide-react";
+import { Check, Zap, Crown, CreditCard, Lock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+import { toast } from "@/hooks/use-toast";
+import { Input } from "@/components/ui/input";
 
 export default function Settings() {
+  const [isDirty, setIsDirty] = useState(false);
+  const [isUpgrading, setIsUpgrading] = useState(false);
+  const [formData, setFormData] = useState({
+      name: "John Doe",
+      email: "john@lumina.in",
+      workspaceName: "Lumina Organics",
+      language: "English"
+  });
+
+  const handleChange = (field: string, value: string) => {
+      setFormData(prev => ({ ...prev, [field]: value }));
+      setIsDirty(true);
+  };
+
+  const handleSave = () => {
+      // Mock API Save
+      setTimeout(() => {
+          setIsDirty(false);
+          toast({ title: "Settings Saved", description: "Your workspace settings have been updated." });
+      }, 500);
+  };
+
+  const handleUpgrade = () => {
+      setIsUpgrading(true);
+      // Mock Payment Gateway Redirect
+      setTimeout(() => {
+          setIsUpgrading(false);
+          toast({ 
+              title: "Payment Gateway", 
+              description: "Redirecting to secure checkout...", 
+              duration: 3000 
+          });
+      }, 1000);
+  };
+
   return (
     <AppLayout>
-      <div className="max-w-4xl mx-auto space-y-8">
+      <div className="max-w-4xl mx-auto space-y-8 pb-20">
         <div>
-          <h2 className="text-3xl font-bold font-display tracking-tight">Settings</h2>
+          <h2 className="text-3xl font-bold font-display tracking-tight text-white">Settings</h2>
           <p className="text-muted-foreground mt-1">Manage your workspace, account, and billing.</p>
         </div>
 
@@ -17,53 +55,75 @@ export default function Settings() {
         <div className="grid gap-8 md:grid-cols-2">
            <Card className="bg-white/5 border-white/10">
               <CardHeader>
-                <CardTitle>Profile</CardTitle>
+                <CardTitle className="text-white">Profile</CardTitle>
                 <CardDescription>Your personal information.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                  <div className="flex items-center gap-4">
-                    <div className="h-16 w-16 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 border border-white/10 flex items-center justify-center text-xl font-medium text-white">JD</div>
-                    <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5">Change Avatar</Button>
+                    <div className="h-16 w-16 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 border border-white/10 flex items-center justify-center text-xl font-medium text-white">
+                        {formData.name.split(' ').map(n => n[0]).join('')}
+                    </div>
+                    <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5 text-white">Change Avatar</Button>
                  </div>
-                 <div className="space-y-1">
+                 <div className="space-y-2">
                     <label className="text-sm font-medium text-muted-foreground">Full Name</label>
-                    <div className="p-2 rounded bg-white/5 border border-white/10 text-white">John Doe</div>
+                    <Input 
+                        value={formData.name} 
+                        onChange={(e) => handleChange('name', e.target.value)}
+                        className="bg-black/50 border-white/10 text-white" 
+                    />
                  </div>
-                 <div className="space-y-1">
+                 <div className="space-y-2">
                     <label className="text-sm font-medium text-muted-foreground">Email</label>
-                    <div className="p-2 rounded bg-white/5 border border-white/10 text-white">john@lumina.in</div>
+                    <Input 
+                        value={formData.email} 
+                        onChange={(e) => handleChange('email', e.target.value)}
+                        className="bg-black/50 border-white/10 text-white" 
+                    />
                  </div>
-                 <Button variant="outline" className="w-full border-white/10 hover:bg-white/5">Change Password</Button>
+                 <Button variant="outline" className="w-full border-white/10 hover:bg-white/5 text-gray-300">Change Password</Button>
               </CardContent>
            </Card>
 
            <Card className="bg-white/5 border-white/10">
               <CardHeader>
-                <CardTitle>Workspace</CardTitle>
+                <CardTitle className="text-white">Workspace</CardTitle>
                 <CardDescription>Manage your brand settings.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                 <div className="space-y-1">
+                 <div className="space-y-2">
                     <label className="text-sm font-medium text-muted-foreground">Workspace Name</label>
-                    <div className="p-2 rounded bg-white/5 border border-white/10 text-white">Lumina Organics</div>
+                    <Input 
+                        value={formData.workspaceName} 
+                        onChange={(e) => handleChange('workspaceName', e.target.value)}
+                        className="bg-black/50 border-white/10 text-white" 
+                    />
                  </div>
-                 <div className="space-y-1">
+                 <div className="space-y-2">
                     <label className="text-sm font-medium text-muted-foreground">Timezone</label>
-                    <select className="w-full p-2 rounded bg-black border border-white/10 text-white">
+                    <select className="w-full h-10 px-3 rounded-md bg-black/50 border border-white/10 text-white text-sm" onChange={() => handleChange('timezone', 'changed')}>
                         <option>Asia/Kolkata (GMT+5:30)</option>
                         <option>UTC</option>
                     </select>
                  </div>
-                 <div className="space-y-1">
+                 <div className="space-y-2">
                     <label className="text-sm font-medium text-muted-foreground">Primary Language</label>
-                    <select className="w-full p-2 rounded bg-black border border-white/10 text-white">
+                    <select 
+                        className="w-full h-10 px-3 rounded-md bg-black/50 border border-white/10 text-white text-sm"
+                        value={formData.language}
+                        onChange={(e) => handleChange('language', e.target.value)}
+                    >
                         <option>English</option>
                         <option>Hindi</option>
                         <option>Hinglish</option>
                     </select>
                  </div>
-                  <Button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">Save Changes</Button>
               </CardContent>
+              {isDirty && (
+                <CardFooter className="animate-in slide-in-from-bottom-2">
+                    <Button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white" onClick={handleSave}>Save Changes</Button>
+                </CardFooter>
+              )}
            </Card>
         </div>
 
@@ -71,17 +131,17 @@ export default function Settings() {
         <section id="billing" className="pt-8 border-t border-white/10">
            <div className="flex items-center justify-between mb-6">
               <div>
-                <h3 className="text-2xl font-bold font-display">Subscription Plan</h3>
+                <h3 className="text-2xl font-bold font-display text-white">Subscription Plan</h3>
                 <p className="text-muted-foreground">You are currently on the <span className="text-white font-semibold">Starter Plan</span>.</p>
               </div>
-              <Badge variant="outline" className="text-sm py-1 px-3 border-white/20">Free Tier</Badge>
+              <Badge variant="outline" className="text-sm py-1 px-3 border-white/20 text-gray-300">Free Tier</Badge>
            </div>
 
            <div className="grid md:grid-cols-2 gap-8">
               {/* Current Plan */}
               <Card className="bg-white/5 border-white/10 opacity-70">
                  <CardHeader>
-                    <CardTitle className="flex justify-between items-center">
+                    <CardTitle className="flex justify-between items-center text-white">
                         Starter
                         <span className="text-2xl font-bold">Free</span>
                     </CardTitle>
@@ -95,7 +155,7 @@ export default function Settings() {
                     </ul>
                  </CardContent>
                  <CardFooter>
-                    <Button variant="outline" className="w-full border-white/10 cursor-not-allowed" disabled>Current Plan</Button>
+                    <Button variant="outline" className="w-full border-white/10 cursor-not-allowed text-gray-400" disabled>Current Plan</Button>
                  </CardFooter>
               </Card>
 
@@ -122,9 +182,23 @@ export default function Settings() {
                     </ul>
                  </CardContent>
                  <CardFooter>
-                    <Button className="w-full bg-white text-black hover:bg-gray-200 font-semibold shadow-lg shadow-purple-900/20">Upgrade to Pro</Button>
+                    <Button 
+                        className="w-full bg-white text-black hover:bg-gray-200 font-semibold shadow-lg shadow-purple-900/20"
+                        onClick={handleUpgrade}
+                        disabled={isUpgrading}
+                    >
+                        {isUpgrading ? "Processing..." : "Upgrade to Pro"}
+                    </Button>
                  </CardFooter>
               </Card>
+           </div>
+           
+           <div className="mt-8 p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/20 flex items-start gap-3">
+               <Lock className="w-5 h-5 text-yellow-500 mt-0.5" />
+               <div>
+                   <h4 className="text-sm font-semibold text-white">Secure Payments</h4>
+                   <p className="text-sm text-gray-400">Payments are processed securely via Stripe. We do not store your card details.</p>
+               </div>
            </div>
         </section>
       </div>
