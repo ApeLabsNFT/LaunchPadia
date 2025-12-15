@@ -3,10 +3,24 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useEffect } from "react";
+import { toast } from "@/hooks/use-toast";
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export default function Planner() {
+  
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("highlight") === "weekend") {
+        toast({
+            title: "Weekend Plan",
+            description: "You have no posts scheduled for Sat/Sun. Let's create one!",
+            duration: 5000,
+        });
+    }
+  }, []);
+
   return (
     <AppLayout>
       <div className="space-y-6">

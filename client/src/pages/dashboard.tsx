@@ -21,19 +21,19 @@ export default function Dashboard() {
   const [, setLocation] = useLocation();
 
   const handleCreateContent = () => {
-    setLocation("/content-studio");
+    setLocation("/content-studio?tab=generate&type=Product+Post&channel=instagram");
   };
 
   const handleSalesOpportunity = () => {
-    setLocation("/leads");
+    setLocation("/leads?intent=high");
   };
 
   const handleAutomation = () => {
-    setLocation("/content-studio");
+    setLocation("/content-studio?tab=generate&type=WhatsApp+Reply+Template&instruction=Answer+common+'Where+is+my+order?'+questions");
   };
 
   const handleConsistency = () => {
-    setLocation("/planner");
+    setLocation("/planner?highlight=weekend");
   };
 
   const handleViewSchedule = () => {
@@ -49,9 +49,7 @@ export default function Dashboard() {
   };
 
   const handleLeadReply = (leadId: string) => {
-    // In a real app, this would pass the ID via query param or state
-    // For now, just navigating to leads page is sufficient for the mockup journey
-    setLocation("/leads");
+    setLocation(`/leads?leadId=${leadId}&action=reply`);
   };
 
   return (

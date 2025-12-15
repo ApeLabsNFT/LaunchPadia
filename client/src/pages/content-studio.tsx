@@ -4,18 +4,39 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { SEED_CONTENT, SEED_IDEAS } from "@/lib/mock-data";
-import { Filter, MoreHorizontal, PenTool, Plus, Sparkles, Lightbulb, Copy, CalendarPlus, Trash2, Edit } from "lucide-react";
+import { Filter, MoreHorizontal, Plus, Sparkles, Copy, CalendarPlus, Trash2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from "@/components/ui/sheet";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 
 export default function ContentStudio() {
   const [ideas, setIdeas] = useState(SEED_IDEAS);
   const [isIdeaDrawerOpen, setIsIdeaDrawerOpen] = useState(false);
   const [newIdea, setNewIdea] = useState({ title: "", description: "", channel: "instagram", language: "English" });
+  
+  // Generation State
+  const [activeTab, setActiveTab] = useState("ideas");
+  const [genType, setGenType] = useState("Product Post");
+  const [genChannel, setGenChannel] = useState("instagram");
+  const [genInstruction, setGenInstruction] = useState("");
+
+  // Handle URL params for presets
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
+    const type = params.get("type");
+    const channel = params.get("channel");
+    const instruction = params.get("instruction");
+
+    if (tab) setActiveTab(tab);
+    if (type) setGenType(type);
+    if (channel) setGenChannel(channel);
+    if (instruction) setGenInstruction(instruction);
+  }, []);
 
   const handleAddIdea = () => {
     const idea = {
@@ -46,7 +67,7 @@ export default function ContentStudio() {
           </div>
         </div>
 
-        <Tabs defaultValue="generate" className="w-full">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-3 max-w-[400px] bg-white/5">
             <TabsTrigger value="ideas" className="data-[state=active]:bg-purple-600 data-[state=active]:text-white">Ideas</TabsTrigger>
             <TabsTrigger value="generate" className="data-[state=active]:bg-purple-600 data-[state=active]:text-white">Generate</TabsTrigger>
@@ -159,7 +180,11 @@ export default function ContentStudio() {
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
                             <Label className="text-gray-300">Content Type</Label>
-                            <select className="flex h-10 w-full rounded-md border border-white/10 bg-black px-3 py-2 text-sm text-white focus:ring-purple-500">
+                            <select 
+                                className="flex h-10 w-full rounded-md border border-white/10 bg-black px-3 py-2 text-sm text-white focus:ring-purple-500"
+                                value={genType}
+                                onChange={(e) => setGenType(e.target.value)}
+                            >
                                 <option>Product Post</option>
                                 <option>Offer / Promo</option>
                                 <option>Testimonial</option>
@@ -171,9 +196,27 @@ export default function ContentStudio() {
                         <div className="space-y-2">
                             <Label className="text-gray-300">Channel</Label>
                             <div className="flex gap-2">
-                                <Badge variant="outline" className="cursor-pointer bg-purple-500/20 border-purple-500 text-purple-300 hover:bg-purple-500/30">Instagram</Badge>
-                                <Badge variant="outline" className="cursor-pointer hover:bg-white/10 border-white/10 text-gray-400">WhatsApp</Badge>
-                                <Badge variant="outline" className="cursor-pointer hover:bg-white/10 border-white/10 text-gray-400">LinkedIn</Badge>
+                                <Badge 
+                                    variant="outline" 
+                                    className={`cursor-pointer ${genChannel === 'instagram' ? 'bg-purple-500/20 border-purple-500 text-purple-300' : 'hover:bg-white/10 border-white/10 text-gray-400'}`}
+                                    onClick={() => setGenChannel('instagram')}
+                                >
+                                    Instagram
+                                </Badge>
+                                <Badge 
+                                    variant="outline" 
+                                    className={`cursor-pointer ${genChannel === 'whatsapp' ? 'bg-green-500/20 border-green-500 text-green-300' : 'hover:bg-white/10 border-white/10 text-gray-400'}`}
+                                    onClick={() => setGenChannel('whatsapp')}
+                                >
+                                    WhatsApp
+                                </Badge>
+                                <Badge 
+                                    variant="outline" 
+                                    className={`cursor-pointer ${genChannel === 'linkedin' ? 'bg-blue-500/20 border-blue-500 text-blue-300' : 'hover:bg-white/10 border-white/10 text-gray-400'}`}
+                                    onClick={() => setGenChannel('linkedin')}
+                                >
+                                    LinkedIn
+                                </Badge>
                             </div>
                         </div>
                         <div className="space-y-2">
@@ -186,7 +229,12 @@ export default function ContentStudio() {
                         </div>
                         <div className="space-y-2">
                             <Label className="text-gray-300">Instructions / Topic</Label>
-                            <Textarea placeholder="e.g. Promote our new Vitamin C serum for glow..." className="min-h-[100px] bg-black border-white/10 text-white placeholder:text-gray-600" />
+                            <Textarea 
+                                placeholder="e.g. Promote our new Vitamin C serum for glow..." 
+                                className="min-h-[100px] bg-black border-white/10 text-white placeholder:text-gray-600"
+                                value={genInstruction}
+                                onChange={(e) => setGenInstruction(e.target.value)}
+                            />
                         </div>
                         <Button className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg shadow-purple-900/20 border-0">Generate Content</Button>
                     </CardContent>
@@ -207,13 +255,10 @@ export default function ContentStudio() {
                         </CardHeader>
                         <CardContent>
                             <div className="bg-black/50 border border-white/10 rounded-md p-4 text-sm whitespace-pre-wrap text-gray-200 font-mono">
-                                Want that festive glow? ✨{"\n\n"}
-                                Diwali aa rahi hai and your skin needs some love! 🪔 Our Vitamin C Serum is packed with pure goodness to give you that instant radiance.{"\n\n"}
-                                ✅ 100% Natural{"\n"}
-                                ✅ Paraben Free{"\n"}
-                                ✅ Made for Indian Skin{"\n\n"}
-                                Grab yours now! Link in bio. 🛍️{"\n\n"}
-                                #GlowUp #DiwaliReady #SkincareRoutine #LuminaOrganics
+                                {genType === 'WhatsApp Reply Template' 
+                                    ? "Hi there! 👋 Thanks for checking. Your order is currently being packed with love 📦 and will be shipped within 24 hours. You'll get a tracking link soon! - Team Lumina"
+                                    : "Want that festive glow? ✨\n\nDiwali aa rahi hai and your skin needs some love! 🪔 Our Vitamin C Serum is packed with pure goodness to give you that instant radiance.\n\n✅ 100% Natural\n✅ Paraben Free\n✅ Made for Indian Skin\n\nGrab yours now! Link in bio. 🛍️\n\n#GlowUp #DiwaliReady #SkincareRoutine #LuminaOrganics"
+                                }
                             </div>
                         </CardContent>
                         <CardFooter className="flex justify-end gap-2">

@@ -5,12 +5,42 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { SEED_LEADS } from "@/lib/mock-data";
 import { Search, Send, CheckCircle2, XCircle, MoreVertical, Sparkles, MessageSquare, AlertCircle } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 
 export default function Leads() {
   const [selectedLead, setSelectedLead] = useState(SEED_LEADS[0]);
+  const [activeFilter, setActiveFilter] = useState<string | null>(null);
+  const replyInputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const intent = params.get("intent");
+    const leadId = params.get("leadId");
+    const action = params.get("action");
+
+    if (intent === "high") {
+        setActiveFilter("high");
+        // Auto-select first high intent lead
+        const highIntentLead = SEED_LEADS.find(l => l.intent === "high");
+        if (highIntentLead) setSelectedLead(highIntentLead);
+    }
+
+    if (leadId) {
+        const lead = SEED_LEADS.find(l => l.id === leadId);
+        if (lead) setSelectedLead(lead);
+    }
+
+    if (action === "reply" && replyInputRef.current) {
+        setTimeout(() => replyInputRef.current?.focus(), 100);
+    }
+
+  }, []);
+
+  const filteredLeads = activeFilter === "high" 
+    ? SEED_LEADS.filter(l => l.intent === "high")
+    : SEED_LEADS;
 
   return (
     <AppLayout>
@@ -25,32 +55,44 @@ export default function Leads() {
         <Card className="flex-1 flex overflow-hidden shadow-lg border-white/10 bg-white/5 backdrop-blur-sm">
           {/* Lead List */}
           <div className="w-full md:w-80 lg:w-96 border-r border-white/10 flex flex-col bg-black/40">
-            <div className="p-4 border-b border-white/10">
+            <div className="p-4 border-b border-white/10 space-y-3">
               <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input placeholder="Search leads..." className="pl-9 bg-black/50 border-white/10 text-white placeholder:text-gray-500" />
               </div>
+              {activeFilter === "high" && (
+                <div className="flex items-center justify-between text-xs">
+                    <span className="text-green-400 font-medium">Filtering by: High Intent</span>
+                    <Button variant="ghost" size="sm" className="h-5 px-2 text-[10px] text-gray-400" onClick={() => setActiveFilter(null)}>Clear</Button>
+                </div>
+              )}
             </div>
             <div className="flex-1 overflow-y-auto">
-              {SEED_LEADS.map((lead) => (
-                <div 
-                  key={lead.id} 
-                  className={`p-4 border-b border-white/10 cursor-pointer hover:bg-white/5 transition-colors ${selectedLead.id === lead.id ? 'bg-white/10 border-l-4 border-l-purple-500' : 'border-l-4 border-l-transparent'}`}
-                  onClick={() => setSelectedLead(lead)}
-                >
-                  <div className="flex justify-between items-start mb-1">
-                    <span className="font-semibold text-sm text-white">{lead.sender}</span>
-                    <span className="text-xs text-muted-foreground">{new Date(lead.date).toLocaleDateString()}</span>
-                  </div>
-                  <p className="text-sm text-gray-400 line-clamp-2">{lead.text}</p>
-                  <div className="flex items-center gap-2 mt-2 flex-wrap">
-                    <Badge variant="outline" className="text-[10px] h-5 px-1.5 capitalize border-white/20 text-gray-400">{lead.platform}</Badge>
-                     {lead.intent === 'high' && <Badge className="text-[10px] h-5 px-1.5 bg-green-500/20 text-green-400 border-green-500/30 shadow-none hover:bg-green-500/30">High Intent</Badge>}
-                     {lead.type === 'price_query' && <Badge variant="secondary" className="text-[10px] h-5 px-1.5 bg-white/10 text-gray-300 hover:bg-white/20">Price Query</Badge>}
-                     {lead.type === 'complaint' && <Badge variant="destructive" className="text-[10px] h-5 px-1.5 bg-red-500/20 text-red-400 border-red-500/30 shadow-none hover:bg-red-500/30">Complaint</Badge>}
-                  </div>
+              {filteredLeads.length > 0 ? (
+                filteredLeads.map((lead) => (
+                    <div 
+                    key={lead.id} 
+                    className={`p-4 border-b border-white/10 cursor-pointer hover:bg-white/5 transition-colors ${selectedLead.id === lead.id ? 'bg-white/10 border-l-4 border-l-purple-500' : 'border-l-4 border-l-transparent'}`}
+                    onClick={() => setSelectedLead(lead)}
+                    >
+                    <div className="flex justify-between items-start mb-1">
+                        <span className="font-semibold text-sm text-white">{lead.sender}</span>
+                        <span className="text-xs text-muted-foreground">{new Date(lead.date).toLocaleDateString()}</span>
+                    </div>
+                    <p className="text-sm text-gray-400 line-clamp-2">{lead.text}</p>
+                    <div className="flex items-center gap-2 mt-2 flex-wrap">
+                        <Badge variant="outline" className="text-[10px] h-5 px-1.5 capitalize border-white/20 text-gray-400">{lead.platform}</Badge>
+                        {lead.intent === 'high' && <Badge className="text-[10px] h-5 px-1.5 bg-green-500/20 text-green-400 border-green-500/30 shadow-none hover:bg-green-500/30">High Intent</Badge>}
+                        {lead.type === 'price_query' && <Badge variant="secondary" className="text-[10px] h-5 px-1.5 bg-white/10 text-gray-300 hover:bg-white/20">Price Query</Badge>}
+                        {lead.type === 'complaint' && <Badge variant="destructive" className="text-[10px] h-5 px-1.5 bg-red-500/20 text-red-400 border-red-500/30 shadow-none hover:bg-red-500/30">Complaint</Badge>}
+                    </div>
+                    </div>
+                ))
+              ) : (
+                <div className="p-8 text-center text-muted-foreground text-sm">
+                    No leads found matching your filters.
                 </div>
-              ))}
+              )}
             </div>
           </div>
 
@@ -117,7 +159,7 @@ export default function Leads() {
                  </div>
               )}
               <div className="flex gap-2">
-                <Textarea placeholder="Type your reply..." className="min-h-[50px] resize-none bg-black/50 border-white/10 text-white placeholder:text-gray-500" />
+                <Textarea ref={replyInputRef} placeholder="Type your reply..." className="min-h-[50px] resize-none bg-black/50 border-white/10 text-white placeholder:text-gray-500" />
                 <Button size="icon" className="h-[50px] w-[50px] shrink-0 bg-white text-black hover:bg-gray-200">
                   <Send className="w-4 h-4" />
                 </Button>
