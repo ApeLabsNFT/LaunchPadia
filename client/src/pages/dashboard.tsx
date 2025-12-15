@@ -15,8 +15,45 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'rec
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
+import { useLocation } from "wouter";
 
 export default function Dashboard() {
+  const [, setLocation] = useLocation();
+
+  const handleCreateContent = () => {
+    setLocation("/content-studio");
+  };
+
+  const handleSalesOpportunity = () => {
+    setLocation("/leads");
+  };
+
+  const handleAutomation = () => {
+    setLocation("/content-studio");
+  };
+
+  const handleConsistency = () => {
+    setLocation("/planner");
+  };
+
+  const handleViewSchedule = () => {
+    setLocation("/planner");
+  };
+
+  const handleViewInsights = () => {
+    setLocation("/insights");
+  };
+
+  const handleViewLeads = () => {
+    setLocation("/leads");
+  };
+
+  const handleLeadReply = (leadId: string) => {
+    // In a real app, this would pass the ID via query param or state
+    // For now, just navigating to leads page is sufficient for the mockup journey
+    setLocation("/leads");
+  };
+
   return (
     <AppLayout>
       <div className="space-y-8">
@@ -28,7 +65,7 @@ export default function Dashboard() {
             <p className="text-muted-foreground mt-1">Ready to grow your D2C brand today?</p>
           </div>
           <div className="flex gap-2">
-            <Button className="bg-white text-black hover:bg-gray-200">Create Content</Button>
+            <Button className="bg-white text-black hover:bg-gray-200" onClick={handleCreateContent}>Create Content</Button>
           </div>
         </div>
 
@@ -36,7 +73,10 @@ export default function Dashboard() {
         <div className="grid gap-4 md:grid-cols-3">
           
           {/* Action 1: High Intent Leads */}
-          <Card className="bg-gradient-to-br from-indigo-900/40 to-black border-l-4 border-l-indigo-500 border-white/10 shadow-sm hover:border-white/20 transition-all cursor-pointer group">
+          <Card 
+            className="bg-gradient-to-br from-indigo-900/40 to-black border-l-4 border-l-indigo-500 border-white/10 shadow-sm hover:border-white/20 transition-all cursor-pointer group"
+            onClick={handleSalesOpportunity}
+          >
             <CardHeader className="pb-2">
               <CardDescription className="flex items-center gap-2 text-indigo-400 font-medium">
                 <MessageCircle className="w-4 h-4" />
@@ -53,7 +93,10 @@ export default function Dashboard() {
           </Card>
 
           {/* Action 2: WhatsApp Reply Bank */}
-          <Card className="bg-gradient-to-br from-green-900/40 to-black border-l-4 border-l-green-600 border-white/10 shadow-sm hover:border-white/20 transition-all cursor-pointer group">
+          <Card 
+            className="bg-gradient-to-br from-green-900/40 to-black border-l-4 border-l-green-600 border-white/10 shadow-sm hover:border-white/20 transition-all cursor-pointer group"
+            onClick={handleAutomation}
+          >
             <CardHeader className="pb-2">
               <CardDescription className="flex items-center gap-2 text-green-400 font-medium">
                 <MessageSquare className="w-4 h-4" />
@@ -70,7 +113,10 @@ export default function Dashboard() {
           </Card>
 
           {/* Action 3: Planning */}
-          <Card className="bg-gradient-to-br from-orange-900/40 to-black border-l-4 border-l-orange-500 border-white/10 shadow-sm hover:border-white/20 transition-all cursor-pointer group">
+          <Card 
+            className="bg-gradient-to-br from-orange-900/40 to-black border-l-4 border-l-orange-500 border-white/10 shadow-sm hover:border-white/20 transition-all cursor-pointer group"
+            onClick={handleConsistency}
+          >
              <CardHeader className="pb-2">
               <CardDescription className="flex items-center gap-2 text-orange-400 font-medium">
                 <CalendarIcon className="w-4 h-4" />
@@ -96,15 +142,22 @@ export default function Dashboard() {
                 <CardTitle className="text-white">Upcoming Schedule</CardTitle>
                 <CardDescription>Posts scheduled for this week</CardDescription>
               </div>
-              <Badge variant="outline" className="ml-auto border-white/20 text-gray-300">
-                2 Scheduled
-              </Badge>
+              <div className="flex items-center gap-3">
+                <Button variant="ghost" size="sm" className="text-xs text-gray-400 hover:text-white" onClick={handleViewSchedule}>View All</Button>
+                <Badge variant="outline" className="border-white/20 text-gray-300">
+                    2 Scheduled
+                </Badge>
+              </div>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 {UPCOMING_SCHEDULE.length > 0 ? (
                   UPCOMING_SCHEDULE.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between p-4 border border-white/10 rounded-lg bg-black/40 hover:bg-white/5 transition-colors">
+                    <div 
+                        key={item.id} 
+                        className="flex items-center justify-between p-4 border border-white/10 rounded-lg bg-black/40 hover:bg-white/5 transition-colors cursor-pointer"
+                        onClick={handleViewSchedule}
+                    >
                       <div className="flex items-center gap-4">
                         <div className={`h-10 w-10 rounded-full flex items-center justify-center text-white shadow-sm ${
                             item.channel === 'whatsapp' ? 'bg-green-600' : 
@@ -127,14 +180,20 @@ export default function Dashboard() {
                     </div>
                   ))
                 ) : (
-                  <p className="text-muted-foreground text-sm">No posts scheduled.</p>
+                  <div className="text-center py-8">
+                     <p className="text-muted-foreground text-sm mb-4">No posts scheduled.</p>
+                     <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5" onClick={handleCreateContent}>Plan First Post</Button>
+                  </div>
                 )}
               </div>
             </CardContent>
           </Card>
 
           {/* Insights Teaser */}
-          <Card className="shadow-sm border-indigo-500/30 bg-indigo-900/10">
+          <Card 
+            className="shadow-sm border-indigo-500/30 bg-indigo-900/10 cursor-pointer hover:bg-indigo-900/20 transition-colors"
+            onClick={handleViewInsights}
+          >
              <CardHeader>
               <CardTitle className="flex items-center gap-2 text-white">
                 <TrendingUp className="w-5 h-5 text-indigo-400" />
@@ -176,7 +235,7 @@ export default function Dashboard() {
               </div>
               <div className="flex gap-2">
                   <Badge variant="outline" className="bg-green-900/20 text-green-400 border-green-900/50">3 High Intent</Badge>
-                  <Button variant="ghost" size="sm" className="h-6 text-xs text-gray-400 hover:text-white">View All</Button>
+                  <Button variant="ghost" size="sm" className="h-6 text-xs text-gray-400 hover:text-white" onClick={handleViewLeads}>View All</Button>
               </div>
             </CardHeader>
             <CardContent>
@@ -186,7 +245,7 @@ export default function Dashboard() {
                     "flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 hover:bg-white/5 transition-colors cursor-pointer rounded-lg",
                     index !== SEED_LEADS.length - 1 && "border-b border-white/5"
                   )}>
-                    <div className="flex gap-4">
+                    <div className="flex gap-4" onClick={() => handleLeadReply(lead.id)}>
                        <div className="h-10 w-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-300 font-bold shrink-0 text-xs border border-white/10">
                           {lead.platform === 'whatsapp' ? 'WA' : lead.sender[0]}
                         </div>
@@ -199,7 +258,12 @@ export default function Dashboard() {
                           <p className="text-sm text-gray-400 mt-1 line-clamp-1">{lead.text}</p>
                         </div>
                     </div>
-                    <Button size="sm" variant={lead.status === 'replied' ? "secondary" : "default"} className={lead.status === 'replied' ? "bg-white/10 text-gray-300" : "bg-white text-black hover:bg-gray-200"}>
+                    <Button 
+                        size="sm" 
+                        variant={lead.status === 'replied' ? "secondary" : "default"} 
+                        className={lead.status === 'replied' ? "bg-white/10 text-gray-300" : "bg-white text-black hover:bg-gray-200"}
+                        onClick={() => handleLeadReply(lead.id)}
+                    >
                       {lead.status === 'replied' ? 'Replied' : 'Reply'}
                     </Button>
                   </div>
