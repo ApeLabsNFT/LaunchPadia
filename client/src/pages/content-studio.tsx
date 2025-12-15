@@ -4,25 +4,38 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { SEED_CONTENT, SEED_IDEAS } from "@/lib/mock-data";
-import { Filter, MoreHorizontal, Plus, Sparkles, Copy, CalendarPlus, Trash2 } from "lucide-react";
+import { Filter, MoreHorizontal, Plus, Sparkles, Copy, CalendarPlus, Trash2, Edit, Save, Loader2, RefreshCw, Check } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useState, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import { cn } from "@/lib/utils";
 
 export default function ContentStudio() {
   const [ideas, setIdeas] = useState(SEED_IDEAS);
+  const [library, setLibrary] = useState(SEED_CONTENT);
   const [isIdeaDrawerOpen, setIsIdeaDrawerOpen] = useState(false);
-  const [newIdea, setNewIdea] = useState({ title: "", description: "", channel: "instagram", language: "English" });
+  const [newIdea, setNewIdea] = useState({ title: "", description: "", channel: "instagram", language: "English", offerTag: "General" });
   
   // Generation State
   const [activeTab, setActiveTab] = useState("ideas");
   const [genType, setGenType] = useState("Product Post");
   const [genChannel, setGenChannel] = useState("instagram");
   const [genInstruction, setGenInstruction] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [generatedResults, setGeneratedResults] = useState<any[]>([]);
+  
+  // Scheduling State
+  const [isScheduleDialogOpen, setIsScheduleDialogOpen] = useState(false);
+  const [scheduleData, setScheduleData] = useState({ date: "", time: "", contentId: "" });
+
+  // Library Edit State
+  const [editingContent, setEditingContent] = useState<any>(null);
+  const [isEditDrawerOpen, setIsEditDrawerOpen] = useState(false);
 
   // Handle URL params for presets
   useEffect(() => {
@@ -45,7 +58,8 @@ export default function ContentStudio() {
         description: newIdea.description,
         channel: [newIdea.channel],
         language: newIdea.language,
-        tags: ["new"]
+        tags: ["new"],
+        offerTag: newIdea.offerTag
     };
     setIdeas([idea, ...ideas]);
     setIsIdeaDrawerOpen(false);
@@ -57,9 +71,84 @@ export default function ContentStudio() {
     toast({ title: "Idea Deleted", description: "Idea removed from your list." });
   };
 
+  const handleGenerate = () => {
+    setIsGenerating(true);
+    setGeneratedResults([]); // Clear previous results
+    
+    // Simulate AI generation delay
+    setTimeout(() => {
+        setIsGenerating(false);
+        setGeneratedResults([
+            {
+                id: Math.random().toString(),
+                title: "Option 1: Engaging Hook",
+                content: genType === 'WhatsApp Reply Template' 
+                    ? "Hi there! 👋 Thanks for checking. Your order is currently being packed with love 📦 and will be shipped within 24 hours. You'll get a tracking link soon! - Team Lumina"
+                    : "Want that festive glow? ✨\n\nDiwali aa rahi hai and your skin needs some love! 🪔 Our Vitamin C Serum is packed with pure goodness to give you that instant radiance.\n\n✅ 100% Natural\n✅ Paraben Free\n✅ Made for Indian Skin\n\nGrab yours now! Link in bio. 🛍️\n\n#GlowUp #DiwaliReady #SkincareRoutine #LuminaOrganics",
+                description: `Optimized for ${genChannel} • Hinglish`,
+                saved: false
+            },
+            {
+                id: Math.random().toString(),
+                title: "Option 2: Direct Benefit",
+                content: "Dull skin? Not anymore. 🙅‍♀️\n\nTry the Lumina Vitamin C Serum today. Sirf 2 weeks mein dekho difference!\n\nShop now at lumina.in 🛒",
+                description: `Optimized for ${genChannel} • Hinglish`,
+                saved: false
+            }
+        ]);
+        toast({ title: "Content Generated", description: "AI has created 2 options for you." });
+    }, 2000);
+  };
+
+  const handleSaveToLibrary = (resultId: string, content: string) => {
+    // Update button state to "Saved"
+    setGeneratedResults(prev => prev.map(r => r.id === resultId ? { ...r, saved: true } : r));
+
+    // Add to library
+    const newItem = {
+        id: Math.random().toString(),
+        title: "Generated Content",
+        content: content,
+        channel: genChannel,
+        status: "draft",
+        language: "Hinglish",
+        type: genType
+    };
+    setLibrary([newItem, ...library]);
+    toast({ title: "Saved to Library", description: "Content saved as draft." });
+  };
+
+  const handleOpenSchedule = (contentId: string) => {
+      setScheduleData({ ...scheduleData, contentId });
+      setIsScheduleDialogOpen(true);
+  };
+
+  const handleConfirmSchedule = () => {
+      setIsScheduleDialogOpen(false);
+      toast({ title: "Scheduled!", description: "Content added to your planner." });
+      // Optionally redirect to planner here
+  };
+
+  const handleOpenEdit = (content: any) => {
+      setEditingContent(content);
+      setIsEditDrawerOpen(true);
+  };
+
+  const handleSaveEdit = () => {
+      setLibrary(prev => prev.map(item => item.id === editingContent.id ? editingContent : item));
+      setIsEditDrawerOpen(false);
+      toast({ title: "Changes Saved", description: "Content updated successfully." });
+  };
+
+  const handleDeleteContent = (id: string) => {
+      setLibrary(prev => prev.filter(item => item.id !== id));
+      setIsEditDrawerOpen(false);
+      toast({ title: "Deleted", description: "Content removed from library." });
+  };
+
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 pb-20">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-3xl font-bold font-display tracking-tight text-white">Content Studio</h2>
@@ -99,8 +188,13 @@ export default function ContentStudio() {
                                 {idea.tags.map(tag => <Badge key={tag} variant="secondary" className="text-[10px] bg-white/10 text-gray-300 hover:bg-white/20">{tag}</Badge>)}
                             </div>
                         </CardContent>
-                        <CardFooter className="pt-0 text-xs text-muted-foreground flex gap-2">
-                            {idea.channel.map(c => <span key={c} className="capitalize">{c}</span>)}
+                        <CardFooter className="pt-0 text-xs text-muted-foreground flex justify-between items-center">
+                            <div className="flex gap-2">
+                                {idea.channel.map(c => <span key={c} className="capitalize">{c}</span>)}
+                            </div>
+                            <Button variant="ghost" size="sm" className="h-6 text-xs text-purple-400 hover:text-purple-300 hover:bg-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => { setActiveTab("generate"); setGenInstruction(idea.description); }}>
+                                Generate <Sparkles className="w-3 h-3 ml-1"/>
+                            </Button>
                         </CardFooter>
                     </Card>
                 ))}
@@ -130,6 +224,15 @@ export default function ContentStudio() {
                                 placeholder="What's this idea about?"
                                 value={newIdea.description}
                                 onChange={(e) => setNewIdea({...newIdea, description: e.target.value})}
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Tag</Label>
+                            <Input 
+                                className="bg-white/5 border-white/10" 
+                                placeholder="e.g. Offer, Product, Viral" 
+                                value={newIdea.offerTag}
+                                onChange={(e) => setNewIdea({...newIdea, offerTag: e.target.value})}
                             />
                         </div>
                         <div className="grid grid-cols-2 gap-4">
@@ -236,60 +339,69 @@ export default function ContentStudio() {
                                 onChange={(e) => setGenInstruction(e.target.value)}
                             />
                         </div>
-                        <Button className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg shadow-purple-900/20 border-0">Generate Content</Button>
+                        <Button 
+                            className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg shadow-purple-900/20 border-0"
+                            onClick={handleGenerate}
+                            disabled={isGenerating}
+                        >
+                            {isGenerating ? <><Loader2 className="w-4 h-4 mr-2 animate-spin"/> Generating...</> : "Generate Content"}
+                        </Button>
                     </CardContent>
                 </Card>
 
-                {/* Output Panel (Mock) */}
+                {/* Output Panel */}
                 <div className="lg:col-span-2 space-y-4">
-                     <Card className="border-purple-500/30 bg-purple-500/5 shadow-[0_0_20px_rgba(168,85,247,0.05)]">
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <div className="space-y-1">
-                                <CardTitle className="text-base text-white">Option 1: Engaging Hook</CardTitle>
-                                <CardDescription className="text-purple-300">Optimized for Instagram • Hinglish</CardDescription>
-                            </div>
-                            <div className="flex gap-2">
-                                <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white"><Copy className="w-4 h-4"/></Button>
-                                <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white"><CalendarPlus className="w-4 h-4"/></Button>
-                            </div>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="bg-black/50 border border-white/10 rounded-md p-4 text-sm whitespace-pre-wrap text-gray-200 font-mono">
-                                {genType === 'WhatsApp Reply Template' 
-                                    ? "Hi there! 👋 Thanks for checking. Your order is currently being packed with love 📦 and will be shipped within 24 hours. You'll get a tracking link soon! - Team Lumina"
-                                    : "Want that festive glow? ✨\n\nDiwali aa rahi hai and your skin needs some love! 🪔 Our Vitamin C Serum is packed with pure goodness to give you that instant radiance.\n\n✅ 100% Natural\n✅ Paraben Free\n✅ Made for Indian Skin\n\nGrab yours now! Link in bio. 🛍️\n\n#GlowUp #DiwaliReady #SkincareRoutine #LuminaOrganics"
-                                }
-                            </div>
-                        </CardContent>
-                        <CardFooter className="flex justify-end gap-2">
-                            <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5 text-gray-300">Edit</Button>
-                            <Button size="sm" className="bg-white text-black hover:bg-gray-200">Save to Library</Button>
-                        </CardFooter>
-                     </Card>
-
-                     <Card className="bg-white/5 border-white/10">
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <div className="space-y-1">
-                                <CardTitle className="text-base text-white">Option 2: Direct Benefit</CardTitle>
-                                <CardDescription>Optimized for Instagram • Hinglish</CardDescription>
-                            </div>
-                            <div className="flex gap-2">
-                                <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white"><Copy className="w-4 h-4"/></Button>
-                                <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white"><CalendarPlus className="w-4 h-4"/></Button>
-                            </div>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="bg-black/50 border border-white/10 rounded-md p-4 text-sm whitespace-pre-wrap text-gray-200 font-mono">
-                                Dull skin? Not anymore. 🙅‍♀️{"\n\n"}
-                                Try the Lumina Vitamin C Serum today. Sirf 2 weeks mein dekho difference!{"\n\n"}
-                                Shop now at lumina.in 🛒
-                            </div>
-                        </CardContent>
-                         <CardFooter className="flex justify-end gap-2">
-                            <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5 text-gray-300">Edit</Button>
-                            <Button size="sm" className="bg-white text-black hover:bg-gray-200">Save to Library</Button>
-                        </CardFooter>
-                     </Card>
+                     {isGenerating ? (
+                         // Skeleton Loading State
+                         <div className="space-y-4">
+                             {[1, 2].map(i => (
+                                 <Card key={i} className="bg-white/5 border-white/10 animate-pulse">
+                                     <CardHeader className="h-20 bg-white/5"/>
+                                     <CardContent className="h-40"/>
+                                 </Card>
+                             ))}
+                         </div>
+                     ) : generatedResults.length > 0 ? (
+                         // Results
+                         generatedResults.map((result) => (
+                            <Card key={result.id} className="border-purple-500/30 bg-purple-500/5 shadow-[0_0_20px_rgba(168,85,247,0.05)]">
+                                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                                    <div className="space-y-1">
+                                        <CardTitle className="text-base text-white">{result.title}</CardTitle>
+                                        <CardDescription className="text-purple-300">{result.description}</CardDescription>
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white" onClick={() => { handleGenerate() }}><RefreshCw className="w-4 h-4"/></Button>
+                                        <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white"><Copy className="w-4 h-4"/></Button>
+                                    </div>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="bg-black/50 border border-white/10 rounded-md p-4 text-sm whitespace-pre-wrap text-gray-200 font-mono">
+                                        {result.content}
+                                    </div>
+                                </CardContent>
+                                <CardFooter className="flex justify-end gap-2">
+                                    <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5 text-gray-300">Edit</Button>
+                                    <Button 
+                                        size="sm" 
+                                        className={cn("transition-all", result.saved ? "bg-green-600 hover:bg-green-700 text-white" : "bg-white text-black hover:bg-gray-200")}
+                                        onClick={() => handleSaveToLibrary(result.id, result.content)}
+                                        disabled={result.saved}
+                                    >
+                                        {result.saved ? <><Check className="w-4 h-4 mr-2"/> Saved</> : "Save to Library"}
+                                    </Button>
+                                    <Button size="sm" className="bg-purple-600 hover:bg-purple-700 text-white" onClick={() => handleOpenSchedule(result.id)}>Schedule</Button>
+                                </CardFooter>
+                            </Card>
+                         ))
+                     ) : (
+                         // Empty State
+                         <div className="flex flex-col items-center justify-center h-full text-center p-8 bg-white/5 rounded-lg border border-dashed border-white/10">
+                             <Sparkles className="w-12 h-12 text-gray-600 mb-4"/>
+                             <h3 className="text-lg font-medium text-white mb-2">Ready to create?</h3>
+                             <p className="text-gray-400 max-w-sm">Enter your topic and instructions on the left to generate high-converting content for your brand.</p>
+                         </div>
+                     )}
                 </div>
             </div>
           </TabsContent>
@@ -302,8 +414,8 @@ export default function ContentStudio() {
              </div>
 
              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {SEED_CONTENT.map((item) => (
-                    <Card key={item.id} className="group bg-white/5 border-white/10 hover:border-purple-500/50 transition-all cursor-pointer">
+                {library.map((item) => (
+                    <Card key={item.id} className="group bg-white/5 border-white/10 hover:border-purple-500/50 transition-all cursor-pointer" onClick={() => handleOpenEdit(item)}>
                     <CardHeader className="p-4 pb-2 flex flex-row items-start justify-between space-y-0">
                         <Badge variant="secondary" className="capitalize bg-white/10 text-gray-300">{item.channel}</Badge>
                         <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-white">
@@ -330,6 +442,75 @@ export default function ContentStudio() {
              </div>
           </TabsContent>
         </Tabs>
+
+        {/* Schedule Dialog */}
+        <Dialog open={isScheduleDialogOpen} onOpenChange={setIsScheduleDialogOpen}>
+            <DialogContent className="bg-black border border-white/10 text-white">
+                <DialogHeader>
+                    <DialogTitle>Schedule Post</DialogTitle>
+                    <DialogDescription>Pick a date and time to publish this content.</DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label>Date</Label>
+                            <Input type="date" className="bg-white/5 border-white/10" />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Time</Label>
+                            <Input type="time" className="bg-white/5 border-white/10" />
+                        </div>
+                    </div>
+                    <div className="space-y-2">
+                         <Label>Channel</Label>
+                         <select className="w-full p-2 rounded bg-black border border-white/10 text-white text-sm">
+                             <option>Instagram</option>
+                             <option>WhatsApp</option>
+                         </select>
+                    </div>
+                </div>
+                <DialogFooter>
+                    <Button variant="ghost" onClick={() => setIsScheduleDialogOpen(false)} className="hover:bg-white/10">Cancel</Button>
+                    <Button onClick={handleConfirmSchedule} className="bg-purple-600 hover:bg-purple-700 text-white">Schedule</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+
+        {/* Library Edit Drawer */}
+        <Sheet open={isEditDrawerOpen} onOpenChange={setIsEditDrawerOpen}>
+            <SheetContent className="bg-black border-l border-white/10 text-white sm:max-w-md">
+                <SheetHeader>
+                    <SheetTitle className="text-white">Edit Content</SheetTitle>
+                    <SheetDescription>Make changes to your saved content.</SheetDescription>
+                </SheetHeader>
+                {editingContent && (
+                    <div className="space-y-4 py-6">
+                         <div className="space-y-2">
+                            <Label>Title</Label>
+                            <Input 
+                                className="bg-white/5 border-white/10" 
+                                value={editingContent.title}
+                                onChange={(e) => setEditingContent({...editingContent, title: e.target.value})}
+                            />
+                        </div>
+                         <div className="space-y-2">
+                            <Label>Content</Label>
+                            <Textarea 
+                                className="bg-white/5 border-white/10 min-h-[200px]" 
+                                value={editingContent.content}
+                                onChange={(e) => setEditingContent({...editingContent, content: e.target.value})}
+                            />
+                        </div>
+                        <div className="flex gap-2 justify-end pt-4">
+                            <Button variant="destructive" size="sm" onClick={() => handleDeleteContent(editingContent.id)}>Delete</Button>
+                            <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5" onClick={() => { setIsEditDrawerOpen(false); handleOpenSchedule(editingContent.id); }}>Schedule</Button>
+                            <Button size="sm" className="bg-purple-600 hover:bg-purple-700" onClick={handleSaveEdit}>Save Changes</Button>
+                        </div>
+                    </div>
+                )}
+            </SheetContent>
+        </Sheet>
+
       </div>
     </AppLayout>
   );
