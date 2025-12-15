@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -9,9 +10,10 @@ import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { ArrowRight, ArrowLeft, Check, Rocket, ShoppingBag, MessageSquare, Building2, Users, Mic2, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check, Rocket, ShoppingBag, MessageSquare, Building2, Users, Mic2, Sparkles, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Slider } from "@/components/ui/slider";
+import { apiRequest } from "@/lib/queryClient";
 
 const stepInfo = [
   { icon: Building2, label: "Brand" },
@@ -32,7 +34,7 @@ const industries = [
   "Tech / SaaS",
 ];
 
-const languages = ["English", "Hindi", "Marathi", "Tamil", "Telugu", "Bengali", "Gujarati"];
+const languageOptions = ["English", "Hindi", "Marathi", "Tamil", "Telugu", "Bengali", "Gujarati"];
 
 const channels = [
   { id: "whatsapp", name: "WhatsApp", defaultChecked: true },
@@ -45,15 +47,63 @@ const channels = [
 export default function Onboarding() {
   const [step, setStep] = useState(1);
   const [, setLocation] = useLocation();
+  const queryClient = useQueryClient();
+  
+  // Form state
+  const [brandName, setBrandName] = useState("");
+  const [description, setDescription] = useState("");
+  const [industry, setIndustry] = useState(industries[0]);
+  const [locations, setLocations] = useState("");
+  const [products, setProducts] = useState("");
+  const [offers, setOffers] = useState("");
   const [pricePosition, setPricePosition] = useState("mid");
+  const [differentiator, setDifferentiator] = useState("");
+  const [icp, setIcp] = useState("");
+  const [language, setLanguage] = useState("English");
   const [selectedChannels, setSelectedChannels] = useState<string[]>(["whatsapp", "instagram"]);
   const [allowCodeMix, setAllowCodeMix] = useState(true);
+  const [sampleContent, setSampleContent] = useState("");
+  const [toneFormal, setToneFormal] = useState([20]);
+  const [toneStorytelling, setToneStorytelling] = useState([80]);
+  const [toneEmojis, setToneEmojis] = useState([90]);
+
+  const saveBrandMutation = useMutation({
+    mutationFn: async () => {
+      const profileData = {
+        name: brandName || "My Brand",
+        industry,
+        description,
+        tagline: differentiator,
+        icp,
+        languages: allowCodeMix ? [language, "Hinglish"] : [language],
+        products: products.split(/[,\n]/).map(p => p.trim()).filter(Boolean),
+        offers: offers.split(/[,\n]/).map(o => o.trim()).filter(Boolean),
+        toneFormal: toneFormal[0],
+        tonePlayful: 50,
+        toneStorytelling: toneStorytelling[0],
+        toneEmojis: toneEmojis[0],
+        writingSamples: sampleContent ? [sampleContent] : [],
+      };
+      return apiRequest("/api/brand-profile", {
+        method: "POST",
+        body: JSON.stringify(profileData),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/brand-profile"] });
+      setLocation("/dashboard");
+    },
+    onError: (error) => {
+      console.error("Failed to save brand profile:", error);
+      setLocation("/dashboard");
+    }
+  });
 
   const nextStep = () => setStep(s => s + 1);
   const prevStep = () => setStep(s => s - 1);
   
   const finishOnboarding = () => {
-    setLocation("/dashboard");
+    saveBrandMutation.mutate();
   };
 
   const toggleChannel = (channelId: string) => {
@@ -63,6 +113,8 @@ export default function Onboarding() {
         : [...prev, channelId]
     );
   };
+
+  const isSubmitting = saveBrandMutation.isPending;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-purple-950/20 flex flex-col items-center justify-center p-4 md:p-8">
@@ -139,7 +191,9 @@ export default function Onboarding() {
                     <Label htmlFor="brandName" className="text-sm font-medium">Brand Name</Label>
                     <Input 
                       id="brandName" 
-                      placeholder="e.g. Lumina Organics" 
+                      placeholder="e.g. Lumina Organics"
+                      value={brandName}
+                      onChange={(e) => setBrandName(e.target.value)}
                       className="h-11 bg-white/5 border-white/10 focus:border-purple-500/50 focus:ring-purple-500/20 transition-colors" 
                       data-testid="input-brand-name"
                     />
@@ -148,20 +202,22 @@ export default function Onboarding() {
                     <Label htmlFor="description" className="text-sm font-medium">What do you sell?</Label>
                     <Input 
                       id="description" 
-                      placeholder="Short description e.g. Organic skincare for Indian skin" 
+                      placeholder="Short description e.g. Organic skincare for Indian skin"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
                       className="h-11 bg-white/5 border-white/10 focus:border-purple-500/50 focus:ring-purple-500/20 transition-colors" 
                       data-testid="input-description"
                     />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-sm font-medium">Industry</Label>
-                    <Select defaultValue={industries[0]}>
+                    <Select value={industry} onValueChange={setIndustry}>
                       <SelectTrigger className="h-11 bg-white/5 border-white/10 focus:ring-purple-500/20" data-testid="select-industry">
                         <SelectValue placeholder="Select your industry" />
                       </SelectTrigger>
                       <SelectContent>
-                        {industries.map(industry => (
-                          <SelectItem key={industry} value={industry}>{industry}</SelectItem>
+                        {industries.map(ind => (
+                          <SelectItem key={ind} value={ind}>{ind}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -170,7 +226,9 @@ export default function Onboarding() {
                     <Label htmlFor="locations" className="text-sm font-medium">Target Locations</Label>
                     <Input 
                       id="locations" 
-                      placeholder="e.g. Mumbai, Delhi, Pan-India" 
+                      placeholder="e.g. Mumbai, Delhi, Pan-India"
+                      value={locations}
+                      onChange={(e) => setLocations(e.target.value)}
                       className="h-11 bg-white/5 border-white/10 focus:border-purple-500/50 focus:ring-purple-500/20 transition-colors" 
                       data-testid="input-locations"
                     />
@@ -206,6 +264,8 @@ export default function Onboarding() {
                     <Label htmlFor="products" className="text-sm font-medium">Top Products / Services</Label>
                     <Textarea 
                       placeholder="e.g. 1. Vitamin C Serum, 2. Night Cream, 3. Glow Kit"
+                      value={products}
+                      onChange={(e) => setProducts(e.target.value)}
                       className="min-h-[100px] bg-white/5 border-white/10 focus:border-purple-500/50 focus:ring-purple-500/20 resize-none"
                       data-testid="textarea-products"
                     />
@@ -214,7 +274,9 @@ export default function Onboarding() {
                     <Label htmlFor="offers" className="text-sm font-medium">Active Offers</Label>
                     <Input 
                       id="offers" 
-                      placeholder="e.g. Buy 2 Get 1 Free, Flat 20% Off First Order" 
+                      placeholder="e.g. Buy 2 Get 1 Free, Flat 20% Off First Order"
+                      value={offers}
+                      onChange={(e) => setOffers(e.target.value)}
                       className="h-11 bg-white/5 border-white/10 focus:border-purple-500/50 focus:ring-purple-500/20 transition-colors" 
                       data-testid="input-offers"
                     />
@@ -252,7 +314,9 @@ export default function Onboarding() {
                     <Label htmlFor="diff" className="text-sm font-medium">Key Differentiator</Label>
                     <Input 
                       id="diff" 
-                      placeholder="e.g. 100% Vegan & Cruelty Free" 
+                      placeholder="e.g. 100% Vegan & Cruelty Free"
+                      value={differentiator}
+                      onChange={(e) => setDifferentiator(e.target.value)}
                       className="h-11 bg-white/5 border-white/10 focus:border-purple-500/50 focus:ring-purple-500/20 transition-colors" 
                       data-testid="input-differentiator"
                     />
@@ -291,6 +355,8 @@ export default function Onboarding() {
                     <Label htmlFor="icp" className="text-sm font-medium">Ideal Customer Profile (ICP)</Label>
                     <Textarea 
                       placeholder="e.g. Women aged 22-35 in Tier 1 cities looking for safe skincare..."
+                      value={icp}
+                      onChange={(e) => setIcp(e.target.value)}
                       className="min-h-[100px] bg-white/5 border-white/10 focus:border-purple-500/50 focus:ring-purple-500/20 resize-none"
                       data-testid="textarea-icp"
                     />
@@ -299,12 +365,12 @@ export default function Onboarding() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label className="text-sm font-medium">Primary Language</Label>
-                      <Select defaultValue="English">
+                      <Select value={language} onValueChange={setLanguage}>
                         <SelectTrigger className="h-11 bg-white/5 border-white/10 focus:ring-purple-500/20" data-testid="select-language">
                           <SelectValue placeholder="Select language" />
                         </SelectTrigger>
                         <SelectContent>
-                          {languages.map(lang => (
+                          {languageOptions.map(lang => (
                             <SelectItem key={lang} value={lang}>{lang}</SelectItem>
                           ))}
                         </SelectContent>
@@ -392,7 +458,9 @@ export default function Onboarding() {
                   <div className="bg-gradient-to-br from-purple-500/10 to-indigo-500/10 p-5 rounded-xl border border-purple-500/20">
                     <Label className="mb-3 block font-medium">Paste Sample Content (Optional)</Label>
                     <Textarea 
-                      placeholder="Paste 3-5 existing captions or WhatsApp replies to help us learn your tone..." 
+                      placeholder="Paste 3-5 existing captions or WhatsApp replies to help us learn your tone..."
+                      value={sampleContent}
+                      onChange={(e) => setSampleContent(e.target.value)}
                       className="bg-black/30 border-white/10 focus:border-purple-500/50 resize-none min-h-[100px]" 
                       data-testid="textarea-sample-content"
                     />
@@ -412,21 +480,21 @@ export default function Onboarding() {
                         <span className="text-muted-foreground">Casual</span>
                         <span className="text-muted-foreground">Formal</span>
                       </div>
-                      <Slider defaultValue={[20]} max={100} step={1} className="py-2" data-testid="slider-formality" />
+                      <Slider value={toneFormal} onValueChange={setToneFormal} max={100} step={1} className="py-2" data-testid="slider-formality" />
                     </div>
                     <div className="space-y-3">
                       <div className="flex justify-between text-sm">
                         <span className="text-muted-foreground">Direct</span>
                         <span className="text-muted-foreground">Storytelling</span>
                       </div>
-                      <Slider defaultValue={[80]} max={100} step={1} className="py-2" data-testid="slider-storytelling" />
+                      <Slider value={toneStorytelling} onValueChange={setToneStorytelling} max={100} step={1} className="py-2" data-testid="slider-storytelling" />
                     </div>
                     <div className="space-y-3">
                       <div className="flex justify-between text-sm">
                         <span className="text-muted-foreground">No Emojis</span>
                         <span className="text-muted-foreground">Emoji Friendly</span>
                       </div>
-                      <Slider defaultValue={[90]} max={100} step={1} className="py-2" data-testid="slider-emoji" />
+                      <Slider value={toneEmojis} onValueChange={setToneEmojis} max={100} step={1} className="py-2" data-testid="slider-emoji" />
                     </div>
                   </div>
                 </CardContent>
@@ -473,7 +541,7 @@ export default function Onboarding() {
                     >
                       <CardContent className="p-5 flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-purple-600 flex items-center justify-center text-white shadow-lg shadow-purple-500/30 group-hover:scale-105 transition-transform">
-                          <ShoppingBag className="w-6 h-6"/>
+                          {isSubmitting ? <Loader2 className="w-6 h-6 animate-spin" /> : <ShoppingBag className="w-6 h-6"/>}
                         </div>
                         <div className="flex-1">
                           <h4 className="font-semibold text-white">Generate 10 Product Posts</h4>
@@ -496,7 +564,7 @@ export default function Onboarding() {
                     >
                       <CardContent className="p-5 flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-green-600 flex items-center justify-center text-white shadow-lg shadow-green-500/30 group-hover:scale-105 transition-transform">
-                          <MessageSquare className="w-6 h-6"/>
+                          {isSubmitting ? <Loader2 className="w-6 h-6 animate-spin" /> : <MessageSquare className="w-6 h-6"/>}
                         </div>
                         <div className="flex-1">
                           <h4 className="font-semibold text-white">Create WhatsApp Reply Bank</h4>
@@ -513,9 +581,11 @@ export default function Onboarding() {
                     variant="ghost" 
                     className="w-full max-w-xs text-muted-foreground hover:text-white hover:bg-white/5" 
                     onClick={finishOnboarding}
+                    disabled={isSubmitting}
                     data-testid="button-skip-dashboard"
                   >
-                    Skip to Dashboard
+                    {isSubmitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                    {isSubmitting ? "Setting up..." : "Skip to Dashboard"}
                   </Button>
                 </CardFooter>
               </motion.div>
