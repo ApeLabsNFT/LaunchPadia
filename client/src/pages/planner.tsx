@@ -9,15 +9,67 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from "@/components/ui/sheet";
-import { SEED_CONTENT } from "@/lib/mock-data";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export default function Planner() {
+  const queryClient = useQueryClient();
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const [isItemDrawerOpen, setIsItemDrawerOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedContentId, setSelectedContentId] = useState("");
+  const [scheduleDate, setScheduleDate] = useState("");
+  const [scheduleTime, setScheduleTime] = useState("");
+
+  const { data: scheduledContent = [] } = useQuery({
+    queryKey: ['scheduled-content'],
+    queryFn: async () => {
+      const res = await fetch('/api/scheduled-content');
+      if (!res.ok) throw new Error('Failed to fetch scheduled content');
+      return res.json();
+    }
+  });
+
+  const { data: library = [] } = useQuery({
+    queryKey: ['content-library'],
+    queryFn: async () => {
+      const res = await fetch('/api/content-library');
+      if (!res.ok) throw new Error('Failed to fetch library');
+      return res.json();
+    }
+  });
+
+  const createScheduleMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await fetch('/api/scheduled-content', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('Failed to schedule content');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['scheduled-content'] });
+      setIsScheduleModalOpen(false);
+      toast({ title: "Scheduled!", description: "Your content is live on the calendar." });
+    }
+  });
+
+  const deleteScheduleMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch(`/api/scheduled-content/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Failed to unschedule content');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['scheduled-content'] });
+      setIsItemDrawerOpen(false);
+      toast({ title: "Unscheduling...", description: "Post removed from planner." });
+    }
+  });
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -37,18 +89,26 @@ export default function Planner() {
   };
 
   const handleUnschedule = () => {
-      setIsItemDrawerOpen(false);
-      toast({ title: "Unscheduling...", description: "Post removed from planner." });
+      if (selectedItem?.id) {
+        deleteScheduleMutation.mutate(selectedItem.id);
+      }
   };
 
   const handleReschedule = () => {
       setIsItemDrawerOpen(false);
-      setIsScheduleModalOpen(true); // Re-open schedule modal for editing
+      setIsScheduleModalOpen(true);
   };
 
   const handleScheduleSubmit = () => {
-      setIsScheduleModalOpen(false);
-      toast({ title: "Scheduled!", description: "Your content is live on the calendar." });
+      if (!selectedContentId || !scheduleDate || !scheduleTime) {
+        toast({ title: "Missing fields", description: "Please select content, date and time.", variant: "destructive" });
+        return;
+      }
+
+      createScheduleMutation.mutate({
+        contentId: selectedContentId,
+        scheduledFor: `${scheduleDate}T${scheduleTime}:00`
+      });
   };
 
   // Mock Calendar Logic
@@ -149,8 +209,12 @@ export default function Planner() {
                      </div>
                      
                      <div className="h-[200px] overflow-y-auto border border-white/10 rounded-md bg-white/5 p-2 space-y-2">
-                        {SEED_CONTENT.filter(c => c.title.toLowerCase().includes(searchQuery.toLowerCase())).map(item => (
-                            <div key={item.id} className="p-2 hover:bg-white/10 rounded cursor-pointer flex justify-between items-center group">
+                        {library.filter((c: any) => c.title.toLowerCase().includes(searchQuery.toLowerCase())).map((item: any) => (
+                            <div 
+                                key={item.id} 
+                                className={`p-2 hover:bg-white/10 rounded cursor-pointer flex justify-between items-center group ${selectedContentId === item.id ? 'bg-purple-500/20 border border-purple-500/50' : ''}`}
+                                onClick={() => setSelectedContentId(item.id)}
+                            >
                                 <span className="text-sm truncate max-w-[250px]">{item.title}</span>
                                 <Badge variant="secondary" className="text-[10px] bg-black/50 text-gray-400">{item.channel}</Badge>
                             </div>
@@ -160,11 +224,21 @@ export default function Planner() {
                      <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <Label>Date</Label>
-                            <Input type="date" className="bg-white/5 border-white/10" />
+                            <Input 
+                                type="date" 
+                                className="bg-white/5 border-white/10" 
+                                value={scheduleDate}
+                                onChange={(e) => setScheduleDate(e.target.value)}
+                            />
                         </div>
                         <div className="space-y-2">
                             <Label>Time</Label>
-                            <Input type="time" className="bg-white/5 border-white/10" />
+                            <Input 
+                                type="time" 
+                                className="bg-white/5 border-white/10" 
+                                value={scheduleTime}
+                                onChange={(e) => setScheduleTime(e.target.value)}
+                            />
                         </div>
                     </div>
                 </div>
