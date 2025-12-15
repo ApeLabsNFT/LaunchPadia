@@ -3,21 +3,71 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { SEED_LEADS } from "@/lib/mock-data";
 import { Search, Send, CheckCircle2, XCircle, MoreVertical, Sparkles, MessageSquare, AlertCircle, Trash2, Archive } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export default function Leads() {
-  const [selectedLead, setSelectedLead] = useState(SEED_LEADS[0]);
+  const queryClient = useQueryClient();
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
   const replyInputRef = useRef<HTMLTextAreaElement>(null);
+
+  const { data: leads = [] } = useQuery({
+    queryKey: ['leads'],
+    queryFn: async () => {
+      const res = await fetch('/api/leads');
+      if (!res.ok) throw new Error('Failed to fetch leads');
+      return res.json();
+    }
+  });
+
+  const [selectedLead, setSelectedLead] = useState<any>(null);
+
+  useEffect(() => {
+    if (leads.length > 0 && !selectedLead) {
+      setSelectedLead(leads[0]);
+    }
+  }, [leads]);
+
+  const updateLeadMutation = useMutation({
+    mutationFn: async ({ id, data }: any) => {
+      const res = await fetch(`/api/leads/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('Failed to update lead');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['leads'] });
+    }
+  });
+
+  const generateReplyMutation = useMutation({
+    mutationFn: async (leadId: string) => {
+      const res = await fetch('/api/generate-reply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ leadId })
+      });
+      if (!res.ok) throw new Error('Failed to generate reply');
+      return res.json();
+    },
+    onSuccess: (data) => {
+      if (selectedLead) {
+        setSelectedLead({ ...selectedLead, suggestedReply: data.reply });
+      }
+      toast({ title: "New reply generated", description: "AI has refreshed the suggestion." });
+    }
+  });
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -27,13 +77,12 @@ export default function Leads() {
 
     if (intent === "high") {
         setActiveFilter("high");
-        // Auto-select first high intent lead
-        const highIntentLead = SEED_LEADS.find(l => l.intent === "high");
+        const highIntentLead = leads.find((l: any) => l.intent === "high");
         if (highIntentLead) setSelectedLead(highIntentLead);
     }
 
     if (leadId) {
-        const lead = SEED_LEADS.find(l => l.id === leadId);
+        const lead = leads.find((l: any) => l.id === leadId);
         if (lead) setSelectedLead(lead);
     }
 
@@ -41,11 +90,11 @@ export default function Leads() {
         setTimeout(() => replyInputRef.current?.focus(), 100);
     }
 
-  }, []);
+  }, [leads]);
 
   const filteredLeads = activeFilter === "high" 
-    ? SEED_LEADS.filter(l => l.intent === "high")
-    : SEED_LEADS;
+    ? leads.filter((l: any) => l.intent === "high")
+    : leads;
 
   const handleInsertReply = () => {
       if (selectedLead.suggestedReply) {
@@ -59,25 +108,34 @@ export default function Leads() {
   };
 
   const handleRegenerateReply = () => {
-      setIsRegenerating(true);
-      setTimeout(() => {
-          setIsRegenerating(false);
-          toast({ title: "New reply generated", description: "AI has refreshed the suggestion." });
-      }, 1000);
+      if (selectedLead?.id) {
+        setIsRegenerating(true);
+        generateReplyMutation.mutate(selectedLead.id);
+        setTimeout(() => setIsRegenerating(false), 1000);
+      }
   };
 
   const handleSendReply = () => {
-      if(!replyText.trim()) return;
+      if(!replyText.trim() || !selectedLead) return;
+      
+      updateLeadMutation.mutate({
+        id: selectedLead.id,
+        data: { status: 'replied' }
+      });
       
       toast({ title: "Reply Sent", description: "Marked as replied." });
       setReplyText("");
-      // Logic to mark as replied would go here in real app
   };
 
   const handleArchiveLead = () => {
+      if (selectedLead) {
+        updateLeadMutation.mutate({
+          id: selectedLead.id,
+          data: { status: 'ignored' }
+        });
+      }
       setIsArchiveDialogOpen(false);
       toast({ title: "Archived", description: "Lead moved to ignored list." });
-      // Logic to remove from list would go here
   };
 
   return (
