@@ -5,11 +5,11 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { BRAND_PROFILE } from "@/lib/mock-data";
 import { Slider } from "@/components/ui/slider";
-import { Plus, Trash2, Save, X } from "lucide-react";
+import { Plus, Trash2, Save, X, Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
@@ -21,16 +21,57 @@ import {
 } from "@/components/ui/dialog";
 
 export default function BrandTone() {
+  const queryClient = useQueryClient();
   const [isDirty, setIsDirty] = useState(false);
-  const [profile, setProfile] = useState(BRAND_PROFILE);
-  const [tone, setTone] = useState(BRAND_PROFILE.tone);
-  const [samples, setSamples] = useState([
-    "Hey lovelies! ✨ Can't believe the response to our new Vitamin C serum. You guys are the best! 💖 #GlowUp",
-    "Restocked Alert! 🚨 Your favorite night cream is back on shelves. Grab it before it's gone again.",
-    "Did you know? Consistent hydration is the key to glowing skin. 💧 Check out our blog for more tips."
-  ]);
   const [isSampleDialogOpen, setIsSampleDialogOpen] = useState(false);
   const [newSample, setNewSample] = useState("");
+
+  const { data: brandProfile, isLoading } = useQuery({
+    queryKey: ['brand-profile'],
+    queryFn: async () => {
+      const res = await fetch('/api/brand-profile');
+      if (!res.ok) throw new Error('Failed to fetch brand profile');
+      return res.json();
+    }
+  });
+
+  const [profile, setProfile] = useState(brandProfile || {
+    name: "",
+    website: "",
+    tagline: "",
+    description: "",
+    icp: ""
+  });
+  const [tone, setTone] = useState(brandProfile?.tone || { formal: 30, storytelling: 50, emojis: 70 });
+  const [samples, setSamples] = useState<string[]>(brandProfile?.toneSamples || []);
+
+  useEffect(() => {
+    if (brandProfile) {
+      setProfile(brandProfile);
+      setTone(brandProfile.tone || { formal: 30, storytelling: 50, emojis: 70 });
+      setSamples(brandProfile.toneSamples || []);
+    }
+  }, [brandProfile]);
+
+  const saveMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await fetch('/api/brand-profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error('Failed to save brand profile');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['brand-profile'] });
+      setIsDirty(false);
+      toast({ title: "Brand profile updated", description: "Your brand identity has been saved." });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to save brand profile.", variant: "destructive" });
+    }
+  });
 
   const handleProfileChange = (field: string, value: string) => {
     setProfile(prev => ({ ...prev, [field]: value }));
@@ -43,27 +84,34 @@ export default function BrandTone() {
   };
 
   const saveProfile = () => {
-    // Simulate validation
     if (!profile.name || !profile.website) {
       toast({ title: "Error", description: "Brand Name and Website are required.", variant: "destructive" });
       return;
     }
 
-    // Simulate API call
-    setTimeout(() => {
-        setIsDirty(false);
-        toast({ title: "Brand profile updated", description: "Your brand identity has been saved." });
-    }, 500);
+    saveMutation.mutate({
+      ...profile,
+      tone,
+      toneSamples: samples
+    });
   };
 
   const cancelChanges = () => {
-    setProfile(BRAND_PROFILE);
+    if (brandProfile) {
+      setProfile(brandProfile);
+      setTone(brandProfile.tone || { formal: 30, storytelling: 50, emojis: 70 });
+      setSamples(brandProfile.toneSamples || []);
+    }
     setIsDirty(false);
     toast({ title: "Changes reverted", description: "Profile reset to last saved state." });
   };
 
   const saveTone = () => {
-    toast({ title: "Tone updated", description: "AI will now generate content with this voice." });
+    saveMutation.mutate({
+      ...profile,
+      tone,
+      toneSamples: samples
+    });
   };
 
   const addSample = () => {
@@ -80,6 +128,16 @@ export default function BrandTone() {
     setSamples(newSamples);
     toast({ title: "Sample deleted", description: "Tone sample removed." });
   };
+
+  if (isLoading) {
+    return (
+      <AppLayout>
+        <div className="flex items-center justify-center h-96">
+          <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
+        </div>
+      </AppLayout>
+    );
+  }
 
   return (
     <AppLayout>
