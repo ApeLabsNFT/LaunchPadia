@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, integer, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -9,10 +9,125 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
 });
 
+export const brandProfiles = pgTable("brand_profiles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  name: text("name").notNull(),
+  industry: text("industry"),
+  website: text("website"),
+  tagline: text("tagline"),
+  description: text("description"),
+  languages: text("languages").array().default(sql`ARRAY[]::text[]`),
+  icp: text("icp"),
+  products: text("products").array().default(sql`ARRAY[]::text[]`),
+  offers: text("offers").array().default(sql`ARRAY[]::text[]`),
+  toneFormal: integer("tone_formal").default(50),
+  tonePlayful: integer("tone_playful").default(50),
+  toneStorytelling: integer("tone_storytelling").default(50),
+  toneEmojis: integer("tone_emojis").default(50),
+  writingSamples: text("writing_samples").array().default(sql`ARRAY[]::text[]`),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const contentIdeas = pgTable("content_ideas", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  offerTag: text("offer_tag"),
+  channel: text("channel").array().notNull(),
+  language: text("language").notNull(),
+  tags: text("tags").array().default(sql`ARRAY[]::text[]`),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const contentLibrary = pgTable("content_library", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  channel: text("channel").notNull(),
+  status: text("status").notNull().default("draft"),
+  language: text("language").notNull(),
+  type: text("type"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const scheduledContent = pgTable("scheduled_content", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  contentId: varchar("content_id").notNull().references(() => contentLibrary.id),
+  scheduledAt: timestamp("scheduled_at").notNull(),
+  channel: text("channel").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const leads = pgTable("leads", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  platform: text("platform").notNull(),
+  sender: text("sender").notNull(),
+  text: text("text").notNull(),
+  status: text("status").notNull().default("new"),
+  intent: text("intent").notNull(),
+  type: text("type").notNull(),
+  suggestedReply: text("suggested_reply"),
+  sourceUrl: text("source_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Insert Schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
 });
 
+export const insertBrandProfileSchema = createInsertSchema(brandProfiles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertContentIdeaSchema = createInsertSchema(contentIdeas).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertContentLibrarySchema = createInsertSchema(contentLibrary).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertScheduledContentSchema = createInsertSchema(scheduledContent).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertLeadSchema = createInsertSchema(leads).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+
+export type InsertBrandProfile = z.infer<typeof insertBrandProfileSchema>;
+export type BrandProfile = typeof brandProfiles.$inferSelect;
+
+export type InsertContentIdea = z.infer<typeof insertContentIdeaSchema>;
+export type ContentIdea = typeof contentIdeas.$inferSelect;
+
+export type InsertContentLibrary = z.infer<typeof insertContentLibrarySchema>;
+export type ContentLibrary = typeof contentLibrary.$inferSelect;
+
+export type InsertScheduledContent = z.infer<typeof insertScheduledContentSchema>;
+export type ScheduledContent = typeof scheduledContent.$inferSelect;
+
+export type InsertLead = z.infer<typeof insertLeadSchema>;
+export type Lead = typeof leads.$inferSelect;

@@ -109,7 +109,7 @@ export default function ContentStudio() {
         id: Math.random().toString(),
         title: "Generated Content",
         content: content,
-        channel: genChannel,
+        channel: genChannel as "instagram" | "whatsapp" | "linkedin",
         status: "draft",
         language: "Hinglish",
         type: genType
