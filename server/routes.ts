@@ -215,30 +215,86 @@ export async function registerRoutes(
     }
   });
 
-  // AI Generation Endpoint (Mock for now)
+  // AI Generation Endpoint using DeepSeek API
   app.post("/api/generate-content", async (req, res) => {
     try {
+      if (!process.env.DEEPSEEK_API_KEY) {
+        return res.status(500).json({ error: "AI service not configured. Please add DEEPSEEK_API_KEY." });
+      }
+      
+      const userId = getMockUserId(req);
       const { type, channel, instruction, language } = req.body;
       
-      // Mock AI generation - in production, this would call DeepSeek API
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // Get brand profile for context
+      const brandProfile = await storage.getBrandProfile(userId);
       
-      const results = [
-        {
-          id: Math.random().toString(),
-          title: "Option 1: Engaging Hook",
-          content: type === 'WhatsApp Reply Template' 
-            ? "Hi there! 👋 Thanks for checking. Your order is currently being packed with love 📦 and will be shipped within 24 hours. You'll get a tracking link soon! - Team Lumina"
-            : "Want that festive glow? ✨\n\nDiwali aa rahi hai and your skin needs some love! 🪔 Our Vitamin C Serum is packed with pure goodness to give you that instant radiance.\n\n✅ 100% Natural\n✅ Paraben Free\n✅ Made for Indian Skin\n\nGrab yours now! Link in bio. 🛍️\n\n#GlowUp #DiwaliReady #SkincareRoutine #LuminaOrganics",
-          description: `Optimized for ${channel} • ${language}`,
+      const toneDescription = brandProfile 
+        ? `Formal: ${brandProfile.toneFormal}%, Playful: ${brandProfile.tonePlayful}%, Storytelling: ${brandProfile.toneStorytelling}%, Emojis: ${brandProfile.toneEmojis}%`
+        : 'friendly and professional';
+      
+      const brandContext = brandProfile 
+        ? `Brand: ${brandProfile.name}. Industry: ${brandProfile.industry || 'General'}. Target audience: ${brandProfile.icp || 'General consumers'}. Tone: ${toneDescription}. Writing samples: ${brandProfile.writingSamples?.join('; ') || 'None provided'}.`
+        : 'No brand profile available.';
+
+      const prompt = `You are a commerce-focused content creator for Indian brands. Generate 2 different content options.
+
+${brandContext}
+
+Task: Create ${type} content for ${channel} platform.
+Language: ${language} (use natural code-mixing if Hinglish)
+User instruction: ${instruction || 'Create engaging commerce content'}
+
+Respond in this exact JSON format:
+[
+  {
+    "title": "Option 1: [Short descriptive title]",
+    "content": "[The actual content with emojis, hashtags as appropriate for the platform]"
+  },
+  {
+    "title": "Option 2: [Short descriptive title]",
+    "content": "[Alternative version with different angle/hook]"
+  }
+]
+
+Make the content authentic, engaging, and optimized for Indian audiences. Use appropriate emojis and hashtags for the platform.`;
+
+      const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${process.env.DEEPSEEK_API_KEY}`
         },
-        {
-          id: Math.random().toString(),
-          title: "Option 2: Direct Benefit",
-          content: "Dull skin? Not anymore. 🙅‍♀️\n\nTry the Lumina Vitamin C Serum today. Sirf 2 weeks mein dekho difference!\n\nShop now at lumina.in 🛒",
-          description: `Optimized for ${channel} • ${language}`,
-        }
-      ];
+        body: JSON.stringify({
+          model: 'deepseek-chat',
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.8
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`DeepSeek API error: ${response.status}`);
+      }
+
+      const data = await response.json() as { choices: Array<{ message: { content: string } }> };
+      const aiContent = data.choices[0]?.message?.content || '[]';
+      
+      // Parse the AI response
+      let parsedResults;
+      try {
+        const jsonMatch = aiContent.match(/\[[\s\S]*\]/);
+        parsedResults = jsonMatch ? JSON.parse(jsonMatch[0]) : [];
+      } catch {
+        parsedResults = [
+          { title: "Generated Content", content: aiContent }
+        ];
+      }
+
+      const results = parsedResults.map((item: { title: string; content: string }) => ({
+        id: Math.random().toString(),
+        title: item.title || "Generated Content",
+        content: item.content || aiContent,
+        description: `Optimized for ${channel} • ${language}`,
+      }));
       
       res.json(results);
     } catch (error) {
@@ -247,17 +303,57 @@ export async function registerRoutes(
     }
   });
 
-  // AI Suggested Reply (Mock for now)
+  // AI Suggested Reply using DeepSeek API
   app.post("/api/generate-reply", async (req, res) => {
     try {
+      if (!process.env.DEEPSEEK_API_KEY) {
+        return res.status(500).json({ error: "AI service not configured. Please add DEEPSEEK_API_KEY." });
+      }
+      
+      const userId = getMockUserId(req);
       const { leadText, platform, intent } = req.body;
       
-      // Mock AI generation - in production, this would call DeepSeek API
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Get brand profile for context
+      const brandProfile = await storage.getBrandProfile(userId);
       
-      const reply = intent === 'high' 
-        ? "Hi! Our Vitamin C Serum is ₹899. Yes, we offer COD in Mumbai! 🚚 You can order here: lumina.in/vit-c"
-        : "Thank you for reaching out! We'll get back to you shortly. 😊";
+      const toneDesc = brandProfile 
+        ? `Formal: ${brandProfile.toneFormal}%, Playful: ${brandProfile.tonePlayful}%`
+        : 'friendly and professional';
+      
+      const brandContext = brandProfile 
+        ? `Brand: ${brandProfile.name}. Industry: ${brandProfile.industry || 'General'}. Tone: ${toneDesc}.`
+        : 'Respond as a helpful business.';
+
+      const prompt = `You are a customer service assistant for an Indian brand. Generate a helpful reply.
+
+${brandContext}
+
+Customer message from ${platform}: "${leadText}"
+Customer intent level: ${intent}
+
+Generate a concise, friendly reply in the same language as the customer message (English, Hindi, or Hinglish). Keep it under 150 characters if possible. Be helpful and include relevant emojis.
+
+Respond with just the reply text, no quotes or formatting.`;
+
+      const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${process.env.DEEPSEEK_API_KEY}`
+        },
+        body: JSON.stringify({
+          model: 'deepseek-chat',
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.7
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`DeepSeek API error: ${response.status}`);
+      }
+
+      const data = await response.json() as { choices: Array<{ message: { content: string } }> };
+      const reply = data.choices[0]?.message?.content?.trim() || "Thank you for reaching out! We'll get back to you shortly.";
       
       res.json({ suggestedReply: reply });
     } catch (error) {
