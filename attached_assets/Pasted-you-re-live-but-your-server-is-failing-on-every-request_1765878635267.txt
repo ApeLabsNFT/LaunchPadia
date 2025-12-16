@@ -1,0 +1,122 @@
+you’re live, but your server is failing on every request, so the domain is only showing the Express error JSON:
+
+{"message":"getaddrinfo EAI_AGAIN helium"}
+
+That error almost always means: your Postgres hostname is set to helium (or resolves to it), and in Deployments it cannot resolve/reach it. Because of that, your app fails before it can serve the landing page bundle, so none of the links work.
+
+What’s actually breaking (root cause)
+
+In your backend, auth/session setup uses Postgres as the session store:
+
+server/replitAuth.ts → connect-pg-simple session store
+
+It uses process.env.DATABASE_URL
+
+If DB DNS fails, server errors immediately → your domain returns JSON error instead of the frontend
+
+So the fix is not UI. It’s Deployment env + DB connectivity.
+
+Fix it in Replit: Deployment Database + Secrets
+Step 1 — Open Deployment Logs (confirm)
+
+Replit → Deployments → your active deployment → Logs
+You should see something like:
+
+getaddrinfo EAI_AGAIN helium
+
+pg connection failure / session store failure
+
+This confirms it’s DB networking/hostname.
+
+Step 2 — Set DATABASE_URL correctly for Deployment
+
+Replit has a very common gotcha:
+
+✅ Workspace “Secrets” ≠ Deployment “Secrets” (depending on how you deployed)
+
+Go to:
+Deployments → (your deployment) → Settings / Environment Variables / Secrets
+
+Set:
+
+DATABASE_URL = a publicly resolvable Postgres connection string
+
+SESSION_SECRET = any strong random string
+
+DEEPSEEK_API_KEY etc.
+
+Best option (most stable): Use Neon/Supabase Postgres
+
+Create a Neon DB → copy its URL → set that as DATABASE_URL.
+
+This avoids Replit internal hostnames like helium entirely.
+
+Step 3 — Ensure sessions table exists OR allow auto-create
+
+Your session store is configured like this:
+
+createTableIfMissing: false,
+tableName: "sessions",
+
+
+So if sessions table does not exist, auth will fail.
+
+Fix (recommended for speed):
+Change to:
+
+createTableIfMissing: true,
+
+
+in server/replitAuth.ts
+
+That alone prevents silent “works locally, breaks on deploy” problems.
+
+One critical code patch (prevents total app death)
+
+In server/index.ts, your error handler does this:
+
+res.status(status).json({ message });
+throw err;
+
+
+That throw err; can crash the process repeatedly in production.
+
+Replace with:
+
+console.error(err);
+res.status(status).json({ message });
+
+
+No throw.
+
+This stops the deployment from getting stuck in restart loops.
+
+Why the landing page isn’t showing
+
+Even though your client routing has / mapped to the landing page, the server never successfully serves static files because it fails early due to DB/session init.
+
+Once DB is reachable in deployment, / will load the landing page normally.
+
+Why “Generate Content” charges DeepSeek but shows nothing
+
+This is usually one of these:
+
+The API is returning { error: ... } but the UI isn’t rendering error toasts
+
+The API response is coming back, but UI state isn’t updating (mutation not saving result)
+
+Multiple calls are firing (double-click or React Strict Mode double invoke in dev)
+
+After deployment is stable, do this in your app:
+
+Open DevTools → Network → click “Generate” → check /api/generate-content response
+
+Confirm it returns { content: "..." }
+
+If yes and UI still empty → it’s a front-end state/render issue (fixable quickly)
+
+Exact instructions to give Replit (copy/paste)
+
+Use this as your Replit Agent instruction:
+
+“Deployment is failing due to Postgres DNS error: getaddrinfo EAI_AGAIN helium. Fix production by ensuring DATABASE_URL is a resolvable external Postgres URL (Neon/Supabase). Update server/replitAuth.ts to set createTableIfMissing: true for session store. Update server/index.ts error middleware to not throw err after responding. Verify that visiting / serves the landing page (not JSON error). Then validate /api/generate-content response is rendered in Content Studio with loading + error toasts.”
