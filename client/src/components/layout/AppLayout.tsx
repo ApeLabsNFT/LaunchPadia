@@ -17,13 +17,13 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useState } from "react";
 
 const NAVIGATION = [
-  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Brand & Tone", href: "/brand-tone", icon: Zap },
-  { name: "Content Studio", href: "/content-studio", icon: PenTool },
-  { name: "Planner", href: "/planner", icon: Calendar },
-  { name: "Lead Inbox", href: "/leads", icon: MessageSquare },
-  { name: "Insights", href: "/insights", icon: BarChart2 },
-  { name: "Settings", href: "/settings", icon: Settings },
+  { name: "Dashboard", href: "/app/dashboard", icon: LayoutDashboard },
+  { name: "Brand & Tone", href: "/app/brand-tone", icon: Zap },
+  { name: "Content Studio", href: "/app/content-studio", icon: PenTool },
+  { name: "Planner", href: "/app/planner", icon: Calendar },
+  { name: "Lead Inbox", href: "/app/lead-inbox", icon: MessageSquare },
+  { name: "Insights", href: "/app/insights", icon: BarChart2 },
+  { name: "Settings", href: "/app/settings", icon: Settings },
 ];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {

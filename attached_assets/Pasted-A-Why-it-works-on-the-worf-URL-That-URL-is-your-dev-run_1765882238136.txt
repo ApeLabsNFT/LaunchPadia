@@ -1,0 +1,131 @@
+A) Why it “works” on the worf URL
+
+That URL is your dev/runtime preview. It often has different env vars, networking, and sometimes skips deployment constraints.
+
+B) Why your domain fails
+
+Your custom domain is hitting the production deployment, which is failing with the DB/DNS error (EAI_AGAIN helium). That’s a deployment env issue.
+
+C) Why you only see landing/login and not onboarding/dashboard
+
+That’s a routing + guards issue. You need:
+
+Protected /app/* routes
+
+A post-login redirect that checks onboarding state
+
+An onboarding wizard route and logic
+
+1) The correct user journey (must be implemented)
+Public routes
+
+/ → Landing
+
+/login → Login
+
+/signup → Signup
+
+Protected routes
+
+/app/dashboard
+
+/app/brand-tone
+
+/app/content-studio
+
+/app/planner
+
+/app/lead-inbox
+
+/app/insights
+
+/app/settings
+
+Onboarding routes
+
+/onboarding (or /app/onboarding — choose one and stick with it)
+
+Redirect rules (non-negotiable)
+
+If not logged in and user tries /app/* → redirect to /login
+
+If logged in and onboardingCompleted=false → redirect to /onboarding
+
+If logged in and onboarding complete → redirect to /app/dashboard
+
+This is the missing glue.
+
+2) Copy/paste prompt to make Replit fix “Flow + Routing” (dev URL)
+
+Paste this into Replit Agent:
+
+Implement the full user journey for LaunchPadia without changing UI design.
+
+Routes:
+- Public: /, /login, /signup
+- Onboarding: /onboarding (multi-step wizard)
+- App (protected): /app/dashboard, /app/brand-tone, /app/content-studio, /app/planner, /app/lead-inbox, /app/insights, /app/settings
+
+Auth Guards:
+1) If user is not authenticated and visits any /app/* route, redirect to /login.
+2) After login/signup, check if the user has completed onboarding:
+   - if onboardingCompleted=false -> redirect to /onboarding
+   - if onboardingCompleted=true -> redirect to /app/dashboard
+
+Onboarding:
+- Create a 3-5 step wizard:
+  Step 1: Brand Basics (brand name, industry, website, whatsapp number, instagram handle)
+  Step 2: Audience & Offers (ICP, offers, positioning)
+  Step 3: Channels & Language (primary language, channels)
+  Step 4: Tone (samples or sliders)
+  Step 5: Confirmation -> Finish
+
+On completion:
+- Save BrandProfile + ToneProfile
+- Set user.onboardingCompleted = true (or workspace field)
+- Redirect to /app/dashboard
+
+Add empty-state guards:
+- If workspace doesn't exist, create it during onboarding or force onboarding.
+
+Do not remove landing/login pages.
+Do not route directly to dashboard on first visit.
+List exact files changed and where redirects are enforced.
+
+
+This will force the agent to wire the missing onboarding/dashboard properly.
+
+3) Copy/paste prompt to fix “Domain works on deploy”
+
+Once flow is fixed in dev preview, you still must fix production deployment.
+
+Paste this into Replit Agent (deployment fix):
+
+Production custom domain returns {"message":"getaddrinfo EAI_AGAIN helium"}.
+Fix deployment so the React app serves on "/" and routes work.
+
+- Ensure DATABASE_URL is read from process.env.DATABASE_URL and is not hardcoded to host "helium".
+- If DATABASE_URL is missing/invalid, do not crash the server; still serve frontend and make DB-dependent APIs return 503.
+- If using connect-pg-simple session store, set createTableIfMissing:true.
+- Ensure Express serves the React build (dist/build) and adds SPA fallback: app.get("*") -> index.html.
+- Remove any throw err in error middleware (no crash loop).
+- Ensure frontend uses relative API calls (/api/...) not hardcoded replit domains.
+
+Add /api/health to verify production.
+
+4) The one thing you must do manually (Replit UI)
+
+Even with correct code, your domain will fail if deployment env vars aren’t set.
+
+Go to:
+Replit → Deployments → Your deployment → Environment Variables
+
+Set:
+
+DATABASE_URL = Neon/Supabase connection string (recommended)
+
+SESSION_SECRET = any random
+
+NODE_ENV=production
+
+If DATABASE_URL is not set here, it keeps trying to resolve internal helium.

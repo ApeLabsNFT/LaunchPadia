@@ -97,11 +97,11 @@ export default function Onboarding() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/brand-profile"] });
-      setLocation("/dashboard");
+      setLocation("/app/dashboard");
     },
     onError: (error) => {
       console.error("Failed to save brand profile:", error);
-      setLocation("/dashboard");
+      setLocation("/app/dashboard");
     }
   });
 

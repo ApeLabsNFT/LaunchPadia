@@ -145,8 +145,8 @@ export async function setupAuth(app: Express) {
     try {
       await ensureStrategy(req.hostname);
       passport.authenticate(`replitauth:${req.hostname}`, {
-        successReturnToOrRedirect: "/",
-        failureRedirect: "/api/login",
+        successReturnToOrRedirect: "/app/dashboard",
+        failureRedirect: "/login",
       })(req, res, next);
     } catch (error: any) {
       console.error("Callback error:", error.message);

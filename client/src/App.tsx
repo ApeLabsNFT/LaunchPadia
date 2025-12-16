@@ -16,8 +16,9 @@ import Leads from "@/pages/leads";
 import Insights from "@/pages/insights";
 import Settings from "@/pages/settings";
 import LandingPage from "@/pages/landing";
+import AuthPage from "@/pages/auth";
 
-function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+function ProtectedRoute({ component: Component, isOnboarding = false }: { component: React.ComponentType; isOnboarding?: boolean }) {
   const { isAuthenticated, isLoading } = useAuth();
   const [, navigate] = useLocation();
   const { data: brandProfile, isLoading: profileLoading } = useQuery({
@@ -27,15 +28,15 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      navigate("/", { replace: true });
+      navigate("/login", { replace: true });
     }
   }, [isLoading, isAuthenticated, navigate]);
 
   useEffect(() => {
-    if (!isLoading && !profileLoading && isAuthenticated && !brandProfile && Component !== Onboarding) {
+    if (!isLoading && !profileLoading && isAuthenticated && !brandProfile && !isOnboarding) {
       navigate("/onboarding", { replace: true });
     }
-  }, [isLoading, profileLoading, isAuthenticated, brandProfile, navigate]);
+  }, [isLoading, profileLoading, isAuthenticated, brandProfile, isOnboarding, navigate]);
 
   if (isLoading) {
     return (
@@ -58,7 +59,7 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
   }
 
   const hasCompletedOnboarding = !!brandProfile;
-  if (!hasCompletedOnboarding && Component !== Onboarding) {
+  if (!hasCompletedOnboarding && !isOnboarding) {
     return null;
   }
 
@@ -68,34 +69,62 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
 function Router() {
   return (
     <Switch>
-      {/* Public route - landing page accessible to everyone */}
+      {/* Public routes */}
       <Route path="/" component={LandingPage} />
+      <Route path="/login" component={AuthPage} />
+      <Route path="/signup" component={AuthPage} />
       
-      {/* Protected routes - require authentication */}
+      {/* Onboarding - protected but before full app access */}
       <Route path="/onboarding">
-        <ProtectedRoute component={Onboarding} />
+        <ProtectedRoute component={Onboarding} isOnboarding={true} />
       </Route>
-      <Route path="/dashboard">
+      
+      {/* Protected app routes - require authentication + completed onboarding */}
+      <Route path="/app/dashboard">
         <ProtectedRoute component={Dashboard} />
       </Route>
-      <Route path="/brand-tone">
+      <Route path="/app/brand-tone">
         <ProtectedRoute component={BrandTone} />
       </Route>
-      <Route path="/content-studio">
+      <Route path="/app/content-studio">
         <ProtectedRoute component={ContentStudio} />
       </Route>
-      <Route path="/planner">
+      <Route path="/app/planner">
         <ProtectedRoute component={Planner} />
       </Route>
-      <Route path="/leads">
+      <Route path="/app/lead-inbox">
         <ProtectedRoute component={Leads} />
       </Route>
-      <Route path="/insights">
+      <Route path="/app/insights">
         <ProtectedRoute component={Insights} />
       </Route>
-      <Route path="/settings">
+      <Route path="/app/settings">
         <ProtectedRoute component={Settings} />
       </Route>
+      
+      {/* Legacy routes - redirect to new paths */}
+      <Route path="/dashboard">
+        {() => { window.location.href = "/app/dashboard"; return null; }}
+      </Route>
+      <Route path="/content-studio">
+        {() => { window.location.href = "/app/content-studio"; return null; }}
+      </Route>
+      <Route path="/brand-tone">
+        {() => { window.location.href = "/app/brand-tone"; return null; }}
+      </Route>
+      <Route path="/planner">
+        {() => { window.location.href = "/app/planner"; return null; }}
+      </Route>
+      <Route path="/leads">
+        {() => { window.location.href = "/app/lead-inbox"; return null; }}
+      </Route>
+      <Route path="/insights">
+        {() => { window.location.href = "/app/insights"; return null; }}
+      </Route>
+      <Route path="/settings">
+        {() => { window.location.href = "/app/settings"; return null; }}
+      </Route>
+      
       <Route component={NotFound} />
     </Switch>
   );

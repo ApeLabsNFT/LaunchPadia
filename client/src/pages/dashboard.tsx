@@ -49,35 +49,35 @@ export default function Dashboard() {
   const topProduct = brandProfile?.products?.[0] || "your products";
 
   const handleCreateContent = () => {
-    setLocation("/content-studio?tab=generate&type=Product+Post&channel=instagram");
+    setLocation("/app/content-studio?tab=generate&type=Product+Post&channel=instagram");
   };
 
   const handleSalesOpportunity = () => {
-    setLocation("/leads?intent=high");
+    setLocation("/app/lead-inbox?intent=high");
   };
 
   const handleAutomation = () => {
-    setLocation("/content-studio?tab=generate&type=WhatsApp+Reply+Template&instruction=Answer+common+'Where+is+my+order?'+questions");
+    setLocation("/app/content-studio?tab=generate&type=WhatsApp+Reply+Template&instruction=Answer+common+'Where+is+my+order?'+questions");
   };
 
   const handleConsistency = () => {
-    setLocation("/planner?highlight=weekend");
+    setLocation("/app/planner?highlight=weekend");
   };
 
   const handleViewSchedule = () => {
-    setLocation("/planner");
+    setLocation("/app/planner");
   };
 
   const handleViewInsights = () => {
-    setLocation("/insights");
+    setLocation("/app/insights");
   };
 
   const handleViewLeads = () => {
-    setLocation("/leads");
+    setLocation("/app/lead-inbox");
   };
 
   const handleLeadReply = (leadId: string) => {
-    setLocation(`/leads?leadId=${leadId}&action=reply`);
+    setLocation(`/app/lead-inbox?leadId=${leadId}&action=reply`);
   };
 
   return (
