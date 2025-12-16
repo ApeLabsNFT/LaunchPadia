@@ -39,6 +39,10 @@ Preferred communication style: Simple, everyday language.
 - Leads for customer inquiry management
 
 ### Recent Changes (December 2025)
+- **Landing Page**: Comprehensive public landing page with Hero, Problem section, Features, Who Can Use, How It Works, ChatGPT comparison, Pricing (Free/Pro/Agency tiers), FAQ accordion, and Final CTA
+- **Theme Toggle**: Dark/light mode toggle using next-themes with full CSS variable sets for both modes; landing page uses semantic classes (bg-background, text-foreground, etc.)
+- **DeepSeek AI Integration**: Server-side AI client (server/aiClient.ts) for content generation with brand profile context (tone settings, products, offers, languages)
+- Content studio updated to call /api/generate-content and display AI-generated results with proper error handling
 - Fixed onboarding API call syntax to properly save brand profiles
 - Added social media fields (instagramUrl, facebookUrl, whatsappNumber) to brand profiles
 - Updated onboarding flow to collect social links and website URL in step 1
