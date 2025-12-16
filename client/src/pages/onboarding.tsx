@@ -640,7 +640,7 @@ export default function Onboarding() {
                     data-testid="button-skip-dashboard"
                   >
                     {isSubmitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-                    {isSubmitting ? "Setting up..." : "Skip to Dashboard"}
+                    {isSubmitting ? "Setting up..." : "Proceed to Dashboard"}
                   </Button>
                 </CardFooter>
               </motion.div>
