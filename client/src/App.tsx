@@ -46,11 +46,7 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
   }
 
   if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full"></div>
-      </div>
-    );
+    return null;
   }
 
   if (profileLoading) {
@@ -63,11 +59,7 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
 
   const hasCompletedOnboarding = !!brandProfile;
   if (!hasCompletedOnboarding && Component !== Onboarding) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full"></div>
-      </div>
-    );
+    return null;
   }
 
   return <Component />;
