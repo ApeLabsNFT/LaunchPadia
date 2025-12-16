@@ -5,6 +5,7 @@ import passport from "passport";
 import session from "express-session";
 import type { Express, RequestHandler } from "express";
 import connectPg from "connect-pg-simple";
+import MemoryStore from "memorystore";
 import { storage } from "./storage";
 
 let cachedConfig: Awaited<ReturnType<typeof client.discovery>> | null = null;
@@ -46,21 +47,47 @@ async function getOidcConfigWithRetry(retries = 3, delay = 1000): Promise<Awaite
 
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000;
-  const pgStore = connectPg(session);
-  const sessionStore = new pgStore({
-    conString: process.env.DATABASE_URL,
-    createTableIfMissing: true,
-    ttl: sessionTtl,
-    tableName: "sessions",
-  });
+  
+  let sessionStore: session.Store;
+  
+  if (!process.env.DATABASE_URL) {
+    console.warn("DATABASE_URL not set, using MemoryStore for sessions");
+    const MemStore = MemoryStore(session);
+    sessionStore = new MemStore({
+      checkPeriod: 86400000,
+    });
+  } else {
+    try {
+      const pgStore = connectPg(session);
+      sessionStore = new pgStore({
+        conString: process.env.DATABASE_URL,
+        createTableIfMissing: true,
+        ttl: sessionTtl,
+        tableName: "sessions",
+        pruneSessionInterval: false,
+        errorLog: (err: Error) => {
+          console.error("Session store error (non-fatal):", err.message);
+        },
+      });
+      console.log("Using PostgreSQL session store");
+    } catch (err: any) {
+      console.error("Failed to initialize PostgreSQL session store:", err.message);
+      console.warn("Falling back to MemoryStore for sessions");
+      const MemStore = MemoryStore(session);
+      sessionStore = new MemStore({
+        checkPeriod: 86400000,
+      });
+    }
+  }
+  
   return session({
-    secret: process.env.SESSION_SECRET!,
+    secret: process.env.SESSION_SECRET || "launchpadia-fallback-secret-change-me",
     store: sessionStore,
     resave: false,
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: true,
+      secure: process.env.NODE_ENV === "production",
       maxAge: sessionTtl,
     },
   });

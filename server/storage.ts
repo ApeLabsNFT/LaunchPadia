@@ -18,8 +18,15 @@ import {
   type Lead,
   type InsertLead
 } from "@shared/schema";
-import { db } from "./db";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { db, checkDatabaseConnection } from "./db";
+import { eq, desc, sql } from "drizzle-orm";
+
+function getDb() {
+  if (!db) {
+    throw new Error("Database not available");
+  }
+  return db;
+}
 
 export interface IStorage {
   checkDatabaseConnection(): Promise<boolean>;
@@ -51,21 +58,16 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   async checkDatabaseConnection(): Promise<boolean> {
-    try {
-      await db.execute(sql`SELECT 1`);
-      return true;
-    } catch {
-      return false;
-    }
+    return await checkDatabaseConnection();
   }
 
   async getUser(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
+    const [user] = await getDb().select().from(users).where(eq(users.id, id));
     return user || undefined;
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
-    const [user] = await db
+    const [user] = await getDb()
       .insert(users)
       .values(userData)
       .onConflictDoUpdate({
@@ -80,7 +82,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getBrandProfile(userId: string): Promise<BrandProfile | undefined> {
-    const [profile] = await db.select().from(brandProfiles).where(eq(brandProfiles.userId, userId));
+    const [profile] = await getDb().select().from(brandProfiles).where(eq(brandProfiles.userId, userId));
     return profile || undefined;
   }
 
@@ -88,14 +90,14 @@ export class DatabaseStorage implements IStorage {
     const existing = await this.getBrandProfile(profile.userId);
     
     if (existing) {
-      const [updated] = await db
+      const [updated] = await getDb()
         .update(brandProfiles)
         .set({ ...profile, updatedAt: new Date() })
         .where(eq(brandProfiles.userId, profile.userId))
         .returning();
       return updated;
     } else {
-      const [created] = await db
+      const [created] = await getDb()
         .insert(brandProfiles)
         .values(profile)
         .returning();
@@ -104,13 +106,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getContentIdeas(userId: string): Promise<ContentIdea[]> {
-    return await db.select().from(contentIdeas)
+    return await getDb().select().from(contentIdeas)
       .where(eq(contentIdeas.userId, userId))
       .orderBy(desc(contentIdeas.createdAt));
   }
 
   async createContentIdea(idea: InsertContentIdea): Promise<ContentIdea> {
-    const [created] = await db
+    const [created] = await getDb()
       .insert(contentIdeas)
       .values(idea)
       .returning();
@@ -118,22 +120,22 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteContentIdea(id: string): Promise<void> {
-    await db.delete(contentIdeas).where(eq(contentIdeas.id, id));
+    await getDb().delete(contentIdeas).where(eq(contentIdeas.id, id));
   }
 
   async getContentLibrary(userId: string): Promise<ContentLibrary[]> {
-    return await db.select().from(contentLibrary)
+    return await getDb().select().from(contentLibrary)
       .where(eq(contentLibrary.userId, userId))
       .orderBy(desc(contentLibrary.createdAt));
   }
 
   async getContentById(id: string): Promise<ContentLibrary | undefined> {
-    const [content] = await db.select().from(contentLibrary).where(eq(contentLibrary.id, id));
+    const [content] = await getDb().select().from(contentLibrary).where(eq(contentLibrary.id, id));
     return content || undefined;
   }
 
   async createContent(content: InsertContentLibrary): Promise<ContentLibrary> {
-    const [created] = await db
+    const [created] = await getDb()
       .insert(contentLibrary)
       .values(content)
       .returning();
@@ -141,7 +143,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateContent(id: string, content: Partial<InsertContentLibrary>): Promise<ContentLibrary> {
-    const [updated] = await db
+    const [updated] = await getDb()
       .update(contentLibrary)
       .set({ ...content, updatedAt: new Date() })
       .where(eq(contentLibrary.id, id))
@@ -150,17 +152,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteContent(id: string): Promise<void> {
-    await db.delete(contentLibrary).where(eq(contentLibrary.id, id));
+    await getDb().delete(contentLibrary).where(eq(contentLibrary.id, id));
   }
 
   async getScheduledContent(userId: string): Promise<ScheduledContent[]> {
-    return await db.select().from(scheduledContent)
+    return await getDb().select().from(scheduledContent)
       .where(eq(scheduledContent.userId, userId))
       .orderBy(scheduledContent.scheduledAt);
   }
 
   async createScheduledContent(schedule: InsertScheduledContent): Promise<ScheduledContent> {
-    const [created] = await db
+    const [created] = await getDb()
       .insert(scheduledContent)
       .values(schedule)
       .returning();
@@ -168,17 +170,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteScheduledContent(id: string): Promise<void> {
-    await db.delete(scheduledContent).where(eq(scheduledContent.id, id));
+    await getDb().delete(scheduledContent).where(eq(scheduledContent.id, id));
   }
 
   async getLeads(userId: string): Promise<Lead[]> {
-    return await db.select().from(leads)
+    return await getDb().select().from(leads)
       .where(eq(leads.userId, userId))
       .orderBy(desc(leads.createdAt));
   }
 
   async createLead(lead: InsertLead): Promise<Lead> {
-    const [created] = await db
+    const [created] = await getDb()
       .insert(leads)
       .values(lead)
       .returning();
@@ -186,7 +188,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateLead(id: string, lead: Partial<InsertLead>): Promise<Lead> {
-    const [updated] = await db
+    const [updated] = await getDb()
       .update(leads)
       .set({ ...lead, updatedAt: new Date() })
       .where(eq(leads.id, id))
@@ -195,7 +197,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteLead(id: string): Promise<void> {
-    await db.delete(leads).where(eq(leads.id, id));
+    await getDb().delete(leads).where(eq(leads.id, id));
   }
 }
 
