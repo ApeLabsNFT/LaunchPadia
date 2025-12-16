@@ -21,6 +21,24 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   
+  // Health check endpoint (no auth required)
+  app.get('/api/health', async (_req, res) => {
+    try {
+      const dbHealthy = await storage.checkDatabaseConnection();
+      res.json({ 
+        ok: true, 
+        database: dbHealthy ? 'connected' : 'disconnected',
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      res.status(503).json({ 
+        ok: false, 
+        database: 'error',
+        timestamp: new Date().toISOString()
+      });
+    }
+  });
+
   await setupAuth(app);
 
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {

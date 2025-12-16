@@ -1,0 +1,77 @@
+Goal: Fix production deployment so https://launchpadia.com serves the React app (landing page at /) and all routes work. Do NOT change UX screens or flows. Only fix infrastructure issues: DB DNS error, SPA routing, API base URL, and error handling.
+
+Instructions
+
+Fix the production crash getaddrinfo EAI_AGAIN helium
+
+Find where Postgres is initialized (likely session store connect-pg-simple or pg client).
+
+The deployment is failing because DATABASE_URL points to a hostname like helium which cannot resolve in production.
+
+Update code to log a clear error if DATABASE_URL is missing/invalid, and ensure app does not crash-loop.
+
+If sessions use connect-pg-simple, set:
+
+createTableIfMissing: true
+
+tableName: "sessions"
+
+Ensure code reads DB URL from process.env.DATABASE_URL and does not hardcode hostnames.
+
+Fix Express error middleware
+
+In the global error handler, remove any throw err after sending a response. Do not crash the server after responding.
+
+Keep console.error(err).
+
+Ensure React SPA works on custom domain and deep routes
+
+Confirm Express serves the built React files:
+
+app.use(express.static(path.join(__dirname, "../dist"))) for Vite or ../build for CRA.
+
+Add SPA fallback route after all API routes:
+
+app.get("*", (req, res) => res.sendFile(path.join(__dirname, "../dist/index.html")))
+
+This prevents 404 on refresh for routes like /app/dashboard.
+
+Fix API base URL in frontend
+
+Ensure frontend uses relative /api/... calls when hosted on same domain (recommended) OR uses VITE_API_URL env var.
+
+Remove hardcoded localhost, replit.dev, replit.app URLs in frontend.
+
+Search and replace in files like src/lib/api.ts, src/services/api.ts, src/config.ts, src/env.ts.
+
+Use:
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || ""
+
+fetch(\${API_BASE_URL}/api/...`)`
+
+Create a /health endpoint
+
+Add GET /api/health that returns { ok: true } and includes DB connectivity status (but never exposes secrets).
+
+Use this to confirm production is healthy.
+
+Do not change UX journey
+
+Do NOT alter routes, pages, UI layout, or onboarding logic.
+
+Only fix deployment/routing/infra.
+
+Acceptance tests (must pass)
+
+Visiting https://launchpadia.com/ loads the React landing page (not JSON error).
+
+Refreshing any route like /app/dashboard does not 404 (SPA fallback works).
+
+GET /api/health returns ok.
+
+Clicking “Generate Content” shows loading state and either content or an error toast (no silent failure).
+
+No DeepSeek calls should happen without UI showing result/error.
+
+Now implement these changes and list exactly which files were modified and why.

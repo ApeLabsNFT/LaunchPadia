@@ -1,0 +1,427 @@
+GLOBAL UX RULES (NON-NEGOTIABLE)
+
+These apply to every screen:
+
+No user ever lands on Dashboard without authentication
+
+Every primary button must result in one of:
+
+Page navigation
+
+Modal open
+
+Drawer open
+
+API call → loading → success/error feedback
+
+Every API call must show:
+
+Loading state
+
+Success UI
+
+Error UI (toast + inline)
+
+No empty screens without guidance
+
+Dark + Light mode supported globally
+
+Mobile, tablet, desktop responsive
+
+1️⃣ LANDING PAGE ( / )
+Who sees this
+
+First-time visitors
+
+Logged-out users
+
+Anyone visiting launchpadia.com
+
+Purpose
+
+Explain what LaunchPadia is
+
+Who it’s for
+
+Why it’s better
+
+Drive signup
+
+Sections (IN ORDER)
+1. Hero Section
+
+Headline:
+“One workspace to grow your D2C brand”
+
+Subtext:
+Generate content, manage customer conversations, plan campaigns, and track growth — without juggling tools.
+
+Primary CTA: Get Started Free
+
+Secondary CTA: See How It Works
+
+👉 CTA behavior:
+
+Get Started Free → /signup
+
+See How It Works → scroll to “How it works”
+
+2. Who Is This For
+
+Cards (3–4):
+
+D2C Founders
+
+Brand Marketing Teams
+
+WhatsApp-first Businesses
+
+Shopify & Social Commerce Brands
+
+Each card:
+
+Icon
+
+One-line benefit
+
+No click required
+
+3. What Problems We Solve
+
+Bulleted pain points:
+
+Too many tools
+
+No idea what content converts
+
+WhatsApp chaos
+
+Missed leads
+
+No visibility
+
+4. How LaunchPadia Works (3 Steps)
+
+Set up your brand
+
+Generate & schedule content
+
+Convert conversations into sales
+
+5. Core Features
+
+Grid:
+
+AI Content Studio
+
+Lead Inbox (WhatsApp + Social)
+
+Planner & Calendar
+
+Insights Dashboard
+
+Each card:
+
+Icon
+
+Short description
+
+“Learn more” → scroll or modal
+
+6. CTA Section
+
+Headline: Start growing today
+
+Button: Create Free Account
+
+Exit conditions
+
+User clicks CTA → /signup
+
+No backend calls here
+
+2️⃣ AUTH FLOW
+/signup
+Fields
+
+Email
+
+Password
+
+Confirm password
+
+CTA
+
+Create Account
+
+Behavior
+
+On success → /onboarding
+
+On error → inline validation + toast
+
+/login
+
+Email
+
+Password
+
+CTA: Login
+
+Forgot password link
+
+3️⃣ ONBOARDING (MANDATORY)
+Who sees this
+
+Every new user after signup
+
+Any user with onboardingCompleted = false
+
+Rule
+
+❌ Cannot skip
+❌ Cannot access dashboard until completed
+
+Step 1: Brand Basics
+
+Fields:
+
+Brand Name
+
+Industry (dropdown)
+
+Website (optional)
+
+WhatsApp Number
+
+Instagram Handle (optional)
+
+CTA:
+
+Continue
+
+Step 2: Brand Voice
+
+Tone selector (Professional / Friendly / Bold / Premium)
+
+Target audience text area
+
+Language preference
+
+CTA:
+
+Save & Continue
+
+Step 3: Confirmation
+
+Summary view
+
+CTA: Go to Dashboard
+
+Backend:
+
+Save brand profile
+
+Set onboardingCompleted = true
+
+4️⃣ DASHBOARD ( /app/dashboard )
+Who sees this
+
+Authenticated + onboarded users only
+
+Purpose
+
+Orientation
+
+Clear next actions
+
+Dashboard Components
+Greeting Card
+
+“Good morning, {BrandName}”
+
+Short subtitle
+
+Action Cards (Primary)
+
+Create Content
+
+CTA → /app/content-studio
+
+View Leads
+
+CTA → /app/lead-inbox
+
+Plan Campaign
+
+CTA → /app/planner
+
+Upcoming Schedule
+
+If empty → show:
+“No posts scheduled yet”
+CTA → Plan First Post
+
+Insight Card
+
+Simple stat
+
+No click required (read-only)
+
+5️⃣ BRAND & TONE ( /app/brand-tone )
+Purpose
+
+Editable brand memory for AI
+
+Tabs:
+
+Brand Profile
+
+Tone of Voice
+
+Each save:
+
+API call
+
+Loading spinner
+
+Success toast
+
+6️⃣ CONTENT STUDIO ( /app/content-studio )
+Tabs
+
+Ideas
+
+Generate (default)
+
+Library
+
+Generate Tab (CRITICAL FLOW)
+Left Panel (Inputs)
+
+Content Type (dropdown)
+
+Channel (Instagram / WhatsApp / LinkedIn)
+
+Language
+
+Instructions textarea
+
+CTA:
+
+Generate Content
+
+When CTA clicked
+
+Disable button
+
+Show loading skeleton
+
+Call /api/generate-content
+
+Handle response
+
+Right Panel (Output)
+
+If no result → helper text
+
+If success → render content cards
+
+Each card:
+
+Copy
+
+Edit
+
+Save to Library
+
+Schedule
+
+Errors
+
+API error → toast + inline message
+
+Empty response → show retry CTA
+
+7️⃣ PLANNER ( /app/planner )
+Purpose
+
+Visual calendar
+
+Actions:
+
+Click empty date → Schedule modal
+
+Click existing post → Edit / Delete
+
+Schedule modal:
+
+Select content
+
+Select channel
+
+Select date & time
+
+CTA: Schedule
+
+8️⃣ LEAD INBOX ( /app/lead-inbox )
+Layout
+
+Left: conversation list
+
+Right: conversation view
+
+Conversation Actions
+
+Reply manually
+
+Insert AI suggested reply
+
+Mark as resolved
+
+AI Reply:
+
+Button → API call → loading → suggestion
+
+9️⃣ INSIGHTS ( /app/insights )
+Purpose
+
+Read-only analytics
+
+Cards:
+
+Followers growth
+
+Engagement
+
+Lead volume
+
+No dead clicks.
+
+🔟 SETTINGS ( /app/settings )
+
+Sections:
+
+Profile
+
+Workspace
+
+Billing (future)
+
+Save → toast confirmation
+
+🔐 AUTH & ROUTING RULES (VERY IMPORTANT)
+
+/ → Landing
+
+/login, /signup → Public
+
+/app/* → Protected
+
+If not logged in → redirect to /login
+
+If logged in but onboarding incomplete → /onboarding
+
+🧠 FOR IDE / AGENT (COPY THIS)
+
+“Do not change UX flow. Implement exactly as specified. No new routes, no skipping onboarding, no auto-redirects to dashboard. Every button must have a defined outcome. All API calls must show loading + success + error UI.”
