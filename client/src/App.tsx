@@ -1,4 +1,5 @@
-import { Switch, Route, Redirect } from "wouter";
+import React, { useEffect } from "react";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -16,55 +17,25 @@ import Insights from "@/pages/insights";
 import Settings from "@/pages/settings";
 import LandingPage from "@/pages/landing";
 
-function AuthenticatedRouter() {
+function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+  const { isAuthenticated, isLoading } = useAuth();
+  const [, navigate] = useLocation();
   const { data: brandProfile, isLoading: profileLoading } = useQuery({
     queryKey: ["/api/brand-profile"],
+    enabled: isAuthenticated,
   });
 
-  if (profileLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full"></div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      navigate("/", { replace: true });
+    }
+  }, [isLoading, isAuthenticated, navigate]);
 
-  const hasCompletedOnboarding = !!brandProfile;
-
-  return (
-    <Switch>
-      <Route path="/">
-        {hasCompletedOnboarding ? <Dashboard /> : <Redirect to="/onboarding" />}
-      </Route>
-      <Route path="/onboarding" component={Onboarding} />
-      <Route path="/dashboard">
-        {hasCompletedOnboarding ? <Dashboard /> : <Redirect to="/onboarding" />}
-      </Route>
-      <Route path="/brand-tone">
-        {hasCompletedOnboarding ? <BrandTone /> : <Redirect to="/onboarding" />}
-      </Route>
-      <Route path="/content-studio">
-        {hasCompletedOnboarding ? <ContentStudio /> : <Redirect to="/onboarding" />}
-      </Route>
-      <Route path="/planner">
-        {hasCompletedOnboarding ? <Planner /> : <Redirect to="/onboarding" />}
-      </Route>
-      <Route path="/leads">
-        {hasCompletedOnboarding ? <Leads /> : <Redirect to="/onboarding" />}
-      </Route>
-      <Route path="/insights">
-        {hasCompletedOnboarding ? <Insights /> : <Redirect to="/onboarding" />}
-      </Route>
-      <Route path="/settings">
-        {hasCompletedOnboarding ? <Settings /> : <Redirect to="/onboarding" />}
-      </Route>
-      <Route component={NotFound} />
-    </Switch>
-  );
-}
-
-function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
+  useEffect(() => {
+    if (!isLoading && !profileLoading && isAuthenticated && !brandProfile && Component !== Onboarding) {
+      navigate("/onboarding", { replace: true });
+    }
+  }, [isLoading, profileLoading, isAuthenticated, brandProfile, navigate]);
 
   if (isLoading) {
     return (
@@ -76,14 +47,66 @@ function Router() {
 
   if (!isAuthenticated) {
     return (
-      <Switch>
-        <Route path="/" component={LandingPage} />
-        <Route component={LandingPage} />
-      </Switch>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full"></div>
+      </div>
     );
   }
 
-  return <AuthenticatedRouter />;
+  if (profileLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full"></div>
+      </div>
+    );
+  }
+
+  const hasCompletedOnboarding = !!brandProfile;
+  if (!hasCompletedOnboarding && Component !== Onboarding) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full"></div>
+      </div>
+    );
+  }
+
+  return <Component />;
+}
+
+function Router() {
+  return (
+    <Switch>
+      {/* Public route - landing page accessible to everyone */}
+      <Route path="/" component={LandingPage} />
+      
+      {/* Protected routes - require authentication */}
+      <Route path="/onboarding">
+        <ProtectedRoute component={Onboarding} />
+      </Route>
+      <Route path="/dashboard">
+        <ProtectedRoute component={Dashboard} />
+      </Route>
+      <Route path="/brand-tone">
+        <ProtectedRoute component={BrandTone} />
+      </Route>
+      <Route path="/content-studio">
+        <ProtectedRoute component={ContentStudio} />
+      </Route>
+      <Route path="/planner">
+        <ProtectedRoute component={Planner} />
+      </Route>
+      <Route path="/leads">
+        <ProtectedRoute component={Leads} />
+      </Route>
+      <Route path="/insights">
+        <ProtectedRoute component={Insights} />
+      </Route>
+      <Route path="/settings">
+        <ProtectedRoute component={Settings} />
+      </Route>
+      <Route component={NotFound} />
+    </Switch>
+  );
 }
 
 function App() {
