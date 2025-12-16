@@ -21,7 +21,7 @@ import AuthPage from "@/pages/auth";
 function ProtectedRoute({ component: Component, isOnboarding = false }: { component: React.ComponentType; isOnboarding?: boolean }) {
   const { isAuthenticated, isLoading } = useAuth();
   const [, navigate] = useLocation();
-  const { data: brandProfile, isLoading: profileLoading } = useQuery({
+  const { data: brandProfile, isLoading: profileLoading } = useQuery<{ onboardingComplete?: boolean } | null>({
     queryKey: ["/api/brand-profile"],
     enabled: isAuthenticated,
   });
@@ -33,7 +33,8 @@ function ProtectedRoute({ component: Component, isOnboarding = false }: { compon
   }, [isLoading, isAuthenticated, navigate]);
 
   useEffect(() => {
-    if (!isLoading && !profileLoading && isAuthenticated && !brandProfile && !isOnboarding) {
+    const hasCompletedOnboarding = brandProfile?.onboardingComplete === true;
+    if (!isLoading && !profileLoading && isAuthenticated && !hasCompletedOnboarding && !isOnboarding) {
       navigate("/onboarding", { replace: true });
     }
   }, [isLoading, profileLoading, isAuthenticated, brandProfile, isOnboarding, navigate]);
@@ -58,7 +59,7 @@ function ProtectedRoute({ component: Component, isOnboarding = false }: { compon
     );
   }
 
-  const hasCompletedOnboarding = !!brandProfile;
+  const hasCompletedOnboarding = brandProfile?.onboardingComplete === true;
   if (!hasCompletedOnboarding && !isOnboarding) {
     return null;
   }

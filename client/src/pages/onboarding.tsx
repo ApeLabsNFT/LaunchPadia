@@ -92,6 +92,7 @@ export default function Onboarding() {
         instagramUrl,
         facebookUrl,
         whatsappNumber,
+        onboardingComplete: true,
       };
       return apiRequest("POST", "/api/brand-profile", profileData);
     },
