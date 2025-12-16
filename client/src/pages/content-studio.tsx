@@ -119,32 +119,51 @@ export default function ContentStudio() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(params)
       });
-      if (!res.ok) throw new Error('Failed to generate content');
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || 'Failed to generate content');
+      }
       return res.json();
     },
     onSuccess: (data) => {
-      setGeneratedResults(data.options.map((opt: any, i: number) => ({
+      setIsGenerating(false);
+      setGeneratedResults([{
         id: Math.random().toString(),
-        title: `Option ${i + 1}`,
-        content: opt.content,
-        description: `Optimized for ${genChannel} • ${opt.language || 'Hinglish'}`,
+        title: `Generated ${genType}`,
+        content: data.content,
+        description: `Optimized for ${data.platform || genChannel} • ${data.language || 'Hinglish'}`,
         saved: false
-      })));
-      toast({ title: "Content Generated", description: "AI has created options for you." });
+      }]);
+      toast({ title: "Content Generated", description: "AI has created your content." });
+    },
+    onError: (error: Error) => {
+      setIsGenerating(false);
+      toast({ 
+        title: "Generation Failed", 
+        description: error.message,
+        variant: "destructive"
+      });
     }
   });
 
   const handleGenerate = () => {
+    if (!genInstruction.trim()) {
+      toast({ 
+        title: "Missing Input", 
+        description: "Please enter a topic or instruction for the content.",
+        variant: "destructive"
+      });
+      return;
+    }
     setIsGenerating(true);
     setGeneratedResults([]);
     
     generateMutation.mutate({
-      type: genType,
-      channel: genChannel,
-      instruction: genInstruction
+      contentType: genType.toLowerCase().replace(/ /g, '_'),
+      platform: genChannel,
+      topic: genInstruction,
+      language: "Hinglish"
     });
-    
-    setTimeout(() => setIsGenerating(false), 2000);
   };
 
   const saveToLibraryMutation = useMutation({

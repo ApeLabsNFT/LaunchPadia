@@ -66,3 +66,8 @@ waitForPort = 5000
 [agent]
 mockupState = "FULLSTACK"
 integrations = ["javascript_database:1.0.0"]
+
+[userenv]
+
+[userenv.shared]
+DEEPSEEK_BASE_URL = "https://api.deepseek.com"

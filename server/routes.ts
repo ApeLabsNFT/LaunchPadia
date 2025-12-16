@@ -2,6 +2,7 @@ import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { generateWithAI } from "./aiClient";
 import { 
   insertBrandProfileSchema,
   insertContentIdeaSchema,
@@ -54,6 +55,77 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error saving brand profile:", error);
       res.status(400).json({ error: "Invalid data" });
+    }
+  });
+
+  // AI Content Generation Route
+  app.post("/api/generate-content", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const { contentType, language, topic, platform, customPrompt } = req.body;
+      
+      // Get brand profile for context
+      const brandProfile = await storage.getBrandProfile(userId);
+      
+      if (!brandProfile) {
+        return res.status(400).json({ error: "Please complete brand onboarding first" });
+      }
+
+      // Build system prompt with brand context
+      const systemPrompt = `You are a marketing content creator for ${brandProfile.name}, a ${brandProfile.industry} brand.
+      
+Brand Description: ${brandProfile.description || "Not provided"}
+Products/Services: ${brandProfile.products?.join(", ") || "Not specified"}
+Current Offers: ${brandProfile.offers?.join(", ") || "None"}
+Target Languages: ${brandProfile.languages?.join(", ") || "English"}
+Tone: ${(brandProfile.toneFormal ?? 50) > 50 ? "More formal" : "More casual"}, ${(brandProfile.tonePlayful ?? 50) > 50 ? "playful" : "serious"}, ${(brandProfile.toneStorytelling ?? 50) > 50 ? "storytelling style" : "direct"}${(brandProfile.toneEmojis ?? 50) > 50 ? ", uses emojis" : ""}
+
+Your content should:
+- Sound authentic to the brand voice
+- Be optimized for ${platform || "social media"}
+- Use ${language || "English"} naturally (including code-mixing for Hinglish)
+- Be commerce-focused and drive engagement/sales
+- Be concise and impactful`;
+
+      // Build user prompt based on content type
+      let userPrompt = "";
+      if (customPrompt) {
+        userPrompt = customPrompt;
+      } else {
+        switch (contentType) {
+          case "product_post":
+            userPrompt = `Create a compelling ${platform || "Instagram"} post about ${topic || "our products"}. Include a hook, key benefits, and a call-to-action. Keep it under 200 words.`;
+            break;
+          case "offer_announcement":
+            userPrompt = `Write an exciting announcement post for this offer: ${topic || "special sale"}. Create urgency and highlight the value. Include emojis if appropriate for the brand.`;
+            break;
+          case "whatsapp_reply":
+            userPrompt = `Write a helpful, friendly WhatsApp reply to this customer inquiry: "${topic}". Be concise, helpful, and guide them towards a purchase if appropriate.`;
+            break;
+          case "story_content":
+            userPrompt = `Create engaging Instagram/WhatsApp story content about ${topic || "the brand"}. Make it catchy and suitable for stories format with quick, impactful text.`;
+            break;
+          default:
+            userPrompt = `Create ${contentType || "social media"} content about ${topic || "the brand"}. Make it engaging and on-brand.`;
+        }
+      }
+
+      // Call DeepSeek AI
+      const result = await generateWithAI({ systemPrompt, userPrompt });
+      
+      if (result.error) {
+        return res.status(500).json({ error: result.error });
+      }
+
+      res.json({ 
+        content: result.content,
+        contentType,
+        language,
+        platform
+      });
+    } catch (error) {
+      console.error("Error generating content:", error);
+      res.status(500).json({ error: "Failed to generate content" });
     }
   });
 

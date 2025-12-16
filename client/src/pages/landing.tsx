@@ -1,13 +1,16 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Menu, Sparkles, Globe, Users, Calendar, BarChart3, Zap, CheckCircle, Play, Building2, Megaphone, Palette, Briefcase } from "lucide-react";
+import { ArrowRight, Menu, Sparkles, Globe, Users, Calendar, BarChart3, Zap, CheckCircle, Play, Building2, Megaphone, Palette, Briefcase, X, MessageSquare, Clock, TrendingUp, AlertCircle, ChevronDown, ChevronUp, Sun, Moon } from "lucide-react";
 import { useState } from "react";
+import { useTheme } from "next-themes";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { theme, setTheme } = useTheme();
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-white overflow-x-hidden selection:bg-purple-500/30">
+    <div className="min-h-screen bg-background text-foreground overflow-x-hidden selection:bg-purple-500/30 dark:bg-neutral-950 dark:text-white">
       
       {/* Navbar */}
       <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-neutral-950/80 backdrop-blur-xl">
@@ -26,6 +29,16 @@ export default function LandingPage() {
           </div>
 
           <div className="hidden md:flex items-center gap-4">
+            <Button 
+              variant="ghost" 
+              size="icon"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="rounded-full text-white/80 hover:bg-white/5 hover:text-white"
+              data-testid="button-theme-toggle"
+            >
+              <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+              <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            </Button>
             <a href="/api/login">
               <Button variant="ghost" className="text-white/80 hover:bg-white/5 hover:text-white" data-testid="button-login">Log in</Button>
             </a>
@@ -77,14 +90,30 @@ export default function LandingPage() {
             </div>
 
             {/* Headline */}
-            <h1 className="sm:text-6xl md:text-7xl text-4xl font-light text-white tracking-tighter max-w-4xl">
-              Grow your brand in every Indian language
+            <h1 className="sm:text-6xl md:text-7xl text-4xl font-light text-white tracking-tighter max-w-4xl" data-testid="text-headline">
+              Grow your D2C brand with content, conversations, and clarity
             </h1>
             
             {/* Subheadline */}
-            <p className="max-w-2xl sm:text-lg text-base text-zinc-300">
-              Generate commerce-focused content in Hindi, Hinglish, Tamil & more. Schedule posts, capture leads, and track performance—all from one workspace.
+            <p className="max-w-2xl sm:text-lg text-base text-zinc-300" data-testid="text-subheadline">
+              LaunchPadia helps Indian D2C brands generate high-converting content, manage customer inquiries, and plan growth without juggling 10 tools.
             </p>
+
+            {/* Trust Signals */}
+            <div className="flex flex-wrap justify-center gap-4 text-sm text-zinc-400">
+              <span className="flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 text-green-400" />
+                Built for Indian brands
+              </span>
+              <span className="flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 text-green-400" />
+                Works with WhatsApp, Instagram, LinkedIn
+              </span>
+              <span className="flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 text-green-400" />
+                No credit card required
+              </span>
+            </div>
 
             {/* CTA Buttons */}
             <div className="flex gap-4 mt-8 items-center flex-col sm:flex-row">
@@ -134,8 +163,84 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* SECTION 2: Features */}
-      <section id="features" className="py-24 bg-neutral-900/50">
+      {/* SECTION 2: The Problem */}
+      <section id="problem" className="py-24 bg-neutral-900/50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/10 border border-red-500/20 text-red-300 text-sm font-medium mb-6">
+              <AlertCircle className="w-4 h-4" />
+              Sound Familiar?
+            </span>
+            <h2 className="text-3xl md:text-5xl font-medium tracking-tight text-white mb-4">
+              Growing a D2C brand is hard
+            </h2>
+            <p className="text-zinc-400 max-w-2xl mx-auto text-lg">
+              You're juggling content, leads, and analytics across too many tools.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            <div className="bg-white/5 rounded-xl p-6 border border-white/10 flex items-start gap-4">
+              <div className="w-10 h-10 rounded-lg bg-red-500/20 flex items-center justify-center shrink-0">
+                <Clock className="w-5 h-5 text-red-400" />
+              </div>
+              <div>
+                <h3 className="font-medium text-white mb-1">Content takes too long</h3>
+                <p className="text-sm text-zinc-400">Hours spent creating posts that don't convert.</p>
+              </div>
+            </div>
+
+            <div className="bg-white/5 rounded-xl p-6 border border-white/10 flex items-start gap-4">
+              <div className="w-10 h-10 rounded-lg bg-orange-500/20 flex items-center justify-center shrink-0">
+                <MessageSquare className="w-5 h-5 text-orange-400" />
+              </div>
+              <div>
+                <h3 className="font-medium text-white mb-1">Leads slip through</h3>
+                <p className="text-sm text-zinc-400">Messages from WhatsApp, Instagram, Facebook—everywhere.</p>
+              </div>
+            </div>
+
+            <div className="bg-white/5 rounded-xl p-6 border border-white/10 flex items-start gap-4">
+              <div className="w-10 h-10 rounded-lg bg-yellow-500/20 flex items-center justify-center shrink-0">
+                <X className="w-5 h-5 text-yellow-400" />
+              </div>
+              <div>
+                <h3 className="font-medium text-white mb-1">Replies are slow</h3>
+                <p className="text-sm text-zinc-400">Customers move on before you can respond.</p>
+              </div>
+            </div>
+
+            <div className="bg-white/5 rounded-xl p-6 border border-white/10 flex items-start gap-4">
+              <div className="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center shrink-0">
+                <TrendingUp className="w-5 h-5 text-blue-400" />
+              </div>
+              <div>
+                <h3 className="font-medium text-white mb-1">No clarity on what works</h3>
+                <p className="text-sm text-zinc-400">Analytics scattered across platforms.</p>
+              </div>
+            </div>
+
+            <div className="bg-white/5 rounded-xl p-6 border border-white/10 flex items-start gap-4 md:col-span-2 lg:col-span-2">
+              <div className="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center shrink-0">
+                <Globe className="w-5 h-5 text-purple-400" />
+              </div>
+              <div>
+                <h3 className="font-medium text-white mb-1">Too many tools, no single system</h3>
+                <p className="text-sm text-zinc-400">Content tools + inbox tools + schedulers + analytics = chaos.</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="text-center mt-12">
+            <p className="text-lg text-zinc-300">
+              <span className="text-purple-400 font-medium">LaunchPadia fixes this</span> by bringing everything together.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: Features */}
+      <section id="features" className="py-24 bg-neutral-950">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center mb-16">
@@ -439,14 +544,143 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* SECTION 6: CTA + Footer */}
+      {/* SECTION 7: Why Not ChatGPT */}
+      <section id="comparison" className="py-24 bg-neutral-900/50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-5xl font-medium tracking-tight text-white mb-4">
+              Why not just use ChatGPT?
+            </h2>
+            <p className="text-zinc-400 max-w-2xl mx-auto text-lg">
+              Generic AI tools weren't built for selling. LaunchPadia was.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            <div className="bg-white/5 rounded-2xl p-8 border border-white/10">
+              <h3 className="text-xl font-semibold text-zinc-400 mb-6">ChatGPT / Generic AI</h3>
+              <ul className="space-y-4">
+                <li className="flex items-center gap-3 text-zinc-400">
+                  <X className="w-5 h-5 text-red-400 shrink-0" />
+                  Generic responses every time
+                </li>
+                <li className="flex items-center gap-3 text-zinc-400">
+                  <X className="w-5 h-5 text-red-400 shrink-0" />
+                  No brand memory or context
+                </li>
+                <li className="flex items-center gap-3 text-zinc-400">
+                  <X className="w-5 h-5 text-red-400 shrink-0" />
+                  Copy-paste to every platform
+                </li>
+                <li className="flex items-center gap-3 text-zinc-400">
+                  <X className="w-5 h-5 text-red-400 shrink-0" />
+                  No scheduling or planning
+                </li>
+                <li className="flex items-center gap-3 text-zinc-400">
+                  <X className="w-5 h-5 text-red-400 shrink-0" />
+                  No lead management
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-gradient-to-br from-purple-900/40 to-indigo-900/40 rounded-2xl p-8 border border-purple-500/30">
+              <h3 className="text-xl font-semibold text-white mb-6">LaunchPadia</h3>
+              <ul className="space-y-4">
+                <li className="flex items-center gap-3 text-white">
+                  <CheckCircle className="w-5 h-5 text-green-400 shrink-0" />
+                  Brand + tone memory built-in
+                </li>
+                <li className="flex items-center gap-3 text-white">
+                  <CheckCircle className="w-5 h-5 text-green-400 shrink-0" />
+                  Knows your products & offers
+                </li>
+                <li className="flex items-center gap-3 text-white">
+                  <CheckCircle className="w-5 h-5 text-green-400 shrink-0" />
+                  Built-in content planner
+                </li>
+                <li className="flex items-center gap-3 text-white">
+                  <CheckCircle className="w-5 h-5 text-green-400 shrink-0" />
+                  Lead inbox with suggested replies
+                </li>
+                <li className="flex items-center gap-3 text-white">
+                  <CheckCircle className="w-5 h-5 text-green-400 shrink-0" />
+                  Designed for selling, not just posting
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 8: FAQ */}
+      <section id="faq" className="py-24 bg-neutral-950">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-5xl font-medium tracking-tight text-white mb-4">
+              Frequently Asked Questions
+            </h2>
+            <p className="text-zinc-400 text-lg">
+              Got questions? We've got answers.
+            </p>
+          </div>
+
+          <Accordion type="single" collapsible className="space-y-4">
+            <AccordionItem value="item-1" className="bg-white/5 border border-white/10 rounded-xl px-6">
+              <AccordionTrigger className="text-white hover:no-underline py-4">
+                Do I need technical knowledge to use LaunchPadia?
+              </AccordionTrigger>
+              <AccordionContent className="text-zinc-400 pb-4">
+                Not at all! LaunchPadia is designed for founders, marketers, and business owners. If you can use WhatsApp, you can use LaunchPadia. Just onboard your brand and start generating content.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-2" className="bg-white/5 border border-white/10 rounded-xl px-6">
+              <AccordionTrigger className="text-white hover:no-underline py-4">
+                Does it work with WhatsApp?
+              </AccordionTrigger>
+              <AccordionContent className="text-zinc-400 pb-4">
+                Yes! LaunchPadia helps you generate WhatsApp-ready messages, handle customer inquiries, and craft replies for price queries, COD questions, and order updates.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-3" className="bg-white/5 border border-white/10 rounded-xl px-6">
+              <AccordionTrigger className="text-white hover:no-underline py-4">
+                Can I use Hinglish or regional languages?
+              </AccordionTrigger>
+              <AccordionContent className="text-zinc-400 pb-4">
+                Absolutely! LaunchPadia supports Hindi, English, Hinglish (code-mixed), Tamil, Telugu, Marathi, Bengali, and more. Generate content in the language your customers speak.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-4" className="bg-white/5 border border-white/10 rounded-xl px-6">
+              <AccordionTrigger className="text-white hover:no-underline py-4">
+                Is my data safe?
+              </AccordionTrigger>
+              <AccordionContent className="text-zinc-400 pb-4">
+                Yes. We take data security seriously. Your brand data and content are encrypted and stored securely. We never share your information with third parties.
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-5" className="bg-white/5 border border-white/10 rounded-xl px-6">
+              <AccordionTrigger className="text-white hover:no-underline py-4">
+                Can I cancel anytime?
+              </AccordionTrigger>
+              <AccordionContent className="text-zinc-400 pb-4">
+                Yes, you can cancel your subscription at any time. No long-term contracts, no hidden fees. Start free and upgrade only when you're ready.
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+      </section>
+
+      {/* SECTION 9: Final CTA */}
       <section className="py-24 bg-gradient-to-br from-purple-900/30 via-neutral-950 to-indigo-900/30">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl md:text-5xl font-medium tracking-tight text-white mb-6">
-            Ready to grow your brand in India?
+            Start growing your D2C brand today
           </h2>
           <p className="text-zinc-400 text-lg mb-10 max-w-2xl mx-auto">
-            Join 150+ founders, SMBs, creators, and agencies scaling with LaunchPadia.
+            Join founders, SMBs, creators, and agencies scaling with LaunchPadia.
           </p>
           <a href="/api/login">
             <Button 
