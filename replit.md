@@ -32,11 +32,18 @@ Preferred communication style: Simple, everyday language.
 - **Connection**: pg Pool with DATABASE_URL environment variable
 
 ### Key Data Models
-- Users and authentication
-- BrandProfiles with tone settings and writing samples
+- Users and authentication (Replit Auth)
+- BrandProfiles with tone settings, writing samples, and social media links (Instagram, Facebook, WhatsApp, website URL)
 - ContentIdeas and ContentLibrary for content management
 - ScheduledContent for calendar-based planning
 - Leads for customer inquiry management
+
+### Recent Changes (December 2025)
+- Fixed onboarding API call syntax to properly save brand profiles
+- Added social media fields (instagramUrl, facebookUrl, whatsappNumber) to brand profiles
+- Updated onboarding flow to collect social links and website URL in step 1
+- Dashboard now fetches and displays real user data instead of mock content
+- Social link icons displayed in dashboard header when URLs are available
 
 ### Application Structure
 ```
