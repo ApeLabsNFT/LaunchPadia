@@ -39,15 +39,15 @@ Preferred communication style: Simple, everyday language.
 - Leads for customer inquiry management
 
 ### Recent Changes (December 2025)
+- **Routing Overhaul**: All app routes moved under `/app/*` prefix (e.g., `/app/dashboard`, `/app/content-studio`)
+- **Auth Flow Fixed**: Proper redirect chain - login -> check onboarding -> `/onboarding` or `/app/dashboard`
+- **Health Endpoint**: Added `/api/health` for deployment monitoring
+- **Session Store**: Fixed `createTableIfMissing: true` for auto-creation of sessions table
+- **Error Handling**: Removed `throw err` in error middleware to prevent restart loops
 - **Landing Page**: Comprehensive public landing page with Hero, Problem section, Features, Who Can Use, How It Works, ChatGPT comparison, Pricing (Free/Pro/Agency tiers), FAQ accordion, and Final CTA
-- **Theme Toggle**: Dark/light mode toggle using next-themes with full CSS variable sets for both modes; landing page uses semantic classes (bg-background, text-foreground, etc.)
-- **DeepSeek AI Integration**: Server-side AI client (server/aiClient.ts) for content generation with brand profile context (tone settings, products, offers, languages)
-- Content studio updated to call /api/generate-content and display AI-generated results with proper error handling
-- Fixed onboarding API call syntax to properly save brand profiles
-- Added social media fields (instagramUrl, facebookUrl, whatsappNumber) to brand profiles
-- Updated onboarding flow to collect social links and website URL in step 1
-- Dashboard now fetches and displays real user data instead of mock content
-- Social link icons displayed in dashboard header when URLs are available
+- **Theme Toggle**: Dark/light mode toggle using next-themes with full CSS variable sets for both modes
+- **DeepSeek AI Integration**: Server-side AI client for content generation with brand profile context
+- **Onboarding**: 5-step wizard collecting brand basics, products, audience, voice/tone, confirmation
 
 ### Application Structure
 ```
@@ -65,10 +65,16 @@ shared/           # Shared code between client/server
   schema.ts       # Drizzle schema definitions
 ```
 
-### Authentication
-- Currently using mock authentication with a demo user ID
-- Designed to support email/password and magic link authentication
-- Session-based auth planned with express-session and connect-pg-simple
+### Authentication & Routing
+- **Replit Auth**: Uses OpenID Connect via Replit for secure authentication
+- **Session Store**: PostgreSQL-backed sessions with connect-pg-simple (auto-creates table)
+- **Public Routes**: `/` (landing), `/login`, `/signup`
+- **Onboarding**: `/onboarding` - Required for new users before accessing app
+- **Protected Routes**: `/app/dashboard`, `/app/brand-tone`, `/app/content-studio`, `/app/planner`, `/app/lead-inbox`, `/app/insights`, `/app/settings`
+- **Auth Guards**: 
+  - Unauthenticated users on `/app/*` redirect to `/login`
+  - Authenticated users without brand profile redirect to `/onboarding`
+  - Post-login redirects to `/app/dashboard` or `/onboarding` based on status
 
 ### Key Design Decisions
 1. **Monorepo structure**: Client, server, and shared code in single repository for easier development
