@@ -42,6 +42,9 @@ export const brandProfiles = pgTable("brand_profiles", {
   toneStorytelling: integer("tone_storytelling").default(50),
   toneEmojis: integer("tone_emojis").default(50),
   writingSamples: text("writing_samples").array().default(sql`ARRAY[]::text[]`),
+  instagramUrl: text("instagram_url"),
+  facebookUrl: text("facebook_url"),
+  whatsappNumber: text("whatsapp_number"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

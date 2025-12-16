@@ -1,7 +1,8 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { SEED_LEADS, UPCOMING_SCHEDULE, INSIGHTS_DATA } from "@/lib/mock-data";
+import { INSIGHTS_DATA } from "@/lib/mock-data";
+import { useQuery } from "@tanstack/react-query";
 import { 
   ArrowRight, 
   Calendar as CalendarIcon, 
@@ -9,16 +10,43 @@ import {
   MessageCircle,
   Clock,
   ShoppingBag,
-  MessageSquare
+  MessageSquare,
+  Globe,
+  Instagram,
+  Facebook,
+  Phone
 } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 import { useLocation } from "wouter";
+import type { BrandProfile, Lead, ScheduledContent } from "@shared/schema";
+
+function getGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good Morning";
+  if (hour < 17) return "Good Afternoon";
+  return "Good Evening";
+}
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
+  
+  const { data: brandProfile } = useQuery<BrandProfile>({
+    queryKey: ["/api/brand-profile"],
+  });
+  
+  const { data: leads = [] } = useQuery<Lead[]>({
+    queryKey: ["/api/leads"],
+  });
+  
+  const { data: scheduledContent = [] } = useQuery<ScheduledContent[]>({
+    queryKey: ["/api/scheduled-content"],
+  });
+  
+  const highIntentLeads = leads.filter(l => l.intent === "high");
+  const topProduct = brandProfile?.products?.[0] || "your products";
 
   const handleCreateContent = () => {
     setLocation("/content-studio?tab=generate&type=Product+Post&channel=instagram");
@@ -59,11 +87,40 @@ export default function Dashboard() {
         {/* Welcome Section */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-bold font-display tracking-tight text-foreground">Good Morning, Lumina! ☀️</h2>
-            <p className="text-muted-foreground mt-1">Ready to grow your D2C brand today?</p>
+            <h2 className="text-3xl font-bold font-display tracking-tight text-foreground" data-testid="text-welcome">
+              {getGreeting()}, {brandProfile?.name || "there"}! ☀️
+            </h2>
+            <p className="text-muted-foreground mt-1">
+              {brandProfile?.industry ? `Ready to grow your ${brandProfile.industry} brand today?` : "Ready to grow your brand today?"}
+            </p>
+            {/* Social Links Quick Access */}
+            {(brandProfile?.website || brandProfile?.instagramUrl || brandProfile?.facebookUrl || brandProfile?.whatsappNumber) && (
+              <div className="flex items-center gap-3 mt-3">
+                {brandProfile?.website && (
+                  <a href={brandProfile.website.startsWith("http") ? brandProfile.website : `https://${brandProfile.website}`} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-colors" data-testid="link-website">
+                    <Globe className="w-4 h-4" />
+                  </a>
+                )}
+                {brandProfile?.instagramUrl && (
+                  <a href={brandProfile.instagramUrl.startsWith("http") ? brandProfile.instagramUrl : `https://instagram.com/${brandProfile.instagramUrl.replace("@", "")}`} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-pink-400 transition-colors" data-testid="link-instagram">
+                    <Instagram className="w-4 h-4" />
+                  </a>
+                )}
+                {brandProfile?.facebookUrl && (
+                  <a href={brandProfile.facebookUrl.startsWith("http") ? brandProfile.facebookUrl : `https://${brandProfile.facebookUrl}`} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-blue-400 transition-colors" data-testid="link-facebook">
+                    <Facebook className="w-4 h-4" />
+                  </a>
+                )}
+                {brandProfile?.whatsappNumber && (
+                  <a href={`https://wa.me/${brandProfile.whatsappNumber.replace(/[^0-9]/g, "")}`} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-green-400 transition-colors" data-testid="link-whatsapp">
+                    <Phone className="w-4 h-4" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
           <div className="flex gap-2">
-            <Button className="bg-white text-black hover:bg-gray-200" onClick={handleCreateContent}>Create Content</Button>
+            <Button className="bg-white text-black hover:bg-gray-200" onClick={handleCreateContent} data-testid="button-create-content">Create Content</Button>
           </div>
         </div>
 
@@ -74,18 +131,25 @@ export default function Dashboard() {
           <Card 
             className="bg-gradient-to-br from-indigo-900/40 to-black border-l-4 border-l-indigo-500 border-white/10 shadow-sm hover:border-white/20 transition-all cursor-pointer group"
             onClick={handleSalesOpportunity}
+            data-testid="card-sales-opportunity"
           >
             <CardHeader className="pb-2">
               <CardDescription className="flex items-center gap-2 text-indigo-400 font-medium">
                 <MessageCircle className="w-4 h-4" />
                 Sales Opportunity
               </CardDescription>
-              <CardTitle className="text-lg text-white">2 High-Intent Leads</CardTitle>
+              <CardTitle className="text-lg text-white" data-testid="text-high-intent-count">
+                {highIntentLeads.length > 0 ? `${highIntentLeads.length} High-Intent Lead${highIntentLeads.length > 1 ? 's' : ''}` : "Capture Leads"}
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-400 mb-4">Customers asking about <strong>Vitamin C Serum</strong> pricing.</p>
+              <p className="text-sm text-gray-400 mb-4">
+                {highIntentLeads.length > 0 
+                  ? `Customers asking about ${topProduct} pricing.`
+                  : "Set up lead capture to track customer inquiries."}
+              </p>
               <Button variant="outline" size="sm" className="w-full justify-between group border-white/10 hover:bg-white/5 hover:text-white">
-                Reply Now <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                {highIntentLeads.length > 0 ? "Reply Now" : "View Leads"} <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Button>
             </CardContent>
           </Card>
@@ -142,19 +206,20 @@ export default function Dashboard() {
               </div>
               <div className="flex items-center gap-3">
                 <Button variant="ghost" size="sm" className="text-xs text-gray-400 hover:text-white" onClick={handleViewSchedule}>View All</Button>
-                <Badge variant="outline" className="border-white/20 text-gray-300">
-                    2 Scheduled
+                <Badge variant="outline" className="border-white/20 text-gray-300" data-testid="badge-scheduled-count">
+                    {scheduledContent.length} Scheduled
                 </Badge>
               </div>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {UPCOMING_SCHEDULE.length > 0 ? (
-                  UPCOMING_SCHEDULE.map((item) => (
+                {scheduledContent.length > 0 ? (
+                  scheduledContent.slice(0, 3).map((item) => (
                     <div 
                         key={item.id} 
                         className="flex items-center justify-between p-4 border border-white/10 rounded-lg bg-black/40 hover:bg-white/5 transition-colors cursor-pointer"
                         onClick={handleViewSchedule}
+                        data-testid={`scheduled-item-${item.id}`}
                     >
                       <div className="flex items-center gap-4">
                         <div className={`h-10 w-10 rounded-full flex items-center justify-center text-white shadow-sm ${
@@ -167,7 +232,7 @@ export default function Dashboard() {
                            <div className="font-bold">Tw</div>}
                         </div>
                         <div>
-                          <p className="font-medium text-sm text-white">{item.title}</p>
+                          <p className="font-medium text-sm text-white">Scheduled Post</p>
                           <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
                             <Clock className="w-3 h-3" />
                             {new Date(item.scheduledAt).toLocaleDateString()} at {new Date(item.scheduledAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
@@ -178,8 +243,8 @@ export default function Dashboard() {
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-8">
-                     <p className="text-muted-foreground text-sm mb-4">No posts scheduled.</p>
+                  <div className="text-center py-8" data-testid="empty-schedule">
+                     <p className="text-muted-foreground text-sm mb-4">No posts scheduled yet.</p>
                      <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5" onClick={handleCreateContent}>Plan First Post</Button>
                   </div>
                 )}
@@ -225,24 +290,28 @@ export default function Dashboard() {
         </div>
 
          {/* Recent Leads Summary */}
-         <Card className="shadow-sm bg-white/5 border-white/10">
+         <Card className="shadow-sm bg-white/5 border-white/10" data-testid="card-recent-leads">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <div>
                 <CardTitle className="text-white">Recent Inquiries</CardTitle>
                 <CardDescription>Latest questions from customers</CardDescription>
               </div>
               <div className="flex gap-2">
-                  <Badge variant="outline" className="bg-green-900/20 text-green-400 border-green-900/50">3 High Intent</Badge>
+                  {highIntentLeads.length > 0 && (
+                    <Badge variant="outline" className="bg-green-900/20 text-green-400 border-green-900/50" data-testid="badge-high-intent">
+                      {highIntentLeads.length} High Intent
+                    </Badge>
+                  )}
                   <Button variant="ghost" size="sm" className="h-6 text-xs text-gray-400 hover:text-white" onClick={handleViewLeads}>View All</Button>
               </div>
             </CardHeader>
             <CardContent>
               <div className="space-y-0">
-                {SEED_LEADS.slice(0, 3).map((lead, index) => (
+                {leads.length > 0 ? leads.slice(0, 3).map((lead, index) => (
                   <div key={lead.id} className={cn(
                     "flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 hover:bg-white/5 transition-colors cursor-pointer rounded-lg",
-                    index !== SEED_LEADS.length - 1 && "border-b border-white/5"
-                  )}>
+                    index !== Math.min(leads.length, 3) - 1 && "border-b border-white/5"
+                  )} data-testid={`lead-item-${lead.id}`}>
                     <div className="flex gap-4" onClick={() => handleLeadReply(lead.id)}>
                        <div className="h-10 w-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-300 font-bold shrink-0 text-xs border border-white/10">
                           {lead.platform === 'whatsapp' ? 'WA' : lead.sender[0]}
@@ -261,11 +330,17 @@ export default function Dashboard() {
                         variant={lead.status === 'replied' ? "secondary" : "default"} 
                         className={lead.status === 'replied' ? "bg-white/10 text-gray-300" : "bg-white text-black hover:bg-gray-200"}
                         onClick={() => handleLeadReply(lead.id)}
+                        data-testid={`button-reply-${lead.id}`}
                     >
                       {lead.status === 'replied' ? 'Replied' : 'Reply'}
                     </Button>
                   </div>
-                ))}
+                )) : (
+                  <div className="text-center py-8" data-testid="empty-leads">
+                    <p className="text-muted-foreground text-sm mb-4">No customer inquiries yet.</p>
+                    <p className="text-xs text-gray-500">Customer messages from WhatsApp and Instagram will appear here.</p>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>

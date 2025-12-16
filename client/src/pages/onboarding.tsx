@@ -66,6 +66,11 @@ export default function Onboarding() {
   const [toneFormal, setToneFormal] = useState([20]);
   const [toneStorytelling, setToneStorytelling] = useState([80]);
   const [toneEmojis, setToneEmojis] = useState([90]);
+  // Social links
+  const [websiteUrl, setWebsiteUrl] = useState("");
+  const [instagramUrl, setInstagramUrl] = useState("");
+  const [facebookUrl, setFacebookUrl] = useState("");
+  const [whatsappNumber, setWhatsappNumber] = useState("");
 
   const saveBrandMutation = useMutation({
     mutationFn: async () => {
@@ -73,6 +78,7 @@ export default function Onboarding() {
         name: brandName || "My Brand",
         industry,
         description,
+        website: websiteUrl,
         tagline: differentiator,
         icp,
         languages: allowCodeMix ? [language, "Hinglish"] : [language],
@@ -83,11 +89,11 @@ export default function Onboarding() {
         toneStorytelling: toneStorytelling[0],
         toneEmojis: toneEmojis[0],
         writingSamples: sampleContent ? [sampleContent] : [],
+        instagramUrl,
+        facebookUrl,
+        whatsappNumber,
       };
-      return apiRequest("/api/brand-profile", {
-        method: "POST",
-        body: JSON.stringify(profileData),
-      });
+      return apiRequest("POST", "/api/brand-profile", profileData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/brand-profile"] });
@@ -232,6 +238,54 @@ export default function Onboarding() {
                       className="h-11 bg-white/5 border-white/10 focus:border-purple-500/50 focus:ring-purple-500/20 transition-colors" 
                       data-testid="input-locations"
                     />
+                  </div>
+                  <Separator className="my-4 bg-white/10" />
+                  <p className="text-sm text-muted-foreground mb-3">Social & Online Presence</p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="website" className="text-sm font-medium">Website URL</Label>
+                      <Input 
+                        id="website" 
+                        placeholder="https://yourbrand.com"
+                        value={websiteUrl}
+                        onChange={(e) => setWebsiteUrl(e.target.value)}
+                        className="h-11 bg-white/5 border-white/10 focus:border-purple-500/50 focus:ring-purple-500/20 transition-colors" 
+                        data-testid="input-website"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="instagram" className="text-sm font-medium">Instagram</Label>
+                      <Input 
+                        id="instagram" 
+                        placeholder="@yourbrand"
+                        value={instagramUrl}
+                        onChange={(e) => setInstagramUrl(e.target.value)}
+                        className="h-11 bg-white/5 border-white/10 focus:border-purple-500/50 focus:ring-purple-500/20 transition-colors" 
+                        data-testid="input-instagram"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="facebook" className="text-sm font-medium">Facebook Page</Label>
+                      <Input 
+                        id="facebook" 
+                        placeholder="facebook.com/yourbrand"
+                        value={facebookUrl}
+                        onChange={(e) => setFacebookUrl(e.target.value)}
+                        className="h-11 bg-white/5 border-white/10 focus:border-purple-500/50 focus:ring-purple-500/20 transition-colors" 
+                        data-testid="input-facebook"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="whatsapp" className="text-sm font-medium">WhatsApp Business</Label>
+                      <Input 
+                        id="whatsapp" 
+                        placeholder="+91 98765 43210"
+                        value={whatsappNumber}
+                        onChange={(e) => setWhatsappNumber(e.target.value)}
+                        className="h-11 bg-white/5 border-white/10 focus:border-purple-500/50 focus:ring-purple-500/20 transition-colors" 
+                        data-testid="input-whatsapp"
+                      />
+                    </div>
                   </div>
                 </CardContent>
                 <CardFooter className="flex justify-end pt-2 pb-6">
