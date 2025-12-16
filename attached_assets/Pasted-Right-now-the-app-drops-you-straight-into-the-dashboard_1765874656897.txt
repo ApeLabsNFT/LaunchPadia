@@ -1,0 +1,68 @@
+Right now the app drops you straight into the dashboard. You need a public landing page and a proper journey:
+
+Create a landing page at /: include a hero section, value propositions, pricing, FAQs, and clear sign‑up / log‑in calls‑to‑action.
+
+Add authentication pages: /sign-up and /login. Redirect unauthenticated users who try to access /app/* to these pages.
+
+After login, enforce onboarding: if a user has no workspace, automatically redirect them to a multi‑step onboarding wizard (brand basics → products/offers → channels/languages → tone → confirmation). Only then let them proceed to the dashboard.
+
+2. Ensure “Generate Content” actually calls DeepSeek
+
+You mentioned that nothing appears when clicking Generate, yet your DeepSeek account is being charged. That usually means the API call is happening but the result isn’t handled correctly. To fix this:
+
+Rotate your API key and store it in Replit secrets as DEEPSEEK_API_KEY. Add DEEPSEEK_BASE_URL=https://api.deepseek.com. Never hard‑code the key.
+
+Call the API in a server action (not in client code) and return the content. Example:
+
+// server/aiClient.ts
+export async function generateWithAI({ systemPrompt, userPrompt }) {
+  const res = await fetch(`${process.env.DEEPSEEK_BASE_URL}/v1/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${process.env.DEEPSEEK_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: "deepseek-chat",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+    }),
+  });
+  if (!res.ok) throw new Error("AI call failed");
+  const data = await res.json();
+  return data.choices[0].message.content;
+}
+
+
+Show a loading state (skeleton card) while waiting. Then populate the result or show an error toast if the call fails.
+
+Persist generated content: when the user clicks Save to Library it should create a ContentItem record in your database and then show a success toast.
+
+3. Add dark/light mode properly
+
+Your UI already looks polished in dark mode【3316a3f2-2c85-4704-93e9-f6c27b907e5d†screenshot】. To support both themes:
+
+Use next-themes to wrap your app in a ThemeProvider.
+
+Define CSS variables in globals.css for light and dark palettes, then map them in tailwind.config.js.
+
+Add a theme toggle button in your header.
+
+4. Update the Replit build prompt
+
+Your build prompt needs to instruct Replit to generate the landing page and proper flows. Use something like:
+
+Build a production-ready D2C SaaS app called LaunchPadia.
+
+1. Landing page (`/`): hero, features, pricing, FAQs, sign‑up/log‑in buttons. 
+2. Authentication (`/sign-up`, `/login`) with NextAuth (email/password + magic link).
+3. Onboarding wizard (multi-step) after sign‑up that creates a workspace with brand basics, products/offers, channels/languages, tone of voice.
+4. App structure: `/app/dashboard`, `/app/brand`, `/app/content-studio`, `/app/planner`, `/app/leads`, `/app/insights`, `/app/settings`.
+5. Dark/light mode with a toggle (use next-themes and Tailwind CSS variables).
+6. AI integration: server action calling DeepSeek (base URL `https://api.deepseek.com`, API key in secrets) to generate content and suggested replies. Show skeleton cards while loading and toast on error. 
+7. Database: Prisma with tables for User, Workspace, BrandProfile, ToneProfile, ContentItem, ScheduleEntry, Lead, etc. Seed with sample data.
+
+
+This prompt makes sure the app starts at the landing page, runs the proper onboarding, supports both themes, and uses DeepSeek correctly.
