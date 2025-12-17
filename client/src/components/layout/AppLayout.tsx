@@ -115,10 +115,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </h1>
           </div>
           <div className="flex items-center gap-2">
-            <Button size="sm" className="hidden sm:flex bg-white text-black hover:bg-gray-200" data-testid="button-create-post">
-              <PenTool className="w-4 h-4 mr-2" />
-              Create Post
-            </Button>
           </div>
         </header>
 
