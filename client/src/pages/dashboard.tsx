@@ -14,7 +14,11 @@ import {
   Globe,
   Instagram,
   Facebook,
-  Phone
+  Phone,
+  Lightbulb,
+  Sparkles,
+  Zap,
+  Heart
 } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { Badge } from "@/components/ui/badge";
@@ -43,6 +47,14 @@ export default function Dashboard() {
   
   const { data: scheduledContent = [] } = useQuery<ScheduledContent[]>({
     queryKey: ["/api/scheduled-content"],
+  });
+
+  const { data: credits } = useQuery<{ creditsUsed: number; creditsLimit: number; creditsRemaining: number; plan: string }>({
+    queryKey: ["/api/credits"],
+  });
+
+  const { data: competitorPosts = [] } = useQuery<any[]>({
+    queryKey: ["/api/competitor-posts"],
   });
   
   const highIntentLeads = leads.filter(l => l.intent === "high");
@@ -79,6 +91,17 @@ export default function Dashboard() {
   const handleLeadReply = (leadId: string) => {
     setLocation(`/app/lead-inbox?leadId=${leadId}&action=reply`);
   };
+
+  const handleViewIdeas = () => {
+    setLocation("/app/ideas");
+  };
+
+  const handleGenerateFromIdea = (post: any) => {
+    const instruction = `Create content similar to this successful ${post.platform} post by ${post.brandName}: "${post.postContent.slice(0, 200)}..."`;
+    setLocation(`/app/content-studio?tab=generate&instruction=${encodeURIComponent(instruction)}&channel=${post.platform.toLowerCase()}`);
+  };
+
+  const creditsPercentage = credits ? Math.round((credits.creditsUsed / credits.creditsLimit) * 100) : 0;
 
   return (
     <AppLayout>
@@ -193,6 +216,83 @@ export default function Dashboard() {
               </Button>
             </CardContent>
           </Card>
+        </div>
+
+        {/* AI Credits and Trending Ideas Row */}
+        <div className="grid gap-4 md:grid-cols-4">
+          {/* AI Credits Card */}
+          <Card className="bg-gradient-to-br from-purple-900/30 to-black border-white/10 shadow-sm" data-testid="card-credits">
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center gap-2 text-purple-400 font-medium">
+                <Zap className="w-4 h-4" />
+                AI Credits
+              </CardDescription>
+              <CardTitle className="text-2xl text-white" data-testid="text-credits-remaining">
+                {credits?.creditsRemaining ?? 30} <span className="text-sm font-normal text-gray-400">/ {credits?.creditsLimit ?? 30}</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="w-full bg-white/10 rounded-full h-2 mb-2">
+                <div 
+                  className={`h-2 rounded-full transition-all ${creditsPercentage > 80 ? 'bg-red-500' : creditsPercentage > 50 ? 'bg-yellow-500' : 'bg-purple-500'}`}
+                  style={{ width: `${creditsPercentage}%` }}
+                />
+              </div>
+              <p className="text-xs text-gray-500">
+                {credits?.plan === 'pro' ? 'Pro Plan' : 'Free Plan'} • Resets monthly
+              </p>
+            </CardContent>
+          </Card>
+
+          {/* Trending Ideas - 3 cards */}
+          {competitorPosts.slice(0, 3).map((post: any) => (
+            <Card 
+              key={post.id} 
+              className="bg-white/5 border-white/10 hover:border-purple-500/50 transition-all cursor-pointer group"
+              onClick={() => handleGenerateFromIdea(post)}
+              data-testid={`card-trending-idea-${post.id}`}
+            >
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <Badge variant="outline" className={`text-[10px] ${post.platform === 'Instagram' ? 'bg-pink-500/10 text-pink-400 border-pink-500/20' : 'bg-green-500/10 text-green-400 border-green-500/20'}`}>
+                    {post.platform}
+                  </Badge>
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <Heart className="w-3 h-3 text-red-400" />
+                    {post.likes >= 1000 ? `${(post.likes / 1000).toFixed(1)}K` : post.likes}
+                  </div>
+                </div>
+                <CardDescription className="text-white font-medium text-sm mt-2 line-clamp-2">
+                  {post.brandName}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-xs text-gray-400 line-clamp-3">{post.postContent.slice(0, 100)}...</p>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="w-full mt-3 text-xs text-purple-400 hover:text-purple-300 hover:bg-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  <Sparkles className="w-3 h-3 mr-1" />
+                  Generate Similar
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* View All Ideas Link */}
+        <div className="flex justify-center">
+          <Button 
+            variant="ghost" 
+            className="text-purple-400 hover:text-purple-300 hover:bg-purple-500/10"
+            onClick={handleViewIdeas}
+            data-testid="button-view-all-ideas"
+          >
+            <Lightbulb className="w-4 h-4 mr-2" />
+            View All Trending Ideas
+            <ArrowRight className="w-4 h-4 ml-2" />
+          </Button>
         </div>
 
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
