@@ -49,6 +49,16 @@ Preferred communication style: Simple, everyday language.
 - **DeepSeek AI Integration**: Server-side AI client for content generation with brand profile context
 - **Onboarding**: 5-step wizard collecting brand basics, products, audience, voice/tone, confirmation
 
+### December 17, 2025 Changes
+- **AI Credit System**: Implemented monetization with tiered credit limits (Free: 30/month, Pro: 90/month at ₹999)
+- **Server-side Credit Enforcement**: All AI endpoints check credits before execution, return 402 when exhausted
+- **Competitor Intelligence (Ideas)**: New `/app/ideas` page showing trending D2C competitor posts with save/generate functionality
+- **Upgrade Modal**: Shows when credits exhausted with Pro plan pricing and feature comparison
+- **Dashboard Updates**: Added AI credits display card and trending competitor ideas section
+- **New Data Models**: `competitor_posts` table for competitor content, `saved_ideas` for user's saved inspiration
+- **Database Fields Added**: `users.plan`, `users.credits_used`, `users.credits_reset_at`, `users.billing_currency`
+- **New API Endpoints**: `/api/credits`, `/api/competitor-posts`, `/api/saved-ideas`
+
 ### Application Structure
 ```
 client/           # React frontend
