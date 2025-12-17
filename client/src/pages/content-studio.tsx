@@ -147,7 +147,7 @@ export default function ContentStudio() {
       content: content,
       channel: genChannel,
       status: "draft",
-      language: "Hinglish",
+      language: genLanguage,
       type: genType
     });
   };

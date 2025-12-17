@@ -2,7 +2,7 @@
 
 ## Overview
 
-LaunchPadia is a multilingual growth workspace SaaS application built for Indian founders, SMBs, creators, and agencies. The platform helps users onboard their brand, generate commerce-focused content, plan and schedule posts across channels, capture and triage leads, and track performance insights. It supports multiple Indian languages including Hindi, English, and code-mixed text (Hinglish).
+LaunchPadia is a multilingual growth workspace SaaS application built for Indian founders, SMBs, creators, and agencies. The platform helps users onboard their brand, generate commerce-focused content, plan and schedule posts across channels, capture and triage leads, and track performance insights. It supports 18 Indian languages including English, Hindi, Hinglish (code-mixed), Marathi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese, Urdu, Bhojpuri, Rajasthani, Maithili, and Konkani.
 
 ## User Preferences
 
@@ -70,6 +70,13 @@ Preferred communication style: Simple, everyday language.
 - **Landing Page Updated**: New modern design with hero, testimonials, "Who is this for", problem sections
 - **No Scattered Redirects**: Removed all `setLocation` redirects from onboarding.tsx, insights.tsx, and other pages
 - **ProtectedRoute Uses Redirect**: Returns `<Redirect>` component instead of null to prevent blank screens
+
+### December 17, 2025 - Multi-Language Support
+- **18 Indian Languages**: Added support for English, Hindi, Hinglish + 15 regional languages (Marathi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese, Urdu, Bhojpuri, Rajasthani, Maithili, Konkani)
+- **Language Registry**: Centralized language definitions in `shared/languages.ts` with id, label, native label, and script info
+- **Onboarding Updated**: Language selection now uses the shared language registry with 17 options (excluding Hinglish, shown separately as code-mix toggle)
+- **Content Studio Language Selector**: Generate tab has language dropdown to select output language for AI generation
+- **AI Prompt Enhancement**: Server prompts explicitly instruct the AI to generate content in the selected language with native script and expressions
 
 ### Application Structure
 ```
