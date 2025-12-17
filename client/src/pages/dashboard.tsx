@@ -113,9 +113,6 @@ export default function Dashboard() {
             <h2 className="text-3xl font-bold font-display tracking-tight text-foreground" data-testid="text-welcome">
               {getGreeting()}, {brandProfile?.name || "there"}! ☀️
             </h2>
-            <p className="text-muted-foreground mt-1">
-              {brandProfile?.industry ? `Ready to grow your ${brandProfile.industry} brand today?` : "Ready to grow your brand today?"}
-            </p>
             {/* Social Links Quick Access */}
             {(brandProfile?.website || brandProfile?.instagramUrl || brandProfile?.facebookUrl || brandProfile?.whatsappNumber) && (
               <div className="flex items-center gap-3 mt-3">

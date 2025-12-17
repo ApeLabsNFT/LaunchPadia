@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Menu, Sparkles, Globe, Users, Calendar, BarChart3, Zap, CheckCircle, Play, Building2, Megaphone, Palette, Briefcase, X, MessageSquare, Clock, TrendingUp, AlertCircle, ChevronDown, ChevronUp, Sun, Moon } from "lucide-react";
+import { ArrowRight, Menu, Sparkles, Globe, Users, Calendar, BarChart3, Zap, CheckCircle, Play, Building2, Megaphone, Palette, Briefcase, X, MessageSquare, Clock, TrendingUp, AlertCircle, ChevronDown, ChevronUp, Sun, Moon, ImageIcon } from "lucide-react";
 import { useState } from "react";
 import { useTheme } from "next-themes";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -302,6 +302,19 @@ export default function LandingPage() {
               <p className="text-muted-foreground text-sm">Track content performance and optimize your growth strategy.</p>
             </div>
 
+          </div>
+
+          {/* Coming Soon Feature */}
+          <div className="mt-8 flex justify-center">
+            <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-muted/50 border border-dashed border-purple-500/30">
+              <div className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                <ImageIcon className="w-4 h-4 text-purple-400" />
+              </div>
+              <div className="text-left">
+                <span className="text-sm font-medium text-foreground">AI Image Generation</span>
+                <span className="ml-2 px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-xs font-medium">Coming Soon</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
