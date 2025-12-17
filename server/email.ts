@@ -1,11 +1,19 @@
 // Resend email service for magic links
-// Uses Replit's Resend integration
 
 import { Resend } from 'resend';
 
 let connectionSettings: any;
 
 async function getCredentials() {
+  // First try direct environment variable (user-provided secret)
+  if (process.env.RESEND_API_KEY) {
+    return { 
+      apiKey: process.env.RESEND_API_KEY, 
+      fromEmail: process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev' 
+    };
+  }
+
+  // Fallback to Replit Connectors API
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
   const xReplitToken = process.env.REPL_IDENTITY 
     ? 'repl ' + process.env.REPL_IDENTITY 
@@ -13,8 +21,8 @@ async function getCredentials() {
     ? 'depl ' + process.env.WEB_REPL_RENEWAL 
     : null;
 
-  if (!xReplitToken) {
-    throw new Error('X_REPLIT_TOKEN not found for repl/depl');
+  if (!xReplitToken || !hostname) {
+    throw new Error('RESEND_API_KEY not set and Replit Connectors not available');
   }
 
   connectionSettings = await fetch(
