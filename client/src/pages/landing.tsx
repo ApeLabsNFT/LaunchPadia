@@ -80,7 +80,7 @@ export default function LandingPage() {
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 font-normal">your competitors.</span>
             </h1>
             <p className="text-lg text-neutral-400 max-w-[48ch] leading-relaxed animate-fadeInRight animation-delay-400" data-testid="text-hero-subtitle">
-              LaunchPadia is an AI growth workspace for D2C brands and creators. Generate content, track what competitors are posting, and convert leads on WhatsApp — all in one place.
+              LaunchPadia is an AI growth workspace for D2C brands and creators. Generate content, track what competitors are posting, and convert leads on WhatsApp - all in one place.
             </p>
 
             <div className="flex flex-wrap gap-4 pt-4 animate-fadeInUp animation-delay-500">
@@ -123,7 +123,7 @@ export default function LandingPage() {
           <div className="flex flex-col sm:flex-row items-end justify-between p-8 border-b border-white/10 gap-4">
             <div>
               <h2 className="text-3xl sm:text-4xl tracking-tight font-semibold text-white" data-testid="text-who-title">D2C Brands & Creators</h2>
-              <p className="text-neutral-400 mt-2 max-w-md">If you sell products, build an audience, or run a brand — you belong here.</p>
+              <p className="text-neutral-400 mt-2 max-w-md">If you sell products, build an audience, or run a brand - you belong here.</p>
             </div>
           </div>
 
