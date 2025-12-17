@@ -5,6 +5,8 @@ import {
   contentLibrary,
   scheduledContent,
   leads,
+  competitorPosts,
+  savedIdeas,
   type User, 
   type UpsertUser,
   type BrandProfile,
@@ -16,7 +18,11 @@ import {
   type ScheduledContent,
   type InsertScheduledContent,
   type Lead,
-  type InsertLead
+  type InsertLead,
+  type CompetitorPost,
+  type InsertCompetitorPost,
+  type SavedIdea,
+  type InsertSavedIdea
 } from "@shared/schema";
 import { db, checkDatabaseConnection } from "./db";
 import { eq, desc, sql } from "drizzle-orm";
@@ -54,6 +60,20 @@ export interface IStorage {
   createLead(lead: InsertLead): Promise<Lead>;
   updateLead(id: string, lead: Partial<InsertLead>): Promise<Lead>;
   deleteLead(id: string): Promise<void>;
+  
+  // Credit system
+  getUserCredits(userId: string): Promise<{ creditsUsed: number; plan: string; creditsResetAt: Date | null }>;
+  incrementCreditsUsed(userId: string): Promise<void>;
+  resetCreditsIfNeeded(userId: string): Promise<void>;
+  
+  // Competitor posts / Ideas
+  getCompetitorPosts(filters?: { platform?: string; language?: string; industry?: string }): Promise<CompetitorPost[]>;
+  createCompetitorPost(post: InsertCompetitorPost): Promise<CompetitorPost>;
+  
+  // Saved Ideas
+  getSavedIdeas(userId: string): Promise<(SavedIdea & { post: CompetitorPost })[]>;
+  saveIdea(savedIdea: InsertSavedIdea): Promise<SavedIdea>;
+  deleteSavedIdea(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -198,6 +218,105 @@ export class DatabaseStorage implements IStorage {
 
   async deleteLead(id: string): Promise<void> {
     await getDb().delete(leads).where(eq(leads.id, id));
+  }
+
+  // Credit system methods
+  async getUserCredits(userId: string): Promise<{ creditsUsed: number; plan: string; creditsResetAt: Date | null }> {
+    const user = await this.getUser(userId);
+    if (!user) {
+      return { creditsUsed: 0, plan: "free", creditsResetAt: null };
+    }
+    return {
+      creditsUsed: user.creditsUsed ?? 0,
+      plan: user.plan ?? "free",
+      creditsResetAt: user.creditsResetAt ?? null
+    };
+  }
+
+  async incrementCreditsUsed(userId: string): Promise<void> {
+    await getDb()
+      .update(users)
+      .set({ 
+        creditsUsed: sql`COALESCE(${users.creditsUsed}, 0) + 1`,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId));
+  }
+
+  async resetCreditsIfNeeded(userId: string): Promise<void> {
+    const user = await this.getUser(userId);
+    if (!user) return;
+
+    const now = new Date();
+    const resetAt = user.creditsResetAt;
+    
+    // If no reset date or reset date is in the past, reset credits
+    if (!resetAt || resetAt < now) {
+      const nextReset = new Date();
+      nextReset.setMonth(nextReset.getMonth() + 1);
+      nextReset.setDate(1);
+      nextReset.setHours(0, 0, 0, 0);
+      
+      await getDb()
+        .update(users)
+        .set({ 
+          creditsUsed: 0,
+          creditsResetAt: nextReset,
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, userId));
+    }
+  }
+
+  // Competitor posts methods
+  async getCompetitorPosts(filters?: { platform?: string; language?: string; industry?: string }): Promise<CompetitorPost[]> {
+    let query = getDb().select().from(competitorPosts);
+    
+    // For now, return all posts sorted by engagement. Filtering can be added with dynamic conditions.
+    const posts = await query.orderBy(desc(competitorPosts.likes));
+    
+    // Apply filters in memory for simplicity
+    return posts.filter(post => {
+      if (filters?.platform && post.platform !== filters.platform) return false;
+      if (filters?.language && post.language !== filters.language) return false;
+      if (filters?.industry && post.industry !== filters.industry) return false;
+      return true;
+    });
+  }
+
+  async createCompetitorPost(post: InsertCompetitorPost): Promise<CompetitorPost> {
+    const [created] = await getDb()
+      .insert(competitorPosts)
+      .values(post)
+      .returning();
+    return created;
+  }
+
+  // Saved Ideas methods
+  async getSavedIdeas(userId: string): Promise<(SavedIdea & { post: CompetitorPost })[]> {
+    const ideas = await getDb()
+      .select()
+      .from(savedIdeas)
+      .innerJoin(competitorPosts, eq(savedIdeas.competitorPostId, competitorPosts.id))
+      .where(eq(savedIdeas.userId, userId))
+      .orderBy(desc(savedIdeas.createdAt));
+    
+    return ideas.map(row => ({
+      ...row.saved_ideas,
+      post: row.competitor_posts
+    }));
+  }
+
+  async saveIdea(savedIdea: InsertSavedIdea): Promise<SavedIdea> {
+    const [created] = await getDb()
+      .insert(savedIdeas)
+      .values(savedIdea)
+      .returning();
+    return created;
+  }
+
+  async deleteSavedIdea(id: string): Promise<void> {
+    await getDb().delete(savedIdeas).where(eq(savedIdeas.id, id));
   }
 }
 

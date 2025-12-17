@@ -21,6 +21,10 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  plan: text("plan").default("free"),
+  creditsUsed: integer("credits_used").default(0),
+  creditsResetAt: timestamp("credits_reset_at"),
+  billingCurrency: text("billing_currency").default("USD"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -84,6 +88,30 @@ export const scheduledContent = pgTable("scheduled_content", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const competitorPosts = pgTable("competitor_posts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  brandName: text("brand_name").notNull(),
+  brandHandle: text("brand_handle"),
+  platform: text("platform").notNull(),
+  postContent: text("post_content").notNull(),
+  postUrl: text("post_url"),
+  likes: integer("likes").default(0),
+  comments: integer("comments").default(0),
+  shares: integer("shares").default(0),
+  industry: text("industry"),
+  language: text("language").default("English"),
+  whyItWorked: text("why_it_worked"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const savedIdeas = pgTable("saved_ideas", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  competitorPostId: varchar("competitor_post_id").notNull().references(() => competitorPosts.id),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const leads = pgTable("leads", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
@@ -133,6 +161,16 @@ export const insertLeadSchema = createInsertSchema(leads).omit({
   updatedAt: true,
 });
 
+export const insertCompetitorPostSchema = createInsertSchema(competitorPosts).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertSavedIdeaSchema = createInsertSchema(savedIdeas).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type UpsertUser = typeof users.$inferInsert;
@@ -152,3 +190,9 @@ export type ScheduledContent = typeof scheduledContent.$inferSelect;
 
 export type InsertLead = z.infer<typeof insertLeadSchema>;
 export type Lead = typeof leads.$inferSelect;
+
+export type InsertCompetitorPost = z.infer<typeof insertCompetitorPostSchema>;
+export type CompetitorPost = typeof competitorPosts.$inferSelect;
+
+export type InsertSavedIdea = z.infer<typeof insertSavedIdeaSchema>;
+export type SavedIdea = typeof savedIdeas.$inferSelect;

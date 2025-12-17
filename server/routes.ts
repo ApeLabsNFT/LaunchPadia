@@ -8,12 +8,44 @@ import {
   insertContentIdeaSchema,
   insertContentLibrarySchema,
   insertScheduledContentSchema,
-  insertLeadSchema
+  insertLeadSchema,
+  insertCompetitorPostSchema,
+  insertSavedIdeaSchema
 } from "@shared/schema";
 
 function getUserId(req: Request): string {
   const user = req.user as any;
   return user?.claims?.sub;
+}
+
+// Credit limits by plan
+const CREDIT_LIMITS = {
+  free: 30,
+  pro: 90
+};
+
+async function checkAndDecrementCredits(userId: string): Promise<{ allowed: boolean; error?: string; creditsRemaining?: number }> {
+  // Reset credits if needed (monthly reset)
+  await storage.resetCreditsIfNeeded(userId);
+  
+  const { creditsUsed, plan } = await storage.getUserCredits(userId);
+  const limit = CREDIT_LIMITS[plan as keyof typeof CREDIT_LIMITS] || CREDIT_LIMITS.free;
+  
+  if (creditsUsed >= limit) {
+    return { 
+      allowed: false, 
+      error: "credits_exhausted",
+      creditsRemaining: 0
+    };
+  }
+  
+  // Increment credits used
+  await storage.incrementCreditsUsed(userId);
+  
+  return { 
+    allowed: true, 
+    creditsRemaining: limit - creditsUsed - 1
+  };
 }
 
 export async function registerRoutes(
@@ -76,11 +108,90 @@ export async function registerRoutes(
     }
   });
 
+  // Credits API endpoint
+  app.get("/api/credits", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      await storage.resetCreditsIfNeeded(userId);
+      const { creditsUsed, plan, creditsResetAt } = await storage.getUserCredits(userId);
+      const limit = CREDIT_LIMITS[plan as keyof typeof CREDIT_LIMITS] || CREDIT_LIMITS.free;
+      
+      res.json({
+        creditsUsed,
+        creditsLimit: limit,
+        creditsRemaining: Math.max(0, limit - creditsUsed),
+        plan,
+        creditsResetAt
+      });
+    } catch (error) {
+      console.error("Error fetching credits:", error);
+      res.status(500).json({ error: "Failed to fetch credits" });
+    }
+  });
+
+  // Competitor Posts / Ideas API
+  app.get("/api/competitor-posts", isAuthenticated, async (req, res) => {
+    try {
+      const { platform, language, industry } = req.query;
+      const posts = await storage.getCompetitorPosts({
+        platform: platform as string | undefined,
+        language: language as string | undefined,
+        industry: industry as string | undefined
+      });
+      res.json(posts);
+    } catch (error) {
+      console.error("Error fetching competitor posts:", error);
+      res.status(500).json({ error: "Failed to fetch competitor posts" });
+    }
+  });
+
+  app.get("/api/saved-ideas", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const ideas = await storage.getSavedIdeas(userId);
+      res.json(ideas);
+    } catch (error) {
+      console.error("Error fetching saved ideas:", error);
+      res.status(500).json({ error: "Failed to fetch saved ideas" });
+    }
+  });
+
+  app.post("/api/saved-ideas", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const validated = insertSavedIdeaSchema.parse({ ...req.body, userId });
+      const idea = await storage.saveIdea(validated);
+      res.json(idea);
+    } catch (error) {
+      console.error("Error saving idea:", error);
+      res.status(400).json({ error: "Invalid data" });
+    }
+  });
+
+  app.delete("/api/saved-ideas/:id", isAuthenticated, async (req, res) => {
+    try {
+      await storage.deleteSavedIdea(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting saved idea:", error);
+      res.status(500).json({ error: "Failed to delete saved idea" });
+    }
+  });
+
   // AI Content Generation Route
   app.post("/api/generate-content", isAuthenticated, async (req, res) => {
     try {
       const userId = getUserId(req);
       const { contentType, language, topic, platform, customPrompt } = req.body;
+      
+      // Check credits before making AI call
+      const creditCheck = await checkAndDecrementCredits(userId);
+      if (!creditCheck.allowed) {
+        return res.status(402).json({ 
+          error: "credits_exhausted",
+          message: "You've used all your AI credits for this month. Upgrade to Pro for more credits."
+        });
+      }
       
       // Get brand profile for context
       const brandProfile = await storage.getBrandProfile(userId);
@@ -412,6 +523,16 @@ Make the content authentic, engaging, and optimized for Indian audiences. Use ap
       }
       
       const userId = getUserId(req);
+      
+      // Check credits before making AI call
+      const creditCheck = await checkAndDecrementCredits(userId);
+      if (!creditCheck.allowed) {
+        return res.status(402).json({ 
+          error: "credits_exhausted",
+          message: "You've used all your AI credits for this month. Upgrade to Pro for more credits."
+        });
+      }
+      
       const { leadText, platform, intent } = req.body;
       
       // Get brand profile for context
