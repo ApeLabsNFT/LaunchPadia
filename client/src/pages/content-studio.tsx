@@ -14,10 +14,12 @@ import { toast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { UpgradeModal } from "@/components/upgrade-modal";
 
 export default function ContentStudio() {
   const queryClient = useQueryClient();
   const [isIdeaDrawerOpen, setIsIdeaDrawerOpen] = useState(false);
+  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const [newIdea, setNewIdea] = useState({ title: "", description: "", channel: "instagram", language: "English", offerTag: "General" });
 
   const { data: ideas = [] } = useQuery({
@@ -121,6 +123,9 @@ export default function ContentStudio() {
       });
       if (!res.ok) {
         const error = await res.json();
+        if (res.status === 402 || error.error === 'credits_exhausted') {
+          throw new Error('credits_exhausted');
+        }
         throw new Error(error.error || 'Failed to generate content');
       }
       return res.json();
@@ -138,11 +143,15 @@ export default function ContentStudio() {
     },
     onError: (error: Error) => {
       setIsGenerating(false);
-      toast({ 
-        title: "Generation Failed", 
-        description: error.message,
-        variant: "destructive"
-      });
+      if (error.message === 'credits_exhausted') {
+        setIsUpgradeModalOpen(true);
+      } else {
+        toast({ 
+          title: "Generation Failed", 
+          description: error.message,
+          variant: "destructive"
+        });
+      }
     }
   });
 
@@ -620,6 +629,8 @@ export default function ContentStudio() {
                 )}
             </SheetContent>
         </Sheet>
+
+        <UpgradeModal open={isUpgradeModalOpen} onOpenChange={setIsUpgradeModalOpen} />
 
       </div>
     </AppLayout>
