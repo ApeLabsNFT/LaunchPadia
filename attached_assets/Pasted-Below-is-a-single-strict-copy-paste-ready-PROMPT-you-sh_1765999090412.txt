@@ -1,0 +1,160 @@
+Below is a single, strict, copy-paste ready PROMPT you should give to Replit AI / Replit Agent.
+This is written in engineering language, not vague UX talk, and explicitly tells it what to fix, how, and what not to break.
+
+Use this as-is.
+
+⸻
+
+🔴 REPLIT PROMPT — READ CAREFULLY AND EXECUTE EXACTLY
+
+You are working on a production React / Next.js-style SPA deployed on Replit with a custom domain.
+
+The app is functionally complete, but deployment, routing, and email authentication are broken.
+
+Your task is to FIX AND STABILIZE DEPLOYMENT.
+Do NOT redesign UI.
+Do NOT refactor unrelated code.
+Do NOT remove features.
+
+⸻
+
+1️⃣ FIX CUSTOM DOMAIN ROUTING (CRITICAL)
+
+Problem
+	•	https://launchpadia.com loads
+	•	Deep routes like /app/dashboard do NOT load correctly
+	•	SPA routing breaks on refresh or direct access
+	•	Replit deployment does not rewrite paths correctly
+
+REQUIRED FIX
+
+Implement deployment-level rewrite rules so ALL /app/* routes resolve to the SPA entry point.
+
+Action
+
+Add the following to .replit exactly:
+
+[[deployment.rewrites]]
+from = "/app/*"
+to = "/index.html"
+
+[[deployment.rewrites]]
+from = "/login"
+to = "/index.html"
+
+[[deployment.rewrites]]
+from = "/signup"
+to = "/index.html"
+
+This is REQUIRED for SPA routing on custom domains.
+
+After adding this:
+	•	Republish the app
+	•	Verify that:
+	•	https://launchpadia.com
+	•	https://launchpadia.com/login
+	•	https://launchpadia.com/app/dashboard
+all work correctly on refresh and direct navigation
+
+⸻
+
+2️⃣ FIX AUTH FLOW (MAGIC LINK FAILING)
+
+Problem
+	•	Magic link login fails with:
+“Failed to send magic link”
+	•	Resend domain verification is still pending
+	•	Users are blocked from logging in
+
+REQUIRED TEMPORARY FIX (MANDATORY)
+
+Until Resend domain verification is complete:
+	•	Switch email sending to Resend default domain
+	•	Do NOT block login if custom domain email fails
+	•	Add fallback logic:
+	•	If launchpadia.com sender fails → use @resend.dev
+
+DO NOT:
+	•	Remove magic link auth
+	•	Change auth provider
+	•	Change UI
+
+⸻
+
+3️⃣ ENSURE APP ENTRY FLOW IS CORRECT
+
+REQUIRED USER JOURNEY
+
+The app must follow this logic strictly:
+
+/                → Landing page (public)
+/login           → Login page
+/signup          → Signup page
+/onboarding      → Only for new users
+/app/dashboard   → Only AFTER auth + onboarding
+
+Enforcement Rules
+	•	New users must NEVER land directly on /app/dashboard
+	•	Unauthenticated users accessing /app/* must be redirected to /login
+	•	Authenticated users without onboarding must be redirected to /onboarding
+
+This logic must be enforced in routing / middleware.
+
+⸻
+
+4️⃣ SEO + STATIC FILE SUPPORT (DO NOT SKIP)
+
+Ensure these files are publicly accessible at root:
+	•	/robots.txt
+	•	/sitemap.xml
+	•	Open Graph meta tags must load on launchpadia.com
+
+Do NOT block crawlers.
+
+⸻
+
+5️⃣ DO NOT TOUCH UI / FEATURES
+
+🚫 Do NOT:
+	•	Change landing page design
+	•	Change dashboard layout
+	•	Remove AI features
+	•	Modify pricing logic
+	•	Rename routes
+
+Your task is deployment, routing, auth stability ONLY.
+
+⸻
+
+6️⃣ VERIFICATION CHECKLIST (MANDATORY)
+
+Before you say “done”, confirm:
+	•	/app/dashboard works on custom domain
+	•	Refresh does not break routing
+	•	Magic link emails send (even via fallback)
+	•	New users see landing page, not dashboard
+	•	No blank screens / PDF / static fallback pages
+	•	App works on mobile + desktop
+
+⸻
+
+❗ IMPORTANT
+
+This is a production launch blocker.
+Partial fixes are NOT acceptable.
+
+If any step cannot be completed, explicitly state why instead of guessing.
+
+⸻
+
+END OF PROMPT
+
+⸻
+
+If you want, next I can also:
+	•	Write a fallback SMTP config
+	•	Help you move this off Replit cleanly (Railway / Fly.io / Vercel)
+	•	Create a deployment sanity checklist
+	•	Draft a final “go live” QA checklist
+
+Just tell me.
