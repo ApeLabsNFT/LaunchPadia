@@ -54,8 +54,12 @@ export async function sendMagicLinkEmail(email: string, token: string, baseUrl: 
   
   const magicLink = `${baseUrl}/api/auth/verify?token=${token}`;
   
+  // Always use resend.dev sender until custom domain is verified
+  // This ensures emails work during initial setup
+  const senderEmail = 'LaunchPadia <onboarding@resend.dev>';
+  
   const { data, error } = await client.emails.send({
-    from: fromEmail || 'LaunchPadia <noreply@launchpadia.com>',
+    from: senderEmail,
     to: email,
     subject: 'Log in to LaunchPadia',
     html: `
