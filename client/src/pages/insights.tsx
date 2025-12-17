@@ -1,14 +1,11 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { INSIGHTS_DATA } from "@/lib/mock-data";
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Eye, MousePointerClick, Calendar } from "lucide-react";
+import { ArrowRight, Eye, MousePointerClick, Calendar, BarChart2, Link2 } from "lucide-react";
 import { useLocation } from "wouter";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useState } from "react";
-import { toast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 
 export default function Insights() {
@@ -42,30 +39,21 @@ export default function Insights() {
           <p className="text-muted-foreground mt-1">Track your growth across platforms.</p>
         </div>
 
+        {/* Empty State for Analytics */}
         <div className="grid gap-6 md:grid-cols-2">
-          {/* Charts */}
           <Card className="bg-white/5 border-white/10">
             <CardHeader>
               <CardTitle className="text-white">Total Followers</CardTitle>
               <CardDescription>Growth over the last 7 days</CardDescription>
             </CardHeader>
-            <CardContent className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={INSIGHTS_DATA}>
-                  <defs>
-                    <linearGradient id="colorFollowers" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#c084fc" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="#c084fc" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} stroke="#6b7280" />
-                  <YAxis fontSize={12} tickLine={false} axisLine={false} stroke="#6b7280" />
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: '#1f2937', borderRadius: '8px', border: '1px solid #374151', color: '#fff' }}
-                  />
-                  <Area type="monotone" dataKey="followers" stroke="#c084fc" fillOpacity={1} fill="url(#colorFollowers)" strokeWidth={2} />
-                </AreaChart>
-              </ResponsiveContainer>
+            <CardContent className="h-[300px] flex items-center justify-center">
+              <div className="text-center">
+                <div className="w-12 h-12 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mx-auto mb-4">
+                  <BarChart2 className="w-6 h-6 text-purple-400" />
+                </div>
+                <p className="text-gray-400 text-sm mb-2">No analytics data yet</p>
+                <p className="text-gray-500 text-xs">Connect your social accounts to see follower growth</p>
+              </div>
             </CardContent>
           </Card>
 
@@ -74,18 +62,14 @@ export default function Insights() {
               <CardTitle className="text-white">Engagement Rate</CardTitle>
               <CardDescription>Daily engagement interactions</CardDescription>
             </CardHeader>
-            <CardContent className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                 <BarChart data={INSIGHTS_DATA}>
-                  <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} stroke="#6b7280" />
-                  <YAxis fontSize={12} tickLine={false} axisLine={false} stroke="#6b7280" />
-                  <Tooltip 
-                    cursor={{fill: 'transparent'}}
-                    contentStyle={{ backgroundColor: '#1f2937', borderRadius: '8px', border: '1px solid #374151', color: '#fff' }}
-                  />
-                  <Bar dataKey="engagement" fill="#a855f7" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+            <CardContent className="h-[300px] flex items-center justify-center">
+              <div className="text-center">
+                <div className="w-12 h-12 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mx-auto mb-4">
+                  <Link2 className="w-6 h-6 text-purple-400" />
+                </div>
+                <p className="text-gray-400 text-sm mb-2">No engagement data yet</p>
+                <p className="text-gray-500 text-xs">Connect Instagram or Facebook to track engagement</p>
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -116,8 +100,8 @@ export default function Insights() {
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-4 text-sm text-gray-300">
-                                    <div className="flex items-center gap-1"><Eye className="w-4 h-4 text-gray-500"/> 1.2k</div>
-                                    <div className="flex items-center gap-1"><MousePointerClick className="w-4 h-4 text-gray-500"/> 48</div>
+                                    <div className="flex items-center gap-1"><Eye className="w-4 h-4 text-gray-500"/> --</div>
+                                    <div className="flex items-center gap-1"><MousePointerClick className="w-4 h-4 text-gray-500"/> --</div>
                                 </div>
                             </div>
                         ))}
@@ -128,18 +112,21 @@ export default function Insights() {
                 </CardContent>
              </Card>
 
-             {/* Recommendation Card */}
+             {/* Coming Soon Card */}
              <Card className="bg-gradient-to-br from-indigo-900/40 to-black border border-indigo-500/30">
                 <CardHeader>
-                    <CardTitle className="text-white flex items-center gap-2"><Calendar className="w-5 h-5 text-indigo-400"/> Recommendation</CardTitle>
+                    <CardTitle className="text-white flex items-center gap-2"><Calendar className="w-5 h-5 text-indigo-400"/> Coming Soon</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <p className="text-gray-300 text-sm">
-                        Instagram promos are performing <span className="text-green-400 font-bold">2.5x better</span> than generic posts.
+                        Connect your social media accounts to unlock:
                     </p>
-                    <p className="text-white font-medium text-lg leading-tight">
-                        Plan 2 more Instagram promos for next week.
-                    </p>
+                    <ul className="text-sm text-gray-400 space-y-2">
+                        <li>• Real-time follower analytics</li>
+                        <li>• Engagement tracking</li>
+                        <li>• AI-powered recommendations</li>
+                        <li>• Performance insights</li>
+                    </ul>
                     <Button onClick={handleCreatePlan} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-900/20">
                         Go to Planner <ArrowRight className="w-4 h-4 ml-2"/>
                     </Button>

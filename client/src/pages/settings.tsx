@@ -132,7 +132,7 @@ export default function Settings() {
            <div className="flex items-center justify-between mb-6">
               <div>
                 <h3 className="text-2xl font-bold font-display text-white">Subscription Plan</h3>
-                <p className="text-muted-foreground">You are currently on the <span className="text-white font-semibold">Starter Plan</span>.</p>
+                <p className="text-muted-foreground">You are currently on the <span className="text-white font-semibold">Free Plan</span>.</p>
               </div>
               <Badge variant="outline" className="text-sm py-1 px-3 border-white/20 text-gray-300">Free Tier</Badge>
            </div>
@@ -142,15 +142,16 @@ export default function Settings() {
               <Card className="bg-white/5 border-white/10 opacity-70">
                  <CardHeader>
                     <CardTitle className="flex justify-between items-center text-white">
-                        Starter
-                        <span className="text-2xl font-bold">Free</span>
+                        Free
+                        <span className="text-2xl font-bold">₹0</span>
                     </CardTitle>
-                    <CardDescription>Basic features for new brands.</CardDescription>
+                    <CardDescription>Get started with AI content generation.</CardDescription>
                  </CardHeader>
                  <CardContent>
                     <ul className="space-y-3 text-sm text-gray-400">
-                        <li className="flex items-center gap-2"><Check className="w-4 h-4"/> 1 Workspace</li>
-                        <li className="flex items-center gap-2"><Check className="w-4 h-4"/> 5 AI Posts/mo</li>
+                        <li className="flex items-center gap-2"><Check className="w-4 h-4"/> 1 Brand Profile</li>
+                        <li className="flex items-center gap-2"><Check className="w-4 h-4"/> 30 AI Credits/month</li>
+                        <li className="flex items-center gap-2"><Check className="w-4 h-4"/> Content Library</li>
                         <li className="flex items-center gap-2"><Check className="w-4 h-4"/> Basic Lead Inbox</li>
                     </ul>
                  </CardContent>
@@ -169,15 +170,16 @@ export default function Settings() {
                         <div className="flex items-center gap-2">
                              Pro <Crown className="w-5 h-5 text-yellow-500 fill-yellow-500" />
                         </div>
-                        <span className="text-2xl font-bold">$20<span className="text-sm font-normal text-muted-foreground">/mo</span></span>
+                        <span className="text-2xl font-bold">₹999<span className="text-sm font-normal text-muted-foreground">/mo</span></span>
                     </CardTitle>
                     <CardDescription>Unlock full growth potential.</CardDescription>
                  </CardHeader>
                  <CardContent>
                     <ul className="space-y-3 text-sm text-gray-300">
-                        <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400"/> Everything in Starter</li>
-                        <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400"/> 50 AI Posts/mo</li>
-                        <li className="flex items-center gap-2"><Zap className="w-4 h-4 text-yellow-400 fill-yellow-400"/> WhatsApp Automation</li>
+                        <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400"/> Everything in Free</li>
+                        <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400"/> 90 AI Credits/month</li>
+                        <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400"/> 5 Brand Profiles</li>
+                        <li className="flex items-center gap-2"><Zap className="w-4 h-4 text-yellow-400 fill-yellow-400"/> Priority Support</li>
                         <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400"/> Advanced Insights</li>
                     </ul>
                  </CardContent>
@@ -197,7 +199,7 @@ export default function Settings() {
                <Lock className="w-5 h-5 text-yellow-500 mt-0.5" />
                <div>
                    <h4 className="text-sm font-semibold text-white">Secure Payments</h4>
-                   <p className="text-sm text-gray-400">Payments are processed securely via Stripe. We do not store your card details.</p>
+                   <p className="text-sm text-gray-400">Payments are processed securely via Razorpay. We do not store your card details.</p>
                </div>
            </div>
         </section>

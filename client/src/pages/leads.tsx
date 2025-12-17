@@ -138,6 +138,35 @@ export default function Leads() {
       toast({ title: "Archived", description: "Lead moved to ignored list." });
   };
 
+  if (leads.length === 0) {
+    return (
+      <AppLayout>
+        <div className="h-[calc(100vh-8rem)] flex flex-col">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-3xl font-bold font-display tracking-tight text-white">Lead Inbox</h2>
+              <p className="text-muted-foreground mt-1">Manage inquiries and orders from all channels.</p>
+            </div>
+          </div>
+          <Card className="flex-1 flex items-center justify-center shadow-lg border-white/10 bg-white/5 backdrop-blur-sm">
+            <div className="text-center p-12 max-w-md">
+              <div className="w-16 h-16 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mx-auto mb-6">
+                <MessageSquare className="w-8 h-8 text-purple-400" />
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-3">No Leads Yet</h3>
+              <p className="text-gray-400 mb-6">
+                Connect your Instagram, Facebook, or WhatsApp Business accounts to start receiving customer inquiries here.
+              </p>
+              <p className="text-sm text-gray-500">
+                Coming soon: Social media integrations to automatically sync your DMs and comments.
+              </p>
+            </div>
+          </Card>
+        </div>
+      </AppLayout>
+    );
+  }
+
   if (!selectedLead) {
     return (
       <AppLayout>
