@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Sparkles, Copy, CalendarPlus, Trash2, Edit, Save, Loader2, RefreshCw, Check, Filter } from "lucide-react";
+import { Sparkles, Copy, CalendarPlus, Trash2, Edit, Save, Loader2, RefreshCw, Check, Filter, MoreHorizontal } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
