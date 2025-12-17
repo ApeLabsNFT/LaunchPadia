@@ -209,10 +209,14 @@ Current Offers: ${brandProfile.offers?.join(", ") || "None"}
 Target Languages: ${brandProfile.languages?.join(", ") || "English"}
 Tone: ${(brandProfile.toneFormal ?? 50) > 50 ? "More formal" : "More casual"}, ${(brandProfile.tonePlayful ?? 50) > 50 ? "playful" : "serious"}, ${(brandProfile.toneStorytelling ?? 50) > 50 ? "storytelling style" : "direct"}${(brandProfile.toneEmojis ?? 50) > 50 ? ", uses emojis" : ""}
 
+IMPORTANT: Generate all content ENTIRELY in ${language || "English"} language.
+${language === "Hinglish" ? "For Hinglish, naturally mix Hindi and English words/phrases as spoken by urban Indians." : ""}
+${language && language !== "English" && language !== "Hinglish" ? `Write in ${language} script and language. Use native ${language} expressions and idioms that resonate with speakers.` : ""}
+
 Your content should:
 - Sound authentic to the brand voice
 - Be optimized for ${platform || "social media"}
-- Use ${language || "English"} naturally (including code-mixing for Hinglish)
+- Use ${language || "English"} naturally throughout the entire response
 - Be commerce-focused and drive engagement/sales
 - Be concise and impactful`;
 
