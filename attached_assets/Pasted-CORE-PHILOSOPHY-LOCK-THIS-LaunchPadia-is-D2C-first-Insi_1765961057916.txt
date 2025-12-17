@@ -1,0 +1,314 @@
+CORE PHILOSOPHY (LOCK THIS)
+
+LaunchPadia is:
+
+D2C-first
+
+Insight-led, not prompt-led
+
+AI-assisted, not AI-dependent
+
+Safe to go live without bleeding money
+
+The workflow is:
+
+Competitor Intelligence → Ideas → Content Generation → Library → Planner → Leads → Insights
+
+Not random prompting.
+
+2️⃣ IDEAS = COMPETITOR INTELLIGENCE (MAJOR CHANGE)
+What “Ideas” now means
+
+Ideas are not manually typed prompts.
+
+They are:
+
+High-performing posts by competitor brands
+
+Ranked by likes, comments, shares
+
+Filtered by industry, platform, language
+
+This makes LaunchPadia instantly valuable even before AI.
+
+3️⃣ DASHBOARD (WHAT USER SEES FIRST AFTER ONBOARDING)
+Purpose
+
+Answer:
+
+“What’s working right now in my market?”
+
+Dashboard Sections (Top to Bottom)
+A) Competitor Highlights (PRIMARY SECTION)
+
+Title: What’s working in your market
+
+Cards show:
+
+Brand name
+
+Platform (Instagram / LinkedIn etc.)
+
+Post preview (text only for now)
+
+Engagement metrics (likes, comments)
+
+Language
+
+“Why this worked” (short heuristic, static for now)
+
+Actions on each card:
+
+Save as Idea
+
+Generate Similar Content (routes to Content Generation → From Ideas)
+
+IMPORTANT:
+This section loads every time dashboard loads.
+
+B) Your Next Actions
+
+Generate content from saved ideas
+
+Plan upcoming week
+
+Reply to high-intent leads
+
+C) Your Scheduled Content
+
+Same as discussed earlier
+
+4️⃣ IDEAS PAGE (CORE TOOL)
+What this page is
+
+A curated idea vault, powered by competitor analysis.
+
+Tabs inside Ideas
+
+Trending (default)
+
+Saved
+
+By Platform
+
+Trending Tab (DEFAULT)
+
+Shows:
+
+Top-performing competitor posts
+
+Sorted by engagement
+
+Filterable by:
+
+Platform
+
+Language
+
+Industry
+
+Actions per post
+
+Save to Ideas
+
+Generate Similar Content
+
+Saved Ideas Tab
+
+These are posts the user saved.
+
+Clicking one opens an Idea Drawer:
+
+Original competitor post
+
+Engagement metrics
+
+Notes (optional)
+
+Primary CTA: Generate Content
+
+5️⃣ CONTENT GENERATION (SEPARATE, INTENTIONAL)
+Navigation
+Content Studio
+ ├── Ideas
+ ├── Content Generation
+ └── Library
+
+Default Behavior (VERY IMPORTANT)
+
+When user clicks Content Generation:
+
+Opens /app/content/generate
+
+Default mode: From Ideas
+
+Idea selector is pre-focused
+
+If accessed from Dashboard / Ideas → idea is auto-selected
+
+Generate from Ideas (DEFAULT MODE)
+
+Inputs shown:
+
+Selected competitor idea (read-only)
+
+Channel
+
+Language
+
+Content type
+
+Instructions (optional)
+
+Generate button behavior:
+
+Check AI credits
+
+If credits available → call AI
+
+If credits exhausted → show upgrade modal
+
+Show skeleton while generating
+
+Replace with result OR error toast
+
+Important Guardrail
+
+❌ Never allow free-form prompt generation without context
+Everything must stem from an idea or clear intent.
+
+This prevents:
+
+Low-quality output
+
+Random AI usage
+
+Credit abuse
+
+6️⃣ POST IMAGE FEATURES (SEPARATED, COMING SOON)
+Media Tools (Sidebar)
+Media Tools
+ ├── Post Image Generation (Coming Soon)
+ └── Post Image Separation (Coming Soon)
+
+Behavior
+
+Opens Coming Soon page
+
+No AI calls
+
+CTA: “Back to Content Generation”
+
+This signals roadmap without breaking trust.
+
+7️⃣ AI CREDIT SYSTEM (FINAL, CORRECT)
+Plans
+
+Free
+
+30 AI generations / month
+
+Pro
+
+90 AI generations / month
+
+₹999/month (India)
+
+$9.99/month (Global)
+
+Enforcement (MANDATORY)
+
+Server-side only
+
+No AI call if credits exhausted
+
+Usage logged per workspace
+
+UX when limit reached
+
+Upgrade modal:
+
+Copy: “You’ve used all your AI credits for this month.”
+
+CTA:
+
+Upgrade to Pro — ₹999/mo or $9.99/mo
+
+Buy extra credits (Coming soon)
+
+8️⃣ USER JOURNEY (FINAL, NO CONFUSION)
+Public
+
+/ → Landing page
+
+Auth
+
+/login
+
+/signup
+
+Onboarding (forced)
+
+Brand
+
+Industry
+
+Competitors (brand names / handles)
+
+Channels
+
+Language
+
+App
+
+/app/dashboard
+
+/app/content/ideas
+
+/app/content/generate
+
+/app/content/library
+
+/app/planner
+
+/app/leads
+
+/app/insights
+
+/app/settings
+
+❌ Dashboard must NEVER be the default entry.
+
+9️⃣ WHAT TO TELL REPLIT (FINAL MASTER INSTRUCTION)
+
+Paste this as one message:
+
+We are building LaunchPadia, a D2C growth intelligence SaaS.
+
+Key changes to implement:
+
+1. IDEAS = COMPETITOR INTELLIGENCE
+- Ideas must represent high-performing competitor posts.
+- Dashboard should show trending competitor posts by default.
+- Users can save these as Ideas or generate similar content from them.
+
+2. CONTENT GENERATION
+- Content Generation is a separate section.
+- When opened, it must default to “Generate from Ideas”.
+- Content generation should always be contextual (no random prompting).
+
+3. POST IMAGE FEATURES
+- Post Image Generation and Post Image Separation must exist in navigation as Coming Soon.
+- They must NOT call AI or show broken forms.
+
+4. AI CREDIT SYSTEM
+- Free: 30 AI generations/month
+- Pro: 90 AI generations/month
+- Pricing: ₹999/month (India), $9.99/month (Global)
+- Enforce limits server-side.
+- Block AI calls when credits are exhausted and show upgrade modal.
+
+5. ROUTING & JOURNEY
+- App must start at landing page, not dashboard.
+- Enforce auth and onboarding before dashboard access.
+- No dead-end buttons or broken routes....

@@ -1,0 +1,120 @@
+LaunchPadia Build Priorities (Redo)
+Priority 1 — AI Usage Limits + Monetization (Build Now)
+Goal
+
+AI must be gated by plan-based monthly credits so you can ship, test, and start charging without money leakage.
+
+Plans & Credits
+
+Free Plan
+
+30 AI generations per month (content generation + reply generation both count)
+
+When credits are exhausted, AI actions must be blocked.
+
+Pro Plan
+
+90 AI generations per month
+
+Pricing:
+
+₹999/month for India
+
+$9.99/month for global users
+
+Add-ons (Later, not now)
+
+Users can buy additional credit packs as they run out (one-time purchases).
+
+Mandatory UX when credits end
+
+When a user hits the limit:
+
+Do not call DeepSeek
+
+Show an Upgrade modal with:
+
+“Upgrade to Pro” (₹999/mo or $9.99/mo depending on currency)
+
+“Buy extra credits” (disabled or “Coming soon” until implemented)
+
+Mandatory system requirements
+
+Credits must be enforced server-side (never client-side).
+
+Track usage per workspace/user in DB:
+
+creditsUsed
+
+creditsResetAt
+
+plan
+
+optional: billingCurrency (INR/USD)
+
+Credits reset monthly.
+
+Priority 2 — Fix User Journey + Navigation (Build Now)
+Goal
+
+No user should ever land directly on the dashboard unless they are authenticated and onboarded.
+
+Required Journey
+
+Landing page (/)
+
+Sign up / Login
+
+Workspace creation
+
+Onboarding wizard
+
+Dashboard
+
+Required Routing Guards
+
+If user is not logged in → redirect /app/* to /login
+
+If logged in but no workspace → redirect to /onboarding
+
+If onboarding incomplete → stay in onboarding until complete
+
+Only onboarded users can access dashboard and tools
+
+“All pages open properly”
+
+Every CTA must route to a real page or open a real modal/drawer.
+
+Every async action must have:
+
+loading state
+
+success toast
+
+error toast
+
+empty state + CTA
+
+Priority 3 — Landing Page & UI Redesign (Do Later)
+Goal
+
+Make the site look premium and conversion-focused, but only after core functionality and monetization are correct.
+
+Scope (later)
+
+Landing page: more sections (who it’s for, benefits, how it works, pricing, FAQs)
+
+Visual polish across app (spacing, hierarchy, consistency)
+
+Brand refinement
+
+Currency Support (Redo)
+Pro Plan must support:
+
+India pricing: ₹999/month
+
+Global pricing: $9.99/month
+
+Implementation recommendation
+
+Use one subscription product with two prices (INR + USD) and choose price at checkout based on user-selected country/currency.
