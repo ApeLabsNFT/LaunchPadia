@@ -112,6 +112,16 @@ export const savedIdeas = pgTable("saved_ideas", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Magic link tokens for custom auth
+export const magicTokens = pgTable("magic_tokens", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: varchar("email").notNull(),
+  token: varchar("token").notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  used: boolean("used").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const leads = pgTable("leads", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
@@ -171,6 +181,11 @@ export const insertSavedIdeaSchema = createInsertSchema(savedIdeas).omit({
   createdAt: true,
 });
 
+export const insertMagicTokenSchema = createInsertSchema(magicTokens).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type UpsertUser = typeof users.$inferInsert;
@@ -196,3 +211,6 @@ export type CompetitorPost = typeof competitorPosts.$inferSelect;
 
 export type InsertSavedIdea = z.infer<typeof insertSavedIdeaSchema>;
 export type SavedIdea = typeof savedIdeas.$inferSelect;
+
+export type InsertMagicToken = z.infer<typeof insertMagicTokenSchema>;
+export type MagicToken = typeof magicTokens.$inferSelect;

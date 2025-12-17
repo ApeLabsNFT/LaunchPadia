@@ -101,9 +101,6 @@ export function ProtectedRoute({ component: Component, requiresOnboarding = true
     return <Redirect to="/onboarding" replace />;
   }
 
-  if (!requiresOnboarding && state === 0) {
-    return <Redirect to="/login" replace />;
-  }
-
+  
   return <Component />;
 }

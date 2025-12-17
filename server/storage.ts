@@ -7,6 +7,7 @@ import {
   leads,
   competitorPosts,
   savedIdeas,
+  magicTokens,
   type User, 
   type UpsertUser,
   type BrandProfile,
@@ -22,10 +23,12 @@ import {
   type CompetitorPost,
   type InsertCompetitorPost,
   type SavedIdea,
-  type InsertSavedIdea
+  type InsertSavedIdea,
+  type MagicToken,
+  type InsertMagicToken
 } from "@shared/schema";
 import { db, checkDatabaseConnection } from "./db";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc, sql, and, gt } from "drizzle-orm";
 
 function getDb() {
   if (!db) {
@@ -74,6 +77,13 @@ export interface IStorage {
   getSavedIdeas(userId: string): Promise<(SavedIdea & { post: CompetitorPost })[]>;
   saveIdea(savedIdea: InsertSavedIdea): Promise<SavedIdea>;
   deleteSavedIdea(id: string): Promise<void>;
+  
+  // Magic tokens for custom auth
+  createMagicToken(email: string, token: string): Promise<MagicToken>;
+  verifyMagicToken(token: string): Promise<MagicToken | null>;
+  markTokenUsed(token: string): Promise<void>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  createUserByEmail(email: string): Promise<User>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -317,6 +327,53 @@ export class DatabaseStorage implements IStorage {
 
   async deleteSavedIdea(id: string): Promise<void> {
     await getDb().delete(savedIdeas).where(eq(savedIdeas.id, id));
+  }
+
+  // Magic token methods for custom auth
+  async createMagicToken(email: string, token: string): Promise<MagicToken> {
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+    const [created] = await getDb()
+      .insert(magicTokens)
+      .values({ email, token, expiresAt })
+      .returning();
+    return created;
+  }
+
+  async verifyMagicToken(token: string): Promise<MagicToken | null> {
+    const [magicToken] = await getDb()
+      .select()
+      .from(magicTokens)
+      .where(
+        and(
+          eq(magicTokens.token, token),
+          eq(magicTokens.used, false),
+          gt(magicTokens.expiresAt, new Date())
+        )
+      );
+    return magicToken || null;
+  }
+
+  async markTokenUsed(token: string): Promise<void> {
+    await getDb()
+      .update(magicTokens)
+      .set({ used: true })
+      .where(eq(magicTokens.token, token));
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await getDb()
+      .select()
+      .from(users)
+      .where(eq(users.email, email));
+    return user || undefined;
+  }
+
+  async createUserByEmail(email: string): Promise<User> {
+    const [user] = await getDb()
+      .insert(users)
+      .values({ email })
+      .returning();
+    return user;
   }
 }
 

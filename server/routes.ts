@@ -1,7 +1,7 @@
 import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupCustomAuth, isAuthenticated } from "./customAuth";
 import { generateWithAI } from "./aiClient";
 import { 
   insertBrandProfileSchema,
@@ -14,8 +14,9 @@ import {
 } from "@shared/schema";
 
 function getUserId(req: Request): string {
-  const user = req.user as any;
-  return user?.claims?.sub;
+  // Custom auth stores user object directly on request
+  const user = (req as any).user;
+  return user?.id;
 }
 
 // Credit limits by plan
@@ -71,18 +72,8 @@ export async function registerRoutes(
     }
   });
 
-  await setupAuth(app);
-
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
-    }
-  });
+  // Setup custom LaunchPadia authentication
+  await setupCustomAuth(app);
   
   // Brand Profile Routes
   app.get("/api/brand-profile", isAuthenticated, async (req, res) => {
