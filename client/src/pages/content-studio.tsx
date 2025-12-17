@@ -15,6 +15,8 @@ import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { UpgradeModal } from "@/components/upgrade-modal";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SUPPORTED_LANGUAGES } from "@shared/languages";
 
 export default function ContentStudio() {
   const queryClient = useQueryClient();
@@ -33,6 +35,7 @@ export default function ContentStudio() {
   const [activeTab, setActiveTab] = useState("generate");
   const [genType, setGenType] = useState("Product Post");
   const [genChannel, setGenChannel] = useState("instagram");
+  const [genLanguage, setGenLanguage] = useState("Hinglish");
   const [genInstruction, setGenInstruction] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedResults, setGeneratedResults] = useState<any[]>([]);
@@ -116,7 +119,7 @@ export default function ContentStudio() {
       contentType: genType.toLowerCase().replace(/ /g, '_'),
       platform: genChannel,
       topic: genInstruction,
-      language: "Hinglish"
+      language: genLanguage
     });
   };
 
@@ -280,11 +283,16 @@ export default function ContentStudio() {
                         </div>
                         <div className="space-y-2">
                             <Label className="text-gray-300">Language</Label>
-                            <select className="flex h-10 w-full rounded-md border border-white/10 bg-black px-3 py-2 text-sm text-white focus:ring-purple-500">
-                                <option>English</option>
-                                <option>Hinglish</option>
-                                <option>Hindi</option>
-                            </select>
+                            <Select value={genLanguage} onValueChange={setGenLanguage}>
+                                <SelectTrigger className="h-10 w-full border border-white/10 bg-black text-white" data-testid="select-language">
+                                    <SelectValue placeholder="Select language" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {SUPPORTED_LANGUAGES.map(lang => (
+                                        <SelectItem key={lang.id} value={lang.label}>{lang.label} ({lang.nativeLabel})</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                         </div>
                         <div className="space-y-2">
                             <Label className="text-gray-300">Instructions / Topic</Label>

@@ -13,6 +13,7 @@ import { ArrowRight, ArrowLeft, Check, Rocket, ShoppingBag, MessageSquare, Build
 import { motion, AnimatePresence } from "framer-motion";
 import { Slider } from "@/components/ui/slider";
 import { apiRequest } from "@/lib/queryClient";
+import { SUPPORTED_LANGUAGES } from "@shared/languages";
 
 const stepInfo = [
   { icon: Building2, label: "Brand" },
@@ -33,7 +34,7 @@ const industries = [
   "Tech / SaaS",
 ];
 
-const languageOptions = ["English", "Hindi", "Marathi", "Tamil", "Telugu", "Bengali", "Gujarati"];
+const languageOptions = SUPPORTED_LANGUAGES.filter(lang => !lang.isCodeMix);
 
 const channels = [
   { id: "whatsapp", name: "WhatsApp", defaultChecked: true },
@@ -422,7 +423,7 @@ export default function Onboarding() {
                         </SelectTrigger>
                         <SelectContent>
                           {languageOptions.map(lang => (
-                            <SelectItem key={lang} value={lang}>{lang}</SelectItem>
+                            <SelectItem key={lang.id} value={lang.label}>{lang.label} ({lang.nativeLabel})</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
