@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,7 +45,6 @@ const channels = [
 
 export default function Onboarding() {
   const [step, setStep] = useState(1);
-  const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   
   // Form state
@@ -98,11 +96,9 @@ export default function Onboarding() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/brand-profile"] });
-      setLocation("/app/dashboard");
     },
     onError: (error) => {
       console.error("Failed to save brand profile:", error);
-      setLocation("/app/dashboard");
     }
   });
 

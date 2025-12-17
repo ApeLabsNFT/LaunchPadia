@@ -26,7 +26,7 @@ export default function Insights() {
   });
 
   const handleCreatePlan = () => {
-    setLocation("/planner");
+    setLocation("/app/planner");
   };
 
   const handleContentClick = (content: any) => {

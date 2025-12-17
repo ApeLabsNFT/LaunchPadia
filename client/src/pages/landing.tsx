@@ -1,768 +1,349 @@
-import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Menu, Sparkles, Globe, Users, Calendar, BarChart3, Zap, CheckCircle, Play, Building2, Megaphone, Palette, Briefcase, X, MessageSquare, Clock, TrendingUp, AlertCircle, ChevronDown, ChevronUp, Sun, Moon, ImageIcon } from "lucide-react";
-import { useState } from "react";
-import { useTheme } from "next-themes";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Link } from "wouter";
+import { ArrowRight, Check, Sparkles, Zap, MessageSquare, Quote, Layout } from "lucide-react";
+import { useEffect } from "react";
 
 export default function LandingPage() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { theme, setTheme } = useTheme();
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.src = "https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v1.4.34/dist/unicornStudio.umd.js";
+    script.onload = () => {
+      // @ts-ignore
+      if (window.UnicornStudio) window.UnicornStudio.init();
+    };
+    document.body.appendChild(script);
+
+    return () => { document.body.removeChild(script); }
+  }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden selection:bg-purple-500/30">
-      
+    <div className="min-h-screen bg-black text-white overflow-x-hidden font-sans selection:bg-purple-500/30">
+
+      <div data-us-project="bmaMERjX2VZDtPrh4Zwx" className="fixed w-full h-full left-0 top-0 -z-10 opacity-40 pointer-events-none"></div>
+
       {/* Navbar */}
-      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-2 font-bold text-2xl tracking-tight">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white shadow-[0_0_15px_rgba(168,85,247,0.5)]">
-              L
-            </div>
-            <span className="font-medium text-foreground">LaunchPadia</span>
+      <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-black/50 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2 font-display font-bold text-xl tracking-tight">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white font-bold">L</div>
+            LaunchPadia
           </div>
-          
-          <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-            <a href="#features" className="hover:text-foreground transition-colors" data-testid="link-features">Features</a>
-            <a href="#who-can-use" className="hover:text-foreground transition-colors" data-testid="link-who">Who It's For</a>
-            <a href="#pricing" className="hover:text-foreground transition-colors" data-testid="link-pricing">Pricing</a>
+          <div className="hidden md:flex items-center gap-8 text-sm font-medium text-gray-300">
+            <a href="#features" className="hover:text-white transition-colors" data-testid="link-features">Features</a>
+            <a href="#how-it-works" className="hover:text-white transition-colors" data-testid="link-how-it-works">How it Works</a>
+            <a href="#pricing" className="hover:text-white transition-colors" data-testid="link-pricing">Pricing</a>
           </div>
-
-          <div className="hidden md:flex items-center gap-4">
-            <Button 
-              variant="ghost" 
-              size="icon"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
-              data-testid="button-theme-toggle"
-            >
-              <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-              <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-            </Button>
-            <a href="/api/login">
-              <Button variant="ghost" className="text-muted-foreground hover:bg-accent hover:text-foreground" data-testid="button-login">Log in</Button>
-            </a>
-            <a href="/api/login">
-              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-6 font-semibold shadow-lg hover:-translate-y-0.5 transition-all" data-testid="button-get-started">
-                Get Started
-              </Button>
-            </a>
-          </div>
-
-          <div className="md:hidden">
-            <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="text-foreground" data-testid="button-mobile-menu">
-              <Menu className="w-6 h-6" />
-            </Button>
+          <div className="flex items-center gap-4">
+            <Link href="/login" className="text-sm font-medium text-gray-300 hover:text-white transition-colors hidden sm:block" data-testid="link-login">Log in</Link>
+            <Link href="/signup">
+              <Button size="sm" className="rounded-full bg-white text-black hover:bg-gray-200 font-medium px-5" data-testid="button-start-free">Start Free</Button>
+            </Link>
           </div>
         </div>
-        
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden border-t border-border bg-background/95 backdrop-blur-xl px-4 py-4 space-y-3" data-testid="mobile-menu">
-            <a href="#features" className="block text-muted-foreground hover:text-foreground py-2">Features</a>
-            <a href="#who-can-use" className="block text-muted-foreground hover:text-foreground py-2">Who It's For</a>
-            <a href="#pricing" className="block text-muted-foreground hover:text-foreground py-2">Pricing</a>
-            <a href="/api/login">
-              <Button className="w-full bg-primary text-primary-foreground rounded-full mt-2">Get Started</Button>
-            </a>
-          </div>
-        )}
       </nav>
 
-      {/* SECTION 1: Hero */}
-      <section 
-        className="relative z-10 bg-center bg-cover"
-        style={{
-          backgroundImage: 'url(https://images.unsplash.com/photo-1522745078452-5b62b553a3ea?q=80&w=1920&auto=format&fit=crop)'
-        }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/70 to-background dark:from-neutral-950/80 dark:via-neutral-950/70 dark:to-neutral-950"></div>
-        
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-24">
-          <div className="flex flex-col text-center mx-auto space-y-6 items-center">
-            
-            {/* Badge */}
-            <div className="mb-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/50 px-4 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur">
-                <Sparkles className="h-3.5 w-3.5 text-purple-500" />
-                AI-Powered Growth for Indian Brands
-              </span>
-            </div>
+      {/* HERO SECTION */}
+      <section className="relative z-10 sm:p-8 animate-scaleIn animation-delay-200 bg-neutral-900/60 w-full max-w-7xl bg-cover border-white/10 border rounded-3xl mt-32 mx-auto pt-10 sm:pt-20 pb-20 px-6 sm:px-12 backdrop-blur-xl overflow-hidden">
 
-            {/* Headline */}
-            <h1 className="sm:text-6xl md:text-7xl text-4xl font-light text-foreground tracking-tighter max-w-4xl" data-testid="text-headline">
-              Grow your D2C brand with content, conversations, and clarity
+        <div className="absolute inset-0 overflow-hidden -z-10 rounded-3xl">
+          <div className="absolute inset-0 bg-gradient-to-tr from-neutral-950 via-slate-900/80 to-neutral-950"></div>
+          <div className="absolute -left-20 -top-24 bg-purple-500/20 w-[60%] h-[60%] blur-[120px] rounded-full pointer-events-none"></div>
+          <div className="absolute top-1/2 right-0 bg-indigo-500/10 w-[50%] h-[50%] blur-[100px] rounded-full pointer-events-none"></div>
+
+          <div aria-hidden="true" className="pointer-events-none select-none absolute bottom-[-10%] left-[-5%] z-0 opacity-10">
+            <span className="block leading-none font-bold text-[15vw] text-white">GROWTH</span>
+          </div>
+        </div>
+
+        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-7 space-y-6">
+            <div className="inline-flex items-center rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-medium text-purple-300 backdrop-blur-sm animate-fadeIn" style={{ animationDelay: '0.1s' }}>
+              <Sparkles className="mr-2 h-3 w-3" /> New: AI Insights & Content
+            </div>
+            <h1 className="text-4xl sm:text-5xl md:text-7xl font-light text-white tracking-tighter leading-[1.05] animate-fadeInLeft animation-delay-300" data-testid="text-hero-title">
+              Grow your D2C <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 font-normal">Crush Your Competition</span>
             </h1>
-            
-            {/* Subheadline */}
-            <p className="max-w-2xl sm:text-lg text-base text-muted-foreground" data-testid="text-subheadline">
-              LaunchPadia helps Indian D2C brands generate high-converting content, manage customer inquiries, and plan growth without juggling 10 tools.
+            <p className="text-lg text-neutral-400 max-w-[42ch] leading-relaxed animate-fadeInRight animation-delay-400" data-testid="text-hero-subtitle">
+              AI-powered insights and content. See what your competitors are doing and generate high-performing posts in seconds.
             </p>
 
-            {/* Trust Signals */}
-            <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">
-              <span className="flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-green-500" />
-                Built for Indian brands
-              </span>
-              <span className="flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-green-500" />
-                Works with WhatsApp, Instagram, LinkedIn
-              </span>
-              <span className="flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-green-500" />
-                No credit card required
-              </span>
-            </div>
-
-            {/* CTA Buttons */}
-            <div className="flex gap-4 mt-8 items-center flex-col sm:flex-row">
-              <a href="/api/login">
-                <button type="button" className="animated-cta-button" data-testid="button-signup">
-                  <div className="points-wrapper">
-                    <i className="point"></i>
-                    <i className="point"></i>
-                    <i className="point"></i>
-                    <i className="point"></i>
-                    <i className="point"></i>
-                    <i className="point"></i>
-                    <i className="point"></i>
-                    <i className="point"></i>
-                    <i className="point"></i>
-                    <i className="point"></i>
-                  </div>
-                  <span className="animated-cta-inner">
-                    Start Free
-                    <ArrowRight className="w-4 h-4" />
-                  </span>
+            <div className="flex flex-wrap gap-4 pt-4 animate-fadeInUp animation-delay-500">
+              <Link href="/signup">
+                <button className="group relative inline-flex items-center justify-center rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-black transition-all hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black" data-testid="button-hero-start-free">
+                  Start Free
+                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </button>
-              </a>
-              
-              <a 
-                href="#how-it-works"
-                className="inline-flex items-center gap-2 hover:bg-muted/50 text-sm font-medium text-foreground/80 border-border border rounded-full py-3 px-6 backdrop-blur-lg transition-colors"
-                data-testid="button-how-it-works"
-              >
-                <Play className="h-4 w-4" />
-                See How It Works
+              </Link>
+              <a href="#how-it-works" className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-8 py-3.5 text-sm font-semibold text-white transition-all hover:bg-white/10 hover:border-white/30 backdrop-blur-sm" data-testid="button-hero-how-it-works">
+                How it Works
               </a>
             </div>
-
-            {/* Language Tags */}
-            <div className="flex flex-wrap justify-center gap-2 mt-8">
-              {['Hindi', 'English', 'Hinglish', 'Tamil', 'Telugu', 'Marathi', 'Bengali'].map((lang) => (
-                <span 
-                  key={lang}
-                  className="text-xs px-3 py-1 rounded-full bg-muted/50 border border-border text-muted-foreground"
-                >
-                  {lang}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 2: The Problem */}
-      <section id="problem" className="py-24 bg-neutral-900/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/10 border border-red-500/20 text-red-300 text-sm font-medium mb-6">
-              <AlertCircle className="w-4 h-4" />
-              Sound Familiar?
-            </span>
-            <h2 className="text-3xl md:text-5xl font-medium tracking-tight text-foreground mb-4">
-              Growing a D2C brand is hard
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-              You're juggling content, leads, and analytics across too many tools.
-            </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            <div className="bg-muted/50 rounded-xl p-6 border border-border flex items-start gap-4">
-              <div className="w-10 h-10 rounded-lg bg-red-500/20 flex items-center justify-center shrink-0">
-                <Clock className="w-5 h-5 text-red-400" />
-              </div>
-              <div>
-                <h3 className="font-medium text-foreground mb-1">Content takes too long</h3>
-                <p className="text-sm text-muted-foreground">Hours spent creating posts that don't convert.</p>
-              </div>
-            </div>
-
-            <div className="bg-muted/50 rounded-xl p-6 border border-border flex items-start gap-4">
-              <div className="w-10 h-10 rounded-lg bg-orange-500/20 flex items-center justify-center shrink-0">
-                <MessageSquare className="w-5 h-5 text-orange-400" />
-              </div>
-              <div>
-                <h3 className="font-medium text-foreground mb-1">Leads slip through</h3>
-                <p className="text-sm text-muted-foreground">Messages from WhatsApp, Instagram, Facebook—everywhere.</p>
-              </div>
-            </div>
-
-            <div className="bg-muted/50 rounded-xl p-6 border border-border flex items-start gap-4">
-              <div className="w-10 h-10 rounded-lg bg-yellow-500/20 flex items-center justify-center shrink-0">
-                <X className="w-5 h-5 text-yellow-400" />
-              </div>
-              <div>
-                <h3 className="font-medium text-foreground mb-1">Replies are slow</h3>
-                <p className="text-sm text-muted-foreground">Customers move on before you can respond.</p>
-              </div>
-            </div>
-
-            <div className="bg-muted/50 rounded-xl p-6 border border-border flex items-start gap-4">
-              <div className="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center shrink-0">
-                <TrendingUp className="w-5 h-5 text-blue-400" />
-              </div>
-              <div>
-                <h3 className="font-medium text-foreground mb-1">No clarity on what works</h3>
-                <p className="text-sm text-muted-foreground">Analytics scattered across platforms.</p>
-              </div>
-            </div>
-
-            <div className="bg-muted/50 rounded-xl p-6 border border-border flex items-start gap-4 md:col-span-2 lg:col-span-2">
-              <div className="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center shrink-0">
-                <Globe className="w-5 h-5 text-purple-400" />
-              </div>
-              <div>
-                <h3 className="font-medium text-foreground mb-1">Too many tools, no single system</h3>
-                <p className="text-sm text-muted-foreground">Content tools + inbox tools + schedulers + analytics = chaos.</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="text-center mt-12">
-            <p className="text-lg text-muted-foreground">
-              <span className="text-purple-400 font-medium">LaunchPadia fixes this</span> by bringing everything together.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 3: Features */}
-      <section id="features" className="py-24 bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center mb-16">
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-sm font-medium mb-6">
-              <Zap className="w-4 h-4" />
-              Complete Growth Toolkit
-            </span>
-            <h2 className="text-3xl md:text-5xl font-medium tracking-tight text-foreground mb-4">
-              Everything you need to grow
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-              One workspace to onboard your brand, create content, schedule posts, and convert leads.
-            </p>
-          </div>
-
-          {/* Feature Cards */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-6">
-            
-            <div className="bg-gradient-to-br from-yellow-900/30 to-yellow-900/10 backdrop-blur-sm rounded-2xl p-6 border border-yellow-500/30 hover:border-yellow-500/50 transition-colors group relative">
-              <div className="absolute -top-2 right-4 px-2 py-0.5 bg-yellow-500 text-black text-[10px] font-bold rounded-full">
-                NEW
-              </div>
-              <div className="w-12 h-12 rounded-xl bg-yellow-500/20 flex items-center justify-center mb-4 group-hover:bg-yellow-500/30 transition-colors">
-                <TrendingUp className="w-6 h-6 text-yellow-400" />
-              </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">Competitor Intelligence</h3>
-              <p className="text-muted-foreground text-sm">Discover what's working for top D2C brands and generate similar content instantly.</p>
-            </div>
-
-            <div className="bg-muted/50 backdrop-blur-sm rounded-2xl p-6 border border-border hover:border-purple-500/30 transition-colors group">
-              <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center mb-4 group-hover:bg-purple-500/30 transition-colors">
-                <Sparkles className="w-6 h-6 text-purple-400" />
-              </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">AI Content Generation</h3>
-              <p className="text-muted-foreground text-sm">Create product descriptions, social posts, and ad copy in 10+ Indian languages.</p>
-            </div>
-
-            <div className="bg-muted/50 backdrop-blur-sm rounded-2xl p-6 border border-border hover:border-blue-500/30 transition-colors group">
-              <div className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center mb-4 group-hover:bg-blue-500/30 transition-colors">
-                <Calendar className="w-6 h-6 text-blue-400" />
-              </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">Content Scheduler</h3>
-              <p className="text-muted-foreground text-sm">Plan and schedule posts across Instagram, WhatsApp, and more.</p>
-            </div>
-
-            <div className="bg-muted/50 backdrop-blur-sm rounded-2xl p-6 border border-border hover:border-green-500/30 transition-colors group">
-              <div className="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center mb-4 group-hover:bg-green-500/30 transition-colors">
-                <Users className="w-6 h-6 text-green-400" />
-              </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">Lead Capture</h3>
-              <p className="text-muted-foreground text-sm">Smart forms to capture, triage, and convert customer inquiries.</p>
-            </div>
-
-            <div className="bg-muted/50 backdrop-blur-sm rounded-2xl p-6 border border-border hover:border-orange-500/30 transition-colors group">
-              <div className="w-12 h-12 rounded-xl bg-orange-500/20 flex items-center justify-center mb-4 group-hover:bg-orange-500/30 transition-colors">
-                <BarChart3 className="w-6 h-6 text-orange-400" />
-              </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">Performance Insights</h3>
-              <p className="text-muted-foreground text-sm">Track content performance and optimize your growth strategy.</p>
-            </div>
-
-          </div>
-
-          {/* Coming Soon Feature */}
-          <div className="mt-8 flex justify-center">
-            <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-muted/50 border border-dashed border-purple-500/30">
-              <div className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center">
-                <ImageIcon className="w-4 h-4 text-purple-400" />
-              </div>
-              <div className="text-left">
-                <span className="text-sm font-medium text-foreground">AI Image Generation</span>
-                <span className="ml-2 px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-xs font-medium">Coming Soon</span>
+          <div className="lg:col-span-5 relative animate-scaleIn animation-delay-600 hidden lg:block">
+            <div className="relative rounded-2xl border border-white/10 bg-white/5 p-2 shadow-2xl backdrop-blur-sm">
+              <img
+                src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=1974&auto=format&fit=crop"
+                alt="Dashboard Preview"
+                className="rounded-xl w-full h-auto object-cover opacity-90"
+              />
+              <div className="absolute -bottom-6 -left-6 rounded-xl border border-white/10 bg-black/80 p-4 shadow-xl backdrop-blur-md flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-green-500/20 flex items-center justify-center text-green-400">
+                  <Zap className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-xs text-gray-400">Content Generated</div>
+                  <div className="text-sm font-bold text-white">124 Posts</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 3: Who Can Use */}
-      <section id="who-can-use" className="py-24 bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center mb-16">
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-sm font-medium mb-6">
-              <Globe className="w-4 h-4" />
-              Built for India
-            </span>
-            <h2 className="text-3xl md:text-5xl font-medium tracking-tight text-foreground mb-4">
-              Who is LaunchPadia for?
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-              Whether you're just starting out or scaling up, LaunchPadia adapts to your needs.
-            </p>
+      {/* WHO IS THIS FOR */}
+      <section className="max-w-7xl mx-auto px-6 mt-20 sm:mt-32">
+        <div className="ring-1 ring-white/10 overflow-hidden bg-white/5 rounded-3xl backdrop-blur-sm">
+          <div className="flex flex-col sm:flex-row items-end justify-between p-8 border-b border-white/10 gap-4">
+            <div>
+              <h2 className="text-3xl sm:text-4xl tracking-tight font-semibold text-white" data-testid="text-who-title">Who is this for?</h2>
+              <p className="text-neutral-400 mt-2 max-w-md">Built effectively for modern Indian commerce brands.</p>
+            </div>
+            <div className="hidden sm:flex items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium tracking-tight text-white bg-white/10 border border-white/5">
+                <Zap className="w-3.5 h-3.5 text-yellow-400" />
+                <span>Built for Speed</span>
+              </span>
+            </div>
           </div>
 
-          {/* User Type Cards */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            
-            <div className="bg-gradient-to-br from-purple-900/30 to-purple-900/10 rounded-2xl p-6 border border-purple-500/20">
-              <div className="w-14 h-14 rounded-2xl bg-purple-500/20 flex items-center justify-center mb-4">
-                <Building2 className="w-7 h-7 text-purple-400" />
+          <div className="p-8 border-b border-white/10 hover:bg-white/[0.02] transition-colors">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+              <div className="md:col-span-1">
+                <div className="text-3xl font-medium tracking-tight text-white/30 tabular-nums">01</div>
               </div>
-              <h3 className="text-xl font-semibold text-foreground mb-2">Founders & Startups</h3>
-              <p className="text-muted-foreground text-sm mb-4">Launch your brand with AI-powered content that resonates with Indian customers.</p>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-purple-400" />
-                  Quick brand onboarding
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-purple-400" />
-                  Product launch content
-                </li>
-              </ul>
-            </div>
-
-            <div className="bg-gradient-to-br from-blue-900/30 to-blue-900/10 rounded-2xl p-6 border border-blue-500/20">
-              <div className="w-14 h-14 rounded-2xl bg-blue-500/20 flex items-center justify-center mb-4">
-                <Briefcase className="w-7 h-7 text-blue-400" />
+              <div className="md:col-span-8">
+                <h3 className="text-xl font-semibold text-white mb-4 md:hidden">D2C Founders</h3>
+                <ul className="space-y-3">
+                  <li className="flex items-start gap-3 text-sm text-neutral-300">
+                    <Check className="w-5 h-5 mt-0.5 text-purple-400 shrink-0" />
+                    <span>Solo founders who need to match or beat competitor posts without hiring a team.</span>
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-neutral-300">
+                    <Check className="w-5 h-5 mt-0.5 text-purple-400 shrink-0" />
+                    <span>Brands wanting consistent, high-performing social posts that stand out locally.</span>
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-neutral-300">
+                    <Check className="w-5 h-5 mt-0.5 text-purple-400 shrink-0" />
+                    <span>Owners looking for Hinglish or vernacular content that outperforms competitors.</span>
+                  </li>
+                </ul>
+                <div className="mt-6 flex items-center gap-4">
+                  <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&q=80&w=200" alt="Founder" className="w-24 h-16 object-cover rounded-lg opacity-60 grayscale hover:grayscale-0 transition-all" />
+                  <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&q=80&w=200" alt="Strategy" className="w-24 h-16 object-cover rounded-lg opacity-60 grayscale hover:grayscale-0 transition-all" />
+                </div>
               </div>
-              <h3 className="text-xl font-semibold text-foreground mb-2">SMBs & D2C Brands</h3>
-              <p className="text-muted-foreground text-sm mb-4">Scale your commerce with multilingual content across all channels.</p>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-blue-400" />
-                  Multi-channel scheduling
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-blue-400" />
-                  Lead management
-                </li>
-              </ul>
-            </div>
-
-            <div className="bg-gradient-to-br from-pink-900/30 to-pink-900/10 rounded-2xl p-6 border border-pink-500/20">
-              <div className="w-14 h-14 rounded-2xl bg-pink-500/20 flex items-center justify-center mb-4">
-                <Palette className="w-7 h-7 text-pink-400" />
+              <div className="md:col-span-3 md:text-right hidden md:block">
+                <h3 className="text-xl tracking-tight font-semibold text-white">D2C Founders</h3>
+                <p className="text-sm text-neutral-500 mt-1">Speed & Autonomy</p>
               </div>
-              <h3 className="text-xl font-semibold text-foreground mb-2">Creators & Influencers</h3>
-              <p className="text-muted-foreground text-sm mb-4">Create engaging content faster and grow your personal brand.</p>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-pink-400" />
-                  Content ideas on demand
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-pink-400" />
-                  Hinglish & regional content
-                </li>
-              </ul>
             </div>
-
-            <div className="bg-gradient-to-br from-green-900/30 to-green-900/10 rounded-2xl p-6 border border-green-500/20">
-              <div className="w-14 h-14 rounded-2xl bg-green-500/20 flex items-center justify-center mb-4">
-                <Megaphone className="w-7 h-7 text-green-400" />
-              </div>
-              <h3 className="text-xl font-semibold text-foreground mb-2">Marketing Agencies</h3>
-              <p className="text-muted-foreground text-sm mb-4">Manage multiple client brands from one powerful workspace.</p>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-400" />
-                  Multi-brand management
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-400" />
-                  Client analytics
-                </li>
-              </ul>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 4: How It Works */}
-      <section id="how-it-works" className="py-24 bg-neutral-900/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center mb-16">
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-sm font-medium mb-6">
-              <Zap className="w-4 h-4" />
-              Simple Setup
-            </span>
-            <h2 className="text-3xl md:text-5xl font-medium tracking-tight text-foreground mb-4">
-              Get started in 3 steps
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-              From zero to growth in minutes—no technical skills needed.
-            </p>
           </div>
 
-          {/* Steps */}
-          <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-            
-            <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center mx-auto mb-6 text-2xl font-bold">
-                1
+          <div className="p-8 hover:bg-white/[0.02] transition-colors">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+              <div className="md:col-span-1">
+                <div className="text-3xl font-medium tracking-tight text-white/30 tabular-nums">02</div>
               </div>
-              <h3 className="text-xl font-semibold text-foreground mb-3">Onboard Your Brand</h3>
-              <p className="text-muted-foreground">Add your brand details, tone, and target languages. LaunchPadia learns your style.</p>
-            </div>
-
-            <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center mx-auto mb-6 text-2xl font-bold">
-                2
+              <div className="md:col-span-8">
+                <h3 className="text-xl font-semibold text-white mb-4 md:hidden">Small Marketing Teams</h3>
+                <ul className="space-y-3">
+                  <li className="flex items-start gap-3 text-sm text-neutral-300">
+                    <Check className="w-5 h-5 mt-0.5 text-blue-400 shrink-0" />
+                    <span>Teams managing multiple channels with limited resources, needing competitive benchmarks.</span>
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-neutral-300">
+                    <Check className="w-5 h-5 mt-0.5 text-blue-400 shrink-0" />
+                    <span>Require endless content ideas inspired by top posts from similar brands.</span>
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-neutral-300">
+                    <Check className="w-5 h-5 mt-0.5 text-blue-400 shrink-0" />
+                    <span>Want to automate resizing and copywriting while staying ahead of the competition.</span>
+                  </li>
+                </ul>
               </div>
-              <h3 className="text-xl font-semibold text-foreground mb-3">Generate Content</h3>
-              <p className="text-muted-foreground">Create product descriptions, social posts, and ads in Hindi, Hinglish, or any Indian language.</p>
-            </div>
-
-            <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center mx-auto mb-6 text-2xl font-bold">
-                3
+              <div className="md:col-span-3 md:text-right hidden md:block">
+                <h3 className="text-xl tracking-tight font-semibold text-white">Marketing Teams</h3>
+                <p className="text-sm text-neutral-500 mt-1">Scale & Consistency</p>
               </div>
-              <h3 className="text-xl font-semibold text-foreground mb-3">Launch & Grow</h3>
-              <p className="text-muted-foreground">Schedule posts, capture leads, and track performance—all from one dashboard.</p>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 5: Pricing */}
-      <section id="pricing" className="py-24 bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-medium tracking-tight text-foreground mb-4">Simple Pricing</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-lg">Start free. Scale as you grow.</p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto items-center">
-            
-            {/* Free Tier */}
-            <div className="bg-muted/50 border border-border rounded-2xl p-8 hover:border-border transition-all backdrop-blur-sm">
-              <h3 className="text-xl font-semibold text-foreground mb-2">Free</h3>
-              <p className="text-muted-foreground text-sm mb-6">Perfect for getting started</p>
-              <div className="mb-6">
-                <span className="text-4xl font-bold text-foreground">₹0</span>
-                <span className="text-muted-foreground">/month</span>
-              </div>
-              <ul className="space-y-3 mb-8 text-sm text-muted-foreground">
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-400" />
-                  1 brand profile
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-400" />
-                  <strong className="text-foreground">30 AI credits</strong>/month
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-400" />
-                  Competitor Intelligence (view only)
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-400" />
-                  100 saved content pieces
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-400" />
-                  Basic analytics
-                </li>
-              </ul>
-              <a href="/api/login">
-                <Button variant="outline" className="w-full rounded-full border-border text-foreground hover:bg-white/10" data-testid="button-free-tier">
-                  Get Started Free
-                </Button>
-              </a>
-            </div>
-
-            {/* Pro Tier */}
-            <div className="bg-gradient-to-br from-purple-900/50 to-indigo-900/50 border border-purple-500/30 rounded-2xl p-8 shadow-2xl transform md:scale-105 relative backdrop-blur-sm">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-purple-500 text-foreground text-xs font-medium rounded-full">
-                Most Popular
-              </div>
-              <h3 className="text-xl font-semibold text-foreground mb-2">Pro</h3>
-              <p className="text-muted-foreground text-sm mb-6">For growing D2C businesses</p>
-              <div className="mb-2">
-                <span className="text-4xl font-bold text-foreground">₹999</span>
-                <span className="text-muted-foreground">/month</span>
-              </div>
-              <p className="text-xs text-muted-foreground mb-6">or $9.99 USD</p>
-              <ul className="space-y-3 mb-8 text-sm text-foreground/80">
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-purple-400" />
-                  5 brand profiles
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-purple-400" />
-                  <strong className="text-white">90 AI credits</strong>/month
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-purple-400" />
-                  <strong className="text-white">Full Competitor Intelligence</strong>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-purple-400" />
-                  Unlimited saved content
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-purple-400" />
-                  Advanced analytics
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-purple-400" />
-                  Priority support
-                </li>
-              </ul>
-              <a href="/api/login">
-                <Button className="w-full bg-white text-neutral-900 hover:bg-zinc-200 rounded-full" data-testid="button-pro-tier">
-                  Start Pro Now
-                </Button>
-              </a>
-            </div>
-
-            {/* Enterprise Tier */}
-            <div className="bg-muted/50 border border-border rounded-2xl p-8 hover:border-border transition-all backdrop-blur-sm">
-              <h3 className="text-xl font-semibold text-foreground mb-2">Agency</h3>
-              <p className="text-muted-foreground text-sm mb-6">For teams & agencies</p>
-              <div className="mb-6">
-                <span className="text-4xl font-bold text-foreground">Custom</span>
-              </div>
-              <ul className="space-y-3 mb-8 text-sm text-muted-foreground">
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-400" />
-                  Unlimited brand profiles
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-400" />
-                  <strong className="text-foreground">Unlimited AI credits</strong>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-400" />
-                  Custom competitor tracking
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-400" />
-                  API access
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-green-400" />
-                  Dedicated support
-                </li>
-              </ul>
-              <Button variant="outline" className="w-full rounded-full border-border text-foreground hover:bg-white/10" data-testid="button-enterprise-tier">
-                Contact Sales
-              </Button>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 7: Why Not ChatGPT */}
-      <section id="comparison" className="py-24 bg-neutral-900/50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-medium tracking-tight text-foreground mb-4">
-              Why not just use ChatGPT?
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-              Generic AI tools weren't built for selling. LaunchPadia was.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            <div className="bg-muted/50 rounded-2xl p-8 border border-border">
-              <h3 className="text-xl font-semibold text-muted-foreground mb-6">ChatGPT / Generic AI</h3>
-              <ul className="space-y-4">
-                <li className="flex items-center gap-3 text-muted-foreground">
-                  <X className="w-5 h-5 text-red-400 shrink-0" />
-                  Generic responses every time
-                </li>
-                <li className="flex items-center gap-3 text-muted-foreground">
-                  <X className="w-5 h-5 text-red-400 shrink-0" />
-                  No brand memory or context
-                </li>
-                <li className="flex items-center gap-3 text-muted-foreground">
-                  <X className="w-5 h-5 text-red-400 shrink-0" />
-                  Copy-paste to every platform
-                </li>
-                <li className="flex items-center gap-3 text-muted-foreground">
-                  <X className="w-5 h-5 text-red-400 shrink-0" />
-                  No scheduling or planning
-                </li>
-                <li className="flex items-center gap-3 text-muted-foreground">
-                  <X className="w-5 h-5 text-red-400 shrink-0" />
-                  No lead management
-                </li>
-              </ul>
-            </div>
-
-            <div className="bg-gradient-to-br from-purple-900/40 to-indigo-900/40 rounded-2xl p-8 border border-purple-500/30">
-              <h3 className="text-xl font-semibold text-foreground mb-6">LaunchPadia</h3>
-              <ul className="space-y-4">
-                <li className="flex items-center gap-3 text-foreground">
-                  <CheckCircle className="w-5 h-5 text-green-400 shrink-0" />
-                  Brand + tone memory built-in
-                </li>
-                <li className="flex items-center gap-3 text-foreground">
-                  <CheckCircle className="w-5 h-5 text-green-400 shrink-0" />
-                  Knows your products & offers
-                </li>
-                <li className="flex items-center gap-3 text-foreground">
-                  <CheckCircle className="w-5 h-5 text-green-400 shrink-0" />
-                  Built-in content planner
-                </li>
-                <li className="flex items-center gap-3 text-foreground">
-                  <CheckCircle className="w-5 h-5 text-green-400 shrink-0" />
-                  Lead inbox with suggested replies
-                </li>
-                <li className="flex items-center gap-3 text-foreground">
-                  <CheckCircle className="w-5 h-5 text-green-400 shrink-0" />
-                  Designed for selling, not just posting
-                </li>
-              </ul>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 8: FAQ */}
-      <section id="faq" className="py-24 bg-background">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-medium tracking-tight text-foreground mb-4">
-              Frequently Asked Questions
-            </h2>
-            <p className="text-muted-foreground text-lg">
-              Got questions? We've got answers.
-            </p>
-          </div>
-
-          <Accordion type="single" collapsible className="space-y-4">
-            <AccordionItem value="item-1" className="bg-muted/50 border border-border rounded-xl px-6">
-              <AccordionTrigger className="text-foreground hover:no-underline py-4">
-                Do I need technical knowledge to use LaunchPadia?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground pb-4">
-                Not at all! LaunchPadia is designed for founders, marketers, and business owners. If you can use WhatsApp, you can use LaunchPadia. Just onboard your brand and start generating content.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="item-2" className="bg-muted/50 border border-border rounded-xl px-6">
-              <AccordionTrigger className="text-foreground hover:no-underline py-4">
-                Does it work with WhatsApp?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground pb-4">
-                Yes! LaunchPadia helps you generate WhatsApp-ready messages, handle customer inquiries, and craft replies for price queries, COD questions, and order updates.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="item-3" className="bg-muted/50 border border-border rounded-xl px-6">
-              <AccordionTrigger className="text-foreground hover:no-underline py-4">
-                Can I use Hinglish or regional languages?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground pb-4">
-                Absolutely! LaunchPadia supports Hindi, English, Hinglish (code-mixed), Tamil, Telugu, Marathi, Bengali, and more. Generate content in the language your customers speak.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="item-4" className="bg-muted/50 border border-border rounded-xl px-6">
-              <AccordionTrigger className="text-foreground hover:no-underline py-4">
-                Is my data safe?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground pb-4">
-                Yes. We take data security seriously. Your brand data and content are encrypted and stored securely. We never share your information with third parties.
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="item-5" className="bg-muted/50 border border-border rounded-xl px-6">
-              <AccordionTrigger className="text-foreground hover:no-underline py-4">
-                Can I cancel anytime?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground pb-4">
-                Yes, you can cancel your subscription at any time. No long-term contracts, no hidden fees. Start free and upgrade only when you're ready.
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </div>
-      </section>
-
-      {/* SECTION 9: Final CTA */}
-      <section className="py-24 bg-gradient-to-br from-purple-900/30 via-neutral-950 to-indigo-900/30">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl md:text-5xl font-medium tracking-tight text-foreground mb-6">
-            Start growing your D2C brand today
-          </h2>
-          <p className="text-muted-foreground text-lg mb-10 max-w-2xl mx-auto">
-            Join founders, SMBs, creators, and agencies scaling with LaunchPadia.
+      {/* PROBLEM SECTION */}
+      <section className="py-24 px-6 relative">
+        <div className="max-w-4xl mx-auto text-center space-y-6">
+          <h2 className="text-3xl sm:text-5xl font-semibold text-white tracking-tight" data-testid="text-problem-title">Stop Guessing. Start Winning.</h2>
+          <p className="text-lg text-neutral-400 leading-relaxed">
+            Running a D2C brand is hard. You're juggling inventory, logistics, and customers.<br />
+            Social media often becomes a stressful afterthought.
           </p>
-          <a href="/api/login">
-            <Button 
-              size="lg" 
-              className="bg-white text-neutral-900 hover:bg-zinc-200 rounded-full px-8 py-4 text-base font-semibold shadow-lg hover:-translate-y-0.5 transition-all"
-              data-testid="button-cta-start"
-            >
-              Start Growing Free
-              <ArrowRight className="w-5 h-5 ml-2" />
-            </Button>
-          </a>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto mt-16">
+          <div className="bg-neutral-900/50 border border-white/5 p-8 rounded-2xl hover:border-red-500/20 transition-colors">
+            <div className="w-12 h-12 bg-red-500/10 rounded-lg flex items-center justify-center text-red-500 mb-6 font-bold text-xl">!</div>
+            <h3 className="text-xl font-semibold text-white mb-3">Inconsistent Posting</h3>
+            <p className="text-neutral-400 text-sm">Ghosting your audience for weeks because you're too busy packing orders.</p>
+          </div>
+          <div className="bg-neutral-900/50 border border-white/5 p-8 rounded-2xl hover:border-orange-500/20 transition-colors">
+            <div className="w-12 h-12 bg-orange-500/10 rounded-lg flex items-center justify-center text-orange-500 mb-6">
+              <MessageSquare className="w-6 h-6" />
+            </div>
+            <h3 className="text-xl font-semibold text-white mb-3">Missed Leads</h3>
+            <p className="text-neutral-400 text-sm">DMs sitting unread for days, losing potential sales to competitors.</p>
+          </div>
+          <div className="bg-neutral-900/50 border border-white/5 p-8 rounded-2xl hover:border-yellow-500/20 transition-colors">
+            <div className="w-12 h-12 bg-yellow-500/10 rounded-lg flex items-center justify-center text-yellow-500 mb-6">
+              <Layout className="w-6 h-6" />
+            </div>
+            <h3 className="text-xl font-semibold text-white mb-3">Creative Block</h3>
+            <p className="text-neutral-400 text-sm">Staring at a blank screen wondering "What should I post today?". We'll show you.</p>
+          </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-12 bg-background border-t border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-foreground">
-                L
-              </div>
-              <span className="font-medium text-foreground">LaunchPadia</span>
+      {/* TESTIMONIALS */}
+      <section id="features" className="py-20 relative overflow-hidden bg-white/[0.02]">
+        <div className="max-w-7xl mx-auto px-6 mb-12 text-center">
+          <span className="text-sm font-medium text-purple-400 uppercase tracking-widest">Trust</span>
+          <h2 className="mt-3 text-3xl sm:text-4xl font-semibold text-white" data-testid="text-testimonials-title">Why Founders choose LaunchPadia</h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-7xl mx-auto px-6 h-[600px] overflow-hidden mask-linear-gradient">
+          <div className="space-y-6" data-scroll-column="1">
+            <TestimonialCard quote="The AI writes just like me. My engagement doubled in a week." author="Priya S." role="Jewelry Brand" />
+            <TestimonialCard quote="Finally organized my Instagram. The planner is a lifesaver." author="Rahul M." role="Fitness Coach" />
+            <TestimonialCard quote="WhatsApp reply templates saved me 2 hours a day." author="Sneha K." role="Home Decor" />
+            <TestimonialCard quote="I can generate a month's content in 10 minutes." author="Arjun R." role="D2C Snacks" />
+          </div>
+          <div className="space-y-6" data-scroll-column="2">
+            <TestimonialCard quote="Simple, fast, and actually effective. Love it." author="Meera P." role="Skincare Founder" />
+            <TestimonialCard quote="LaunchPadia understands the Indian market context." author="Vikram S." role="Apparel Brand" />
+            <TestimonialCard quote="No more agency fees. I do it all myself now." author="Ananya G." role="Organic Food" />
+            <TestimonialCard quote="The content ideas are endless and actually trendy." author="Karan B." role="Footwear" />
+          </div>
+          <div className="space-y-6" data-scroll-column="3">
+            <TestimonialCard quote="Best investment for my small business growth." author="Riya J." role="Handmade Gifts" />
+            <TestimonialCard quote="The AI is scary good at predicting what works." author="Amit D." role="Tech Gadgets" />
+            <TestimonialCard quote="Support team is super responsive and helpful." author="Neha T." role="Fashion Accessories" />
+            <TestimonialCard quote="A complete game changer for my marketing workflow." author="Sanjay L." role="Beverage Startup" />
+          </div>
+        </div>
+      </section>
+
+      {/* HOW IT WORKS */}
+      <section id="how-it-works" className="py-24 px-6 border-t border-white/5">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl sm:text-4xl font-semibold text-white" data-testid="text-how-it-works-title">From Idea to Revenue in 4 Steps</h2>
+          </div>
+
+          <div className="grid md:grid-cols-4 gap-8">
+            <StepCard number="01" title="Onboard" desc="Tell us about your brand, products, and voice." />
+            <StepCard number="02" title="Generate" desc="AI creates endless posts, captions, and stories." />
+            <StepCard number="03" title="Plan" desc="Schedule your content across all channels." />
+            <StepCard number="04" title="Grow" desc="Engage leads and track your sales growth." />
+          </div>
+        </div>
+      </section>
+
+      {/* CTA SECTION */}
+      <section className="py-20 px-6">
+        <div className="relative max-w-5xl mx-auto rounded-3xl overflow-hidden bg-gradient-to-br from-purple-900/50 to-indigo-900/50 border border-purple-500/30 p-12 text-center">
+          <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20"></div>
+          <div className="relative z-10 space-y-6">
+            <h2 className="text-4xl sm:text-5xl font-bold text-white tracking-tight" data-testid="text-cta-title">Ready to take off?</h2>
+            <p className="text-lg text-purple-200 max-w-xl mx-auto">Join hundreds of D2C founders growing their brands with LaunchPadia today.</p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+              <Link href="/signup">
+                <Button size="lg" className="bg-white text-black hover:bg-gray-100 rounded-full px-8 h-12 text-base" data-testid="button-cta-get-started">Get Started for Free</Button>
+              </Link>
+              <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10 rounded-full px-8 h-12" data-testid="button-cta-book-demo">Book Demo</Button>
             </div>
-            <div className="flex gap-8 text-sm text-muted-foreground">
-              <a href="#features" className="hover:text-foreground transition-colors">Features</a>
-              <a href="#who-can-use" className="hover:text-foreground transition-colors">Who It's For</a>
-              <a href="#pricing" className="hover:text-foreground transition-colors">Pricing</a>
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="border-t border-white/10 py-12 bg-black">
+        <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-4 gap-8 text-sm">
+          <div className="col-span-1 space-y-4">
+            <div className="flex items-center gap-2 font-bold text-white text-lg">
+              <div className="w-6 h-6 rounded bg-purple-600 flex items-center justify-center text-xs">L</div>
+              LaunchPadia
             </div>
-            <p className="text-sm text-zinc-500">© 2024 LaunchPadia. All rights reserved.</p>
+            <p className="text-neutral-500">Empowering Indian D2C brands with AI-driven growth tools.</p>
+          </div>
+          <div>
+            <h4 className="font-semibold text-white mb-4">Product</h4>
+            <ul className="space-y-2 text-neutral-500">
+              <li><a href="#" className="hover:text-white">Content Studio</a></li>
+              <li><a href="#" className="hover:text-white">Planner</a></li>
+              <li><a href="#" className="hover:text-white">Lead Inbox</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-semibold text-white mb-4">Company</h4>
+            <ul className="space-y-2 text-neutral-500">
+              <li><a href="#" className="hover:text-white">About Us</a></li>
+              <li><a href="#" className="hover:text-white">Careers</a></li>
+              <li><a href="#" className="hover:text-white">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-semibold text-white mb-4">Legal</h4>
+            <ul className="space-y-2 text-neutral-500">
+              <li><a href="#" className="hover:text-white">Privacy Policy</a></li>
+              <li><a href="#" className="hover:text-white">Terms of Service</a></li>
+            </ul>
           </div>
         </div>
       </footer>
     </div>
   );
+}
+
+function TestimonialCard({ quote, author, role }: { quote: string, author: string, role: string }) {
+  return (
+    <div className="rounded-2xl border p-6 border-white/10 bg-neutral-900/40 backdrop-blur-sm">
+      <blockquote className="text-base text-neutral-200 mb-4">
+        <span className="flex gap-2">
+          <Quote className="w-4 h-4 text-purple-500/50 shrink-0" />
+          "{quote}"
+        </span>
+      </blockquote>
+      <div className="flex items-center gap-3">
+        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-gray-700 to-gray-600 flex items-center justify-center text-xs font-bold text-white">
+          {author.charAt(0)}
+        </div>
+        <div>
+          <div className="text-sm font-medium text-white">{author}</div>
+          <div className="text-xs text-neutral-500">{role}</div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function StepCard({ number, title, desc }: { number: string, title: string, desc: string }) {
+  return (
+    <div className="p-6 rounded-2xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-colors relative overflow-hidden group">
+      <div className="absolute top-0 right-0 p-4 opacity-10 font-bold text-4xl text-white group-hover:scale-110 transition-transform">{number}</div>
+      <h3 className="text-xl font-semibold text-white mb-2 relative z-10">{title}</h3>
+      <p className="text-sm text-neutral-400 relative z-10">{desc}</p>
+    </div>
+  )
 }

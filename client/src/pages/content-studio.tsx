@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Filter, MoreHorizontal, Plus, Sparkles, Copy, CalendarPlus, Trash2, Edit, Save, Loader2, RefreshCw, Check } from "lucide-react";
+import { Sparkles, Copy, CalendarPlus, Trash2, Edit, Save, Loader2, RefreshCw, Check, Filter } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -18,18 +18,7 @@ import { UpgradeModal } from "@/components/upgrade-modal";
 
 export default function ContentStudio() {
   const queryClient = useQueryClient();
-  const [isIdeaDrawerOpen, setIsIdeaDrawerOpen] = useState(false);
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
-  const [newIdea, setNewIdea] = useState({ title: "", description: "", channel: "instagram", language: "English", offerTag: "General" });
-
-  const { data: ideas = [] } = useQuery({
-    queryKey: ['content-ideas'],
-    queryFn: async () => {
-      const res = await fetch('/api/content-ideas');
-      if (!res.ok) throw new Error('Failed to fetch ideas');
-      return res.json();
-    }
-  });
 
   const { data: library = [] } = useQuery({
     queryKey: ['content-library'],
@@ -41,7 +30,7 @@ export default function ContentStudio() {
   });
   
   // Generation State
-  const [activeTab, setActiveTab] = useState("ideas");
+  const [activeTab, setActiveTab] = useState("generate");
   const [genType, setGenType] = useState("Product Post");
   const [genChannel, setGenChannel] = useState("instagram");
   const [genInstruction, setGenInstruction] = useState("");
@@ -69,50 +58,6 @@ export default function ContentStudio() {
     if (channel) setGenChannel(channel);
     if (instruction) setGenInstruction(instruction);
   }, []);
-
-  const addIdeaMutation = useMutation({
-    mutationFn: async (ideaData: any) => {
-      const res = await fetch('/api/content-ideas', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(ideaData)
-      });
-      if (!res.ok) throw new Error('Failed to add idea');
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['content-ideas'] });
-      setIsIdeaDrawerOpen(false);
-      toast({ title: "Idea Added", description: "New content idea saved successfully." });
-    }
-  });
-
-  const deleteIdeaMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const res = await fetch(`/api/content-ideas/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Failed to delete idea');
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['content-ideas'] });
-      toast({ title: "Idea Deleted", description: "Idea removed from your list." });
-    }
-  });
-
-  const handleAddIdea = () => {
-    addIdeaMutation.mutate({
-      title: newIdea.title,
-      description: newIdea.description,
-      channel: [newIdea.channel],
-      language: newIdea.language,
-      tags: ["new"],
-      offerTag: newIdea.offerTag
-    });
-  };
-
-  const handleDeleteIdea = (id: string) => {
-    deleteIdeaMutation.mutate(id);
-  };
 
   const generateMutation = useMutation({
     mutationFn: async (params: any) => {
@@ -276,118 +221,10 @@ export default function ContentStudio() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 max-w-[400px] bg-white/5">
-            <TabsTrigger value="ideas" className="data-[state=active]:bg-purple-600 data-[state=active]:text-white">Ideas</TabsTrigger>
-            <TabsTrigger value="generate" className="data-[state=active]:bg-purple-600 data-[state=active]:text-white">Generate</TabsTrigger>
-            <TabsTrigger value="library" className="data-[state=active]:bg-purple-600 data-[state=active]:text-white">Library</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 max-w-[300px] bg-white/5">
+            <TabsTrigger value="generate" data-testid="tab-generate" className="data-[state=active]:bg-purple-600 data-[state=active]:text-white">Generate</TabsTrigger>
+            <TabsTrigger value="library" data-testid="tab-library" className="data-[state=active]:bg-purple-600 data-[state=active]:text-white">Library</TabsTrigger>
           </TabsList>
-
-          {/* IDEAS TAB */}
-          <TabsContent value="ideas" className="mt-6 space-y-6">
-             <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold text-white">Content Ideas</h3>
-                <Button size="sm" onClick={() => setIsIdeaDrawerOpen(true)} className="bg-white text-black hover:bg-gray-200"><Plus className="w-4 h-4 mr-2"/> Add Idea</Button>
-             </div>
-             
-             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {ideas.map(idea => (
-                    <Card key={idea.id} className="cursor-pointer bg-white/5 border-white/10 hover:border-purple-500/50 transition-colors group">
-                        <CardHeader className="pb-2">
-                            <div className="flex justify-between items-start">
-                                <Badge variant="outline" className="mb-2 bg-yellow-500/10 text-yellow-500 border-yellow-500/20">{idea.offerTag || "General"}</Badge>
-                                <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-white" onClick={(e) => { e.stopPropagation(); handleDeleteIdea(idea.id); }}>
-                                    <Trash2 className="w-4 h-4"/>
-                                </Button>
-                            </div>
-                            <CardTitle className="text-base text-white">{idea.title}</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-sm text-muted-foreground mb-4">{idea.description}</p>
-                            <div className="flex flex-wrap gap-2">
-                                {idea.tags.map(tag => <Badge key={tag} variant="secondary" className="text-[10px] bg-white/10 text-gray-300 hover:bg-white/20">{tag}</Badge>)}
-                            </div>
-                        </CardContent>
-                        <CardFooter className="pt-0 text-xs text-muted-foreground flex justify-between items-center">
-                            <div className="flex gap-2">
-                                {idea.channel.map(c => <span key={c} className="capitalize">{c}</span>)}
-                            </div>
-                            <Button variant="ghost" size="sm" className="h-6 text-xs text-purple-400 hover:text-purple-300 hover:bg-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => { setActiveTab("generate"); setGenInstruction(idea.description); }}>
-                                Generate <Sparkles className="w-3 h-3 ml-1"/>
-                            </Button>
-                        </CardFooter>
-                    </Card>
-                ))}
-             </div>
-
-             {/* Add Idea Drawer */}
-             <Sheet open={isIdeaDrawerOpen} onOpenChange={setIsIdeaDrawerOpen}>
-                <SheetContent className="bg-black border-l border-white/10 text-white">
-                    <SheetHeader>
-                        <SheetTitle className="text-white">Add New Idea</SheetTitle>
-                        <SheetDescription>Capture a thought for your next post.</SheetDescription>
-                    </SheetHeader>
-                    <div className="space-y-4 py-6">
-                        <div className="space-y-2">
-                            <Label>Title</Label>
-                            <Input 
-                                className="bg-white/5 border-white/10" 
-                                placeholder="e.g. Diwali Flash Sale" 
-                                value={newIdea.title}
-                                onChange={(e) => setNewIdea({...newIdea, title: e.target.value})}
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label>Description</Label>
-                            <Textarea 
-                                className="bg-white/5 border-white/10" 
-                                placeholder="What's this idea about?"
-                                value={newIdea.description}
-                                onChange={(e) => setNewIdea({...newIdea, description: e.target.value})}
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label>Tag</Label>
-                            <Input 
-                                className="bg-white/5 border-white/10" 
-                                placeholder="e.g. Offer, Product, Viral" 
-                                value={newIdea.offerTag}
-                                onChange={(e) => setNewIdea({...newIdea, offerTag: e.target.value})}
-                            />
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label>Channel</Label>
-                                <select 
-                                    className="w-full p-2 rounded bg-black border border-white/10 text-white text-sm"
-                                    value={newIdea.channel}
-                                    onChange={(e) => setNewIdea({...newIdea, channel: e.target.value})}
-                                >
-                                    <option value="instagram">Instagram</option>
-                                    <option value="whatsapp">WhatsApp</option>
-                                    <option value="linkedin">LinkedIn</option>
-                                </select>
-                            </div>
-                            <div className="space-y-2">
-                                <Label>Language</Label>
-                                <select 
-                                    className="w-full p-2 rounded bg-black border border-white/10 text-white text-sm"
-                                    value={newIdea.language}
-                                    onChange={(e) => setNewIdea({...newIdea, language: e.target.value})}
-                                >
-                                    <option>English</option>
-                                    <option>Hinglish</option>
-                                    <option>Hindi</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <SheetFooter>
-                        <Button className="w-full bg-purple-600 hover:bg-purple-700 text-white" onClick={handleAddIdea}>Save Idea</Button>
-                    </SheetFooter>
-                </SheetContent>
-             </Sheet>
-
-          </TabsContent>
 
           {/* GENERATE TAB */}
           <TabsContent value="generate" className="mt-6 space-y-6">

@@ -59,6 +59,18 @@ Preferred communication style: Simple, everyday language.
 - **Database Fields Added**: `users.plan`, `users.credits_used`, `users.credits_reset_at`, `users.billing_currency`
 - **New API Endpoints**: `/api/credits`, `/api/competitor-posts`, `/api/saved-ideas`
 
+### December 17, 2025 - Navigation Refactoring
+- **Centralized RouteGuard**: ALL navigation redirects now handled by `RouteGuard.tsx` component
+- **4-State User Flow**:
+  - State 0: Not authenticated - can access `/`, `/login`, `/signup`; redirected from `/app/*` and `/onboarding`
+  - State 1: Authenticated, no brand profile - redirected to `/onboarding` from `/app/*` and auth pages
+  - State 2: Authenticated, onboarding incomplete - redirected to `/onboarding` from `/app/*` and auth pages
+  - State 3: Fully onboarded - has full access; redirected from `/onboarding` and auth pages to `/app/dashboard`
+- **Content Studio Simplified**: Removed Ideas tab - now only has Generate and Library tabs
+- **Landing Page Updated**: New modern design with hero, testimonials, "Who is this for", problem sections
+- **No Scattered Redirects**: Removed all `setLocation` redirects from onboarding.tsx, insights.tsx, and other pages
+- **ProtectedRoute Uses Redirect**: Returns `<Redirect>` component instead of null to prevent blank screens
+
 ### Application Structure
 ```
 client/           # React frontend
@@ -80,11 +92,16 @@ shared/           # Shared code between client/server
 - **Session Store**: PostgreSQL-backed sessions with connect-pg-simple (auto-creates table)
 - **Public Routes**: `/` (landing), `/login`, `/signup`
 - **Onboarding**: `/onboarding` - Required for new users before accessing app
-- **Protected Routes**: `/app/dashboard`, `/app/brand-tone`, `/app/content-studio`, `/app/planner`, `/app/lead-inbox`, `/app/insights`, `/app/settings`
+- **Protected Routes**: `/app/dashboard`, `/app/brand-tone`, `/app/content-studio`, `/app/ideas`, `/app/planner`, `/app/lead-inbox`, `/app/insights`, `/app/settings`
+- **RouteGuard Component**: Centralized navigation control (client/src/components/RouteGuard.tsx)
+  - ALL redirects happen here - no redirects allowed in individual pages
+  - Implements 4-state user flow for consistent navigation behavior
+  - Uses explicit `<Redirect>` components to prevent blank screens
 - **Auth Guards**: 
   - Unauthenticated users on `/app/*` redirect to `/login`
-  - Authenticated users without brand profile redirect to `/onboarding`
-  - Post-login redirects to `/app/dashboard` or `/onboarding` based on status
+  - Authenticated users without completed onboarding redirect to `/onboarding`
+  - Authenticated users accessing `/login` or `/signup` redirect to `/onboarding` or `/app/dashboard`
+  - Fully onboarded users on `/onboarding` redirect to `/app/dashboard`
 
 ### Key Design Decisions
 1. **Monorepo structure**: Client, server, and shared code in single repository for easier development
