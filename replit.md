@@ -115,3 +115,24 @@ shared/           # Shared code between client/server
 - Resend for magic link email delivery
 - Stripe for billing/payments
 - AI content generation (OpenAI/Google Generative AI packages present)
+
+## Production Deployment
+
+### Database Setup
+Development and production use **separate PostgreSQL databases**. When publishing:
+1. Schema changes need to be pushed to production: `npm run db:push`
+2. Competitor posts need to be seeded in production after schema sync
+
+### Seeding Production Data
+The `server/seed.ts` file contains `seedCompetitorPosts()` function which seeds 6 competitor posts from top D2C brands (Mamaearth, boAt, Licious, Sugar Cosmetics, Wakefit, The Whole Truth).
+
+To seed production:
+1. Ensure `DATABASE_URL` points to production database
+2. Import and call `seedCompetitorPosts()` from the seed module
+3. Or run seeding as part of the first app startup
+
+### Credit Limits
+- **Free Plan**: 30 AI credits/month, 1 brand profile
+- **Pro Plan**: 90 AI credits/month at ₹999 ($9.99 USD), 5 brand profiles
+- Credits reset monthly based on `users.creditsResetAt` timestamp
+- Server enforces limits via `/api/credits` endpoint, returns HTTP 402 when exhausted

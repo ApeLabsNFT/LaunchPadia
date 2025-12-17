@@ -257,8 +257,19 @@ export default function LandingPage() {
           </div>
 
           {/* Feature Cards */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-6">
             
+            <div className="bg-gradient-to-br from-yellow-900/30 to-yellow-900/10 backdrop-blur-sm rounded-2xl p-6 border border-yellow-500/30 hover:border-yellow-500/50 transition-colors group relative">
+              <div className="absolute -top-2 right-4 px-2 py-0.5 bg-yellow-500 text-black text-[10px] font-bold rounded-full">
+                NEW
+              </div>
+              <div className="w-12 h-12 rounded-xl bg-yellow-500/20 flex items-center justify-center mb-4 group-hover:bg-yellow-500/30 transition-colors">
+                <TrendingUp className="w-6 h-6 text-yellow-400" />
+              </div>
+              <h3 className="text-lg font-semibold text-foreground mb-2">Competitor Intelligence</h3>
+              <p className="text-muted-foreground text-sm">Discover what's working for top D2C brands and generate similar content instantly.</p>
+            </div>
+
             <div className="bg-muted/50 backdrop-blur-sm rounded-2xl p-6 border border-border hover:border-purple-500/30 transition-colors group">
               <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center mb-4 group-hover:bg-purple-500/30 transition-colors">
                 <Sparkles className="w-6 h-6 text-purple-400" />
@@ -464,7 +475,15 @@ export default function LandingPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-green-400" />
-                  50 AI generations/month
+                  <strong className="text-foreground">30 AI credits</strong>/month
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-green-400" />
+                  Competitor Intelligence (view only)
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-green-400" />
+                  100 saved content pieces
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-green-400" />
@@ -473,7 +492,7 @@ export default function LandingPage() {
               </ul>
               <a href="/api/login">
                 <Button variant="outline" className="w-full rounded-full border-border text-foreground hover:bg-white/10" data-testid="button-free-tier">
-                  Get Started
+                  Get Started Free
                 </Button>
               </a>
             </div>
@@ -484,11 +503,12 @@ export default function LandingPage() {
                 Most Popular
               </div>
               <h3 className="text-xl font-semibold text-foreground mb-2">Pro</h3>
-              <p className="text-muted-foreground text-sm mb-6">For growing businesses</p>
-              <div className="mb-6">
+              <p className="text-muted-foreground text-sm mb-6">For growing D2C businesses</p>
+              <div className="mb-2">
                 <span className="text-4xl font-bold text-foreground">₹999</span>
                 <span className="text-muted-foreground">/month</span>
               </div>
+              <p className="text-xs text-muted-foreground mb-6">or $9.99 USD</p>
               <ul className="space-y-3 mb-8 text-sm text-foreground/80">
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-purple-400" />
@@ -496,7 +516,15 @@ export default function LandingPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-purple-400" />
-                  Unlimited AI generations
+                  <strong className="text-white">90 AI credits</strong>/month
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-purple-400" />
+                  <strong className="text-white">Full Competitor Intelligence</strong>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-purple-400" />
+                  Unlimited saved content
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-purple-400" />
@@ -509,7 +537,7 @@ export default function LandingPage() {
               </ul>
               <a href="/api/login">
                 <Button className="w-full bg-white text-neutral-900 hover:bg-zinc-200 rounded-full" data-testid="button-pro-tier">
-                  Start Pro Trial
+                  Start Pro Now
                 </Button>
               </a>
             </div>
@@ -528,7 +556,15 @@ export default function LandingPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-green-400" />
-                  Custom AI training
+                  <strong className="text-foreground">Unlimited AI credits</strong>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-green-400" />
+                  Custom competitor tracking
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-green-400" />
+                  API access
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 text-green-400" />

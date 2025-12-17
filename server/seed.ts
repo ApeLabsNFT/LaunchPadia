@@ -1,6 +1,6 @@
 import { storage } from "./storage";
 import { db } from "./db";
-import { users } from "@shared/schema";
+import { users, competitorPosts } from "@shared/schema";
 import { eq } from "drizzle-orm";
 
 const MOCK_USER_ID = "demo-user-123";
@@ -12,10 +12,11 @@ export async function seedDatabase() {
     // Create demo user if doesn't exist
     const existingUser = await storage.getUser(MOCK_USER_ID);
     if (!existingUser) {
-      await db.insert(users).values({
+      await db!.insert(users).values({
         id: MOCK_USER_ID,
-        username: "demo",
-        password: "demo", // In production, hash this
+        email: "demo@launchpadia.com",
+        firstName: "Demo",
+        lastName: "User",
       });
       console.log("Created demo user");
     }
@@ -165,9 +166,107 @@ export async function seedDatabase() {
       await storage.createLead(lead);
     }
 
+    // Seed Competitor Posts (for Ideas page)
+    await seedCompetitorPosts();
+
     console.log("Database seeded successfully!");
   } catch (error) {
     console.error("Error seeding database:", error);
+    throw error;
+  }
+}
+
+export async function seedCompetitorPosts() {
+  try {
+    // Check if competitor posts already exist
+    const existingPosts = await db!.select().from(competitorPosts).limit(1);
+    if (existingPosts.length > 0) {
+      console.log("Competitor posts already seeded, skipping...");
+      return;
+    }
+
+    const posts = [
+      {
+        brandName: "Mamaearth",
+        brandHandle: "@maaborindiaofficial",
+        platform: "instagram",
+        postContent: "Your hair deserves the goodness of nature 🌿 Our Onion Hair Oil is packed with the power of red onion for stronger, thicker hair. No sulfates, no parabens - just pure care for your crowning glory! ✨ #MamaearthOnionOil #NaturalHairCare #HairGoals",
+        likes: 45200,
+        comments: 892,
+        shares: 1250,
+        industry: "D2C (Beauty)",
+        language: "English",
+        whyItWorked: "Emotional hook + ingredient focus + clear benefit. Addresses a common hair concern with natural solution.",
+      },
+      {
+        brandName: "boAt",
+        brandHandle: "@boat.lifestyle",
+        platform: "instagram",
+        postContent: "Bass drop ho ya Insta scroll 🎧 Boat Airdopes keep up with your vibe all day long! 40 hours of playtime, IPX4 water resistance - ye hai asli #BoAthead energy 🔥 Ab sound ke saath no compromise!",
+        likes: 38500,
+        comments: 1420,
+        shares: 890,
+        industry: "Consumer Electronics",
+        language: "Hinglish",
+        whyItWorked: "Hinglish resonates with Gen-Z. Product specs wrapped in lifestyle messaging. Strong hashtag community building.",
+      },
+      {
+        brandName: "Licious",
+        brandHandle: "@laboratorieslicious",
+        platform: "instagram",
+        postContent: "Weekend plans sorted! 🍗 Fresh chicken delivered to your door in under 2 hours. Farm to fork freshness, vacuum-packed for quality. Order now for Sunday BBQ! 🔥 Use code WEEKEND20 for 20% off. #LiciousFresh #MeatLovers",
+        likes: 12800,
+        comments: 456,
+        shares: 234,
+        industry: "Food & Beverage",
+        language: "English",
+        whyItWorked: "Urgency + discount code + weekend occasion. Clear value prop with delivery promise. Time-sensitive offer drives action.",
+      },
+      {
+        brandName: "Sugar Cosmetics",
+        brandHandle: "@sugarcosmetics",
+        platform: "instagram",
+        postContent: "POV: Aapka lipstick 8 hours baad bhi fresh hai 💄✨ Introducing our new Matte Attack Transferproof Lipstick - smudge-proof, kiss-proof, life-proof! 50 shades, sab ke liye kuch na kuch 💋 #SUGARCosmetics #MatteAttack #TransferproofLipstick",
+        likes: 52100,
+        comments: 2340,
+        shares: 1890,
+        industry: "D2C (Beauty)",
+        language: "Hinglish",
+        whyItWorked: "POV format trending on Reels. Pain point (lipstick fading) + solution. Variety (50 shades) suggests inclusivity.",
+      },
+      {
+        brandName: "Wakefit",
+        brandHandle: "@wakefitco",
+        platform: "instagram",
+        postContent: "Neend aachi toh din acha 😴 8 hours ki perfect neend ke liye Wakefit Orthopaedic Mattress. 100-night trial, 10-year warranty. Ab back pain ko bolo bye-bye! Free delivery + easy EMI available. #WakefitSleep #BetterSleep #MattressIndia",
+        likes: 8900,
+        comments: 234,
+        shares: 156,
+        industry: "Home & Furniture",
+        language: "Hinglish",
+        whyItWorked: "Health benefit focus. Risk-free trial builds trust. EMI option addresses price sensitivity. Regional language connect.",
+      },
+      {
+        brandName: "The Whole Truth",
+        brandHandle: "@thewholetruthfoods",
+        platform: "instagram",
+        postContent: "Reading food labels shouldn't require a PhD 🎓 That's why we put EVERYTHING on the front. No hidden sugars, no fake protein claims, no BS. Just real food for real people. Try our protein bars - only 6 ingredients you can actually pronounce! #CleanLabel #NoBS #TheWholeTruth",
+        likes: 15600,
+        comments: 678,
+        shares: 890,
+        industry: "Food & Beverage",
+        language: "English",
+        whyItWorked: "Anti-industry positioning. Transparency as USP. Humor (PhD joke) makes brand approachable. Educational + entertaining.",
+      },
+    ];
+
+    for (const post of posts) {
+      await db!.insert(competitorPosts).values(post);
+    }
+
+    console.log("Competitor posts seeded successfully!");
+  } catch (error) {
+    console.error("Error seeding competitor posts:", error);
     throw error;
   }
 }
