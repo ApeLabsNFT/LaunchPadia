@@ -9,7 +9,8 @@ import {
   Zap,
   Menu,
   X,
-  LogOut
+  LogOut,
+  Lightbulb
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ import { useState } from "react";
 const NAVIGATION = [
   { name: "Dashboard", href: "/app/dashboard", icon: LayoutDashboard },
   { name: "Brand & Tone", href: "/app/brand-tone", icon: Zap },
+  { name: "Ideas", href: "/app/ideas", icon: Lightbulb },
   { name: "Content Studio", href: "/app/content-studio", icon: PenTool },
   { name: "Planner", href: "/app/planner", icon: Calendar },
   { name: "Lead Inbox", href: "/app/lead-inbox", icon: MessageSquare },

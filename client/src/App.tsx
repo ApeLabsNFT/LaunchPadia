@@ -17,6 +17,7 @@ import Insights from "@/pages/insights";
 import Settings from "@/pages/settings";
 import LandingPage from "@/pages/landing";
 import AuthPage from "@/pages/auth";
+import IdeasPage from "@/pages/ideas";
 
 function ProtectedRoute({ component: Component, isOnboarding = false }: { component: React.ComponentType; isOnboarding?: boolean }) {
   const { isAuthenticated, isLoading } = useAuth();
@@ -89,6 +90,9 @@ function Router() {
       </Route>
       <Route path="/app/content-studio">
         <ProtectedRoute component={ContentStudio} />
+      </Route>
+      <Route path="/app/ideas">
+        <ProtectedRoute component={IdeasPage} />
       </Route>
       <Route path="/app/planner">
         <ProtectedRoute component={Planner} />
