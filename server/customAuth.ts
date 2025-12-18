@@ -108,16 +108,22 @@ export async function setupCustomAuth(app: Express) {
       const { token } = req.query;
       
       if (!token || typeof token !== 'string') {
+        console.log("Verify: Invalid or missing token");
         return res.redirect("/login?error=invalid_token");
       }
 
+      console.log("Verify: Looking up token...");
+      
       // Verify token
       const magicToken = await storage.verifyMagicToken(token);
       
       if (!magicToken) {
+        console.log("Verify: Token not found or expired");
         return res.redirect("/login?error=expired_token");
       }
 
+      console.log("Verify: Token valid for email:", magicToken.email);
+      
       // Mark token as used
       await storage.markTokenUsed(token);
       
@@ -125,22 +131,34 @@ export async function setupCustomAuth(app: Express) {
       let user = await storage.getUserByEmail(magicToken.email);
       
       if (!user) {
+        console.log("Verify: Creating new user for:", magicToken.email);
         user = await storage.createUserByEmail(magicToken.email);
       }
 
+      console.log("Verify: User found/created, id:", user.id);
+
       // Create session
       req.session.userId = user.id;
+      
+      // Save session explicitly to ensure it's persisted
+      req.session.save((saveErr) => {
+        if (saveErr) {
+          console.error("Session save error:", saveErr);
+        }
+      });
       
       // Check if user has completed onboarding
       const brandProfile = await storage.getBrandProfile(user.id);
       
       if (brandProfile && brandProfile.onboardingComplete) {
+        console.log("Verify: Redirecting to dashboard");
         res.redirect("/app/dashboard");
       } else {
+        console.log("Verify: Redirecting to onboarding");
         res.redirect("/onboarding");
       }
     } catch (error: any) {
-      console.error("Token verification error:", error);
+      console.error("Token verification error:", error.message, error.stack);
       res.redirect("/login?error=verification_failed");
     }
   });
