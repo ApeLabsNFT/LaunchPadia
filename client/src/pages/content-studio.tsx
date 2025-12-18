@@ -287,9 +287,9 @@ export default function ContentStudio() {
                                 <SelectTrigger className="h-10 w-full border border-white/10 bg-black text-white" data-testid="select-language">
                                     <SelectValue placeholder="Select language" />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent className="bg-black border-white/10 max-h-[300px] overflow-y-auto z-50" position="popper" sideOffset={4}>
                                     {SUPPORTED_LANGUAGES.map(lang => (
-                                        <SelectItem key={lang.id} value={lang.label}>{lang.label} ({lang.nativeLabel})</SelectItem>
+                                        <SelectItem key={lang.id} value={lang.label} className="text-white hover:bg-white/10 focus:bg-white/10 cursor-pointer">{lang.label} ({lang.nativeLabel})</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
@@ -336,7 +336,10 @@ export default function ContentStudio() {
                                     </div>
                                     <div className="flex gap-2">
                                         <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white" onClick={() => { handleGenerate() }}><RefreshCw className="w-4 h-4"/></Button>
-                                        <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white"><Copy className="w-4 h-4"/></Button>
+                                        <Button variant="ghost" size="icon" className="hover:bg-white/10 text-gray-400 hover:text-white" onClick={() => {
+                                          navigator.clipboard.writeText(result.content);
+                                          toast({ title: "Copied!", description: "Content copied to clipboard" });
+                                        }}><Copy className="w-4 h-4"/></Button>
                                     </div>
                                 </CardHeader>
                                 <CardContent>
