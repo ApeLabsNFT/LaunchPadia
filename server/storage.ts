@@ -57,6 +57,7 @@ export interface IStorage {
   
   getScheduledContent(userId: string): Promise<ScheduledContent[]>;
   createScheduledContent(schedule: InsertScheduledContent): Promise<ScheduledContent>;
+  updateScheduledContent(id: string, data: Partial<InsertScheduledContent>): Promise<ScheduledContent>;
   deleteScheduledContent(id: string): Promise<void>;
   
   getLeads(userId: string): Promise<Lead[]>;
@@ -91,6 +92,11 @@ export interface IStorage {
   trackFirstContent(userId: string): Promise<void>;
   trackFirstSave(userId: string): Promise<void>;
   trackFirstSchedule(userId: string): Promise<void>;
+  
+  // Ideas refresh limits
+  getIdeasRefreshInfo(userId: string): Promise<{ plan: string; refreshCount: number; lastRefreshAt: Date | null }>;
+  trackIdeasRefresh(userId: string): Promise<void>;
+  canRefreshIdeas(userId: string): Promise<{ allowed: boolean; reason?: string; remaining?: number }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -204,6 +210,15 @@ export class DatabaseStorage implements IStorage {
       .values(schedule)
       .returning();
     return created;
+  }
+
+  async updateScheduledContent(id: string, data: Partial<InsertScheduledContent>): Promise<ScheduledContent> {
+    const [updated] = await getDb()
+      .update(scheduledContent)
+      .set(data)
+      .where(eq(scheduledContent.id, id))
+      .returning();
+    return updated;
   }
 
   async deleteScheduledContent(id: string): Promise<void> {
@@ -431,6 +446,80 @@ export class DatabaseStorage implements IStorage {
         .update(users)
         .set({ firstScheduleAt: new Date(), updatedAt: new Date() })
         .where(eq(users.id, userId));
+    }
+  }
+
+  // Ideas refresh limits
+  async getIdeasRefreshInfo(userId: string): Promise<{ plan: string; refreshCount: number; lastRefreshAt: Date | null }> {
+    const user = await this.getUser(userId);
+    if (!user) {
+      return { plan: 'free', refreshCount: 0, lastRefreshAt: null };
+    }
+    return {
+      plan: user.plan ?? 'free',
+      refreshCount: user.ideasRefreshCount ?? 0,
+      lastRefreshAt: user.lastIdeasRefreshAt ?? null
+    };
+  }
+
+  async trackIdeasRefresh(userId: string): Promise<void> {
+    const user = await this.getUser(userId);
+    if (user) {
+      await getDb()
+        .update(users)
+        .set({ 
+          ideasRefreshCount: (user.ideasRefreshCount ?? 0) + 1,
+          lastIdeasRefreshAt: new Date(),
+          updatedAt: new Date() 
+        })
+        .where(eq(users.id, userId));
+    }
+  }
+
+  async canRefreshIdeas(userId: string): Promise<{ allowed: boolean; reason?: string; remaining?: number }> {
+    const user = await this.getUser(userId);
+    if (!user) {
+      return { allowed: false, reason: 'User not found' };
+    }
+
+    const plan = user.plan ?? 'free';
+    const refreshCount = user.ideasRefreshCount ?? 0;
+    const lastRefreshAt = user.lastIdeasRefreshAt;
+
+    if (plan === 'free') {
+      const maxFreeRefreshes = 3;
+      if (refreshCount >= maxFreeRefreshes) {
+        return { 
+          allowed: false, 
+          reason: 'Free plan limit reached. Upgrade to Pro for daily refreshes.',
+          remaining: 0
+        };
+      }
+      return { 
+        allowed: true, 
+        remaining: maxFreeRefreshes - refreshCount 
+      };
+    } else {
+      if (lastRefreshAt) {
+        const now = new Date();
+        const lastRefreshDate = new Date(lastRefreshAt);
+        const isSameDay = 
+          lastRefreshDate.getFullYear() === now.getFullYear() &&
+          lastRefreshDate.getMonth() === now.getMonth() &&
+          lastRefreshDate.getDate() === now.getDate();
+        
+        if (isSameDay) {
+          return { 
+            allowed: false, 
+            reason: 'You can refresh ideas once per day. Try again tomorrow.',
+            remaining: 0
+          };
+        }
+      }
+      return { 
+        allowed: true, 
+        remaining: 1
+      };
     }
   }
 }

@@ -176,8 +176,47 @@ export async function registerRoutes(
       const cacheKey = industry.toLowerCase().replace(/\s+/g, "_");
       const cached = ideasCache.get(cacheKey);
       
+      // Get refresh limit info for response
+      const refreshInfo = await storage.getIdeasRefreshInfo(userId);
+      const refreshLimitCheck = await storage.canRefreshIdeas(userId);
+      
       if (cached && !refresh && (Date.now() - cached.generatedAt.getTime()) < CACHE_TTL_MS) {
-        return res.json({ ideas: cached.ideas, fromCache: true, industry });
+        return res.json({ 
+          ideas: cached.ideas, 
+          fromCache: true, 
+          industry,
+          refreshLimitInfo: {
+            canRefresh: refreshLimitCheck.allowed,
+            remaining: refreshLimitCheck.remaining,
+            reason: refreshLimitCheck.reason,
+            plan: refreshInfo.plan
+          }
+        });
+      }
+      
+      // If refresh requested, check refresh limits
+      if (refresh) {
+        if (!refreshLimitCheck.allowed) {
+          // Return cached data with limit message
+          if (cached) {
+            return res.json({ 
+              ideas: cached.ideas, 
+              fromCache: true, 
+              industry,
+              refreshLimitReached: true,
+              refreshLimitInfo: {
+                canRefresh: false,
+                remaining: 0,
+                reason: refreshLimitCheck.reason,
+                plan: refreshInfo.plan
+              }
+            });
+          }
+          return res.status(429).json({ 
+            error: "refresh_limit_reached",
+            message: refreshLimitCheck.reason || "Refresh limit reached"
+          });
+        }
       }
       
       // Check credits before making AI call
@@ -185,12 +224,27 @@ export async function registerRoutes(
       if (!creditCheck.allowed) {
         // If no credits but have cached data, return that
         if (cached) {
-          return res.json({ ideas: cached.ideas, fromCache: true, industry, creditsExhausted: true });
+          return res.json({ 
+            ideas: cached.ideas, 
+            fromCache: true, 
+            industry, 
+            creditsExhausted: true,
+            refreshLimitInfo: {
+              canRefresh: refreshLimitCheck.allowed,
+              remaining: refreshLimitCheck.remaining,
+              plan: refreshInfo.plan
+            }
+          });
         }
         return res.status(402).json({ 
           error: "credits_exhausted",
           message: "You've used all your AI credits for this month. Upgrade to Pro for more credits."
         });
+      }
+      
+      // Track refresh usage after successful credit check
+      if (refresh) {
+        await storage.trackIdeasRefresh(userId);
       }
       
       const systemPrompt = `You are an expert Indian D2C marketing analyst who studies top-performing social media content from successful brands. Generate realistic, insightful competitor post examples that can inspire content creation.`;
@@ -231,7 +285,18 @@ Respond ONLY with a valid JSON array, no markdown or explanation:
         console.error("AI generation error:", result.error);
         // Return cached data if available
         if (cached) {
-          return res.json({ ideas: cached.ideas, fromCache: true, industry, error: result.error });
+          return res.json({ 
+            ideas: cached.ideas, 
+            fromCache: true, 
+            industry, 
+            error: result.error,
+            refreshLimitInfo: {
+              canRefresh: refreshLimitCheck.allowed,
+              remaining: refreshLimitCheck.remaining,
+              reason: refreshLimitCheck.reason,
+              plan: refreshInfo.plan
+            }
+          });
         }
         return res.status(500).json({ error: result.error });
       }
@@ -261,11 +326,37 @@ Respond ONLY with a valid JSON array, no markdown or explanation:
         // Cache the results (with temporary IDs)
         ideasCache.set(cacheKey, { ideas: ideasWithIds, generatedAt: new Date() });
         
-        res.json({ ideas: ideasWithIds, fromCache: false, industry, creditsRemaining: creditCheck.creditsRemaining });
+        // Get updated refresh limit info after tracking
+        const updatedRefreshInfo = await storage.getIdeasRefreshInfo(userId);
+        const updatedRefreshCheck = await storage.canRefreshIdeas(userId);
+        
+        res.json({ 
+          ideas: ideasWithIds, 
+          fromCache: false, 
+          industry, 
+          creditsRemaining: creditCheck.creditsRemaining,
+          refreshLimitInfo: {
+            canRefresh: updatedRefreshCheck.allowed,
+            remaining: updatedRefreshCheck.remaining,
+            reason: updatedRefreshCheck.reason,
+            plan: updatedRefreshInfo.plan
+          }
+        });
       } catch (parseError) {
         console.error("Failed to parse AI response:", result.content);
         if (cached) {
-          return res.json({ ideas: cached.ideas, fromCache: true, industry, parseError: true });
+          return res.json({ 
+            ideas: cached.ideas, 
+            fromCache: true, 
+            industry, 
+            parseError: true,
+            refreshLimitInfo: {
+              canRefresh: refreshLimitCheck.allowed,
+              remaining: refreshLimitCheck.remaining,
+              reason: refreshLimitCheck.reason,
+              plan: refreshInfo.plan
+            }
+          });
         }
         return res.status(500).json({ error: "Failed to parse AI response" });
       }
@@ -555,6 +646,16 @@ Your content should:
     } catch (error) {
       console.error("Error deleting scheduled content:", error);
       res.status(500).json({ error: "Failed to delete scheduled content" });
+    }
+  });
+
+  app.patch("/api/scheduled-content/:id", isAuthenticated, async (req, res) => {
+    try {
+      const updated = await storage.updateScheduledContent(req.params.id, req.body);
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating scheduled content:", error);
+      res.status(400).json({ error: "Failed to update scheduled content" });
     }
   });
 

@@ -53,12 +53,21 @@ type SavedIdea = {
 };
 
 
+type RefreshLimitInfo = {
+  canRefresh: boolean;
+  remaining: number;
+  reason?: string;
+  plan: string;
+};
+
 type AIIdeasResponse = {
   ideas: CompetitorPost[];
   fromCache: boolean;
   industry: string;
   creditsRemaining?: number;
   creditsExhausted?: boolean;
+  refreshLimitReached?: boolean;
+  refreshLimitInfo?: RefreshLimitInfo;
 };
 
 export default function IdeasPage() {
@@ -93,7 +102,23 @@ export default function IdeasPage() {
   const competitorPosts = aiIdeasData?.ideas || [];
   const userIndustry = aiIdeasData?.industry;
   
+  const refreshLimitInfo = aiIdeasData?.refreshLimitInfo;
+  const canRefresh = refreshLimitInfo?.canRefresh ?? true;
+  const refreshRemaining = refreshLimitInfo?.remaining ?? 0;
+  
   const handleRefreshIdeas = async () => {
+    if (!canRefresh) {
+      if (refreshLimitInfo?.plan === 'free') {
+        setIsUpgradeModalOpen(true);
+      }
+      toast({ 
+        title: "Refresh Limit Reached", 
+        description: refreshLimitInfo?.reason || "You've reached your refresh limit.", 
+        variant: "destructive" 
+      });
+      return;
+    }
+    
     setIsRefreshing(true);
     try {
       const res = await fetch('/api/generate-ideas?refresh=true');
@@ -104,6 +129,20 @@ export default function IdeasPage() {
           description: "Upgrade to Pro for more AI credits.", 
           variant: "destructive" 
         });
+        return;
+      }
+      if (res.status === 429) {
+        const data = await res.json();
+        if (data.error === 'refresh_limit_reached') {
+          if (refreshLimitInfo?.plan === 'free') {
+            setIsUpgradeModalOpen(true);
+          }
+          toast({ 
+            title: "Refresh Limit Reached", 
+            description: data.message || "You've used all your refreshes.", 
+            variant: "destructive" 
+          });
+        }
         return;
       }
       if (!res.ok) {
@@ -312,21 +351,31 @@ Key success factors: ${post.whyItWorked || 'High engagement, clear messaging'}`;
               AI-generated trending ideas for <span className="text-purple-400 font-medium">{userIndustry || "your industry"}</span>
             </p>
           </div>
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={handleRefreshIdeas} 
-            disabled={isRefreshing || loadingPosts}
-            className="border-purple-500/30 text-purple-400 hover:bg-purple-500/10"
-            data-testid="button-refresh-ideas"
-          >
-            {isRefreshing ? (
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-            ) : (
-              <RefreshCw className="w-4 h-4 mr-2" />
+          <div className="flex items-center gap-3">
+            {refreshLimitInfo && (
+              <span className="text-xs text-gray-500">
+                {refreshLimitInfo.plan === 'free' 
+                  ? `${refreshRemaining} refreshes left` 
+                  : canRefresh ? '1 refresh available today' : 'Next refresh tomorrow'
+                }
+              </span>
             )}
-            Get Fresh Ideas
-          </Button>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={handleRefreshIdeas} 
+              disabled={isRefreshing || loadingPosts || !canRefresh}
+              className={`border-purple-500/30 ${canRefresh ? 'text-purple-400 hover:bg-purple-500/10' : 'text-gray-500 opacity-50'}`}
+              data-testid="button-refresh-ideas"
+            >
+              {isRefreshing ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <RefreshCw className="w-4 h-4 mr-2" />
+              )}
+              Get Fresh Ideas
+            </Button>
+          </div>
         </div>
         
         {showCreditsExhausted && (

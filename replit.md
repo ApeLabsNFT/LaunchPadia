@@ -181,3 +181,17 @@ To seed production:
 - **Pro Plan**: 90 AI credits/month at ₹999 ($9.99 USD), 5 brand profiles
 - Credits reset monthly based on `users.creditsResetAt` timestamp
 - Server enforces limits via `/api/credits` endpoint, returns HTTP 402 when exhausted
+
+### December 18, 2025 - Planner and Ideas Fixes
+- **Planner Real Data**: Calendar now shows real scheduled content from API instead of hardcoded mock data
+- **Dynamic Month Navigation**: Planner has working prev/next month buttons with proper date calculations
+- **Scheduled Content Mapping**: Items are properly mapped to calendar cells by date
+- **Edit Functionality Fixed**: Clicking on scheduled items opens drawer with real content, pre-fills modal for rescheduling
+- **PATCH Endpoint Added**: New `/api/scheduled-content/:id` PATCH endpoint for updating schedules
+- **Content Studio Edit**: Inline editing for generated AI content before saving to library
+- **Ideas Refresh Limits**: 
+  - Database fields added: `users.ideasRefreshCount`, `users.lastIdeasRefreshAt`
+  - Free users: 3 total refreshes (tracked permanently)
+  - Pro users: 1 refresh per day (resets daily)
+  - UI shows remaining refreshes and disables button when limit reached
+  - Storage methods: `getIdeasRefreshInfo`, `trackIdeasRefresh`, `canRefreshIdeas`

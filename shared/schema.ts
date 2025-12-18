@@ -29,6 +29,8 @@ export const users = pgTable("users", {
   firstContentAt: timestamp("first_content_at"),
   firstSaveAt: timestamp("first_save_at"),
   firstScheduleAt: timestamp("first_schedule_at"),
+  ideasRefreshCount: integer("ideas_refresh_count").default(0),
+  lastIdeasRefreshAt: timestamp("last_ideas_refresh_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

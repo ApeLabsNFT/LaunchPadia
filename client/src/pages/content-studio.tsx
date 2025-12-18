@@ -18,11 +18,21 @@ import { UpgradeModal } from "@/components/upgrade-modal";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SUPPORTED_LANGUAGES } from "@shared/languages";
 
+interface LibraryItem {
+  id: string;
+  title: string;
+  content: string;
+  channel: string;
+  status: string;
+  language?: string;
+  type?: string;
+}
+
 export default function ContentStudio() {
   const queryClient = useQueryClient();
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
 
-  const { data: library = [] } = useQuery({
+  const { data: library = [] } = useQuery<LibraryItem[]>({
     queryKey: ['content-library'],
     queryFn: async () => {
       const res = await fetch('/api/content-library');
@@ -39,6 +49,7 @@ export default function ContentStudio() {
   const [genInstruction, setGenInstruction] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedResults, setGeneratedResults] = useState<any[]>([]);
+  const [editingResultId, setEditingResultId] = useState<string | null>(null);
   
   // Scheduling State
   const [isScheduleDialogOpen, setIsScheduleDialogOpen] = useState(false);
@@ -166,6 +177,14 @@ export default function ContentStudio() {
   const handleOpenEdit = (content: any) => {
       setEditingContent(content);
       setIsEditDrawerOpen(true);
+  };
+
+  const handleUpdateGeneratedContent = (resultId: string, newContent: string) => {
+    setGeneratedResults(prev => prev.map(r => r.id === resultId ? { ...r, content: newContent } : r));
+  };
+
+  const handleToggleEditResult = (resultId: string) => {
+    setEditingResultId(editingResultId === resultId ? null : resultId);
   };
 
   const updateLibraryMutation = useMutation({
@@ -343,12 +362,30 @@ export default function ContentStudio() {
                                     </div>
                                 </CardHeader>
                                 <CardContent>
-                                    <div className="bg-black/50 border border-white/10 rounded-md p-4 text-sm whitespace-pre-wrap text-gray-200 font-mono">
-                                        {result.content}
-                                    </div>
+                                    {editingResultId === result.id ? (
+                                      <Textarea
+                                        className="bg-black/50 border-white/10 min-h-[200px] text-sm text-gray-200 font-mono"
+                                        value={result.content}
+                                        onChange={(e) => handleUpdateGeneratedContent(result.id, e.target.value)}
+                                        data-testid={`textarea-edit-${result.id}`}
+                                      />
+                                    ) : (
+                                      <div className="bg-black/50 border border-white/10 rounded-md p-4 text-sm whitespace-pre-wrap text-gray-200 font-mono">
+                                          {result.content}
+                                      </div>
+                                    )}
                                 </CardContent>
                                 <CardFooter className="flex justify-end gap-2">
-                                    <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/5 text-gray-300">Edit</Button>
+                                    <Button 
+                                      variant="outline" 
+                                      size="sm" 
+                                      className={cn("border-white/10 hover:bg-white/5", editingResultId === result.id ? "text-purple-400 border-purple-500/50" : "text-gray-300")}
+                                      onClick={() => handleToggleEditResult(result.id)}
+                                      data-testid={`button-edit-${result.id}`}
+                                    >
+                                      <Edit className="w-3 h-3 mr-1" />
+                                      {editingResultId === result.id ? "Done" : "Edit"}
+                                    </Button>
                                     <Button 
                                         size="sm" 
                                         className={cn("transition-all", result.saved ? "bg-green-600 hover:bg-green-700 text-white" : "bg-white text-black hover:bg-gray-200")}
