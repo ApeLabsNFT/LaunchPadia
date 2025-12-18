@@ -78,6 +78,20 @@ Preferred communication style: Simple, everyday language.
 - **Content Studio Language Selector**: Generate tab has language dropdown to select output language for AI generation
 - **AI Prompt Enhancement**: Server prompts explicitly instruct the AI to generate content in the selected language with native script and expressions
 
+### December 18, 2025 - First-Time User Experience (FTUX)
+- **User Progress Tracking**: Added database fields to track user milestones (hasSeenWelcome, firstContentAt, firstSaveAt, firstScheduleAt)
+- **Welcome Modal**: Shows on first dashboard visit with feature highlights and "Get Started" button
+- **Getting Started Checklist**: Progress checklist on dashboard showing 3 key milestones:
+  - Generate first content (tracks when user generates AI content)
+  - Save to library (tracks when user saves content)
+  - Schedule first post (tracks when user schedules content)
+- **Milestone Tracking**: API endpoints automatically track when users complete actions:
+  - POST /api/generate-content → tracks firstContentAt
+  - POST /api/content-library → tracks firstSaveAt
+  - POST /api/scheduled-content → tracks firstScheduleAt
+- **New API Endpoints**: `/api/user-progress`, `/api/user-progress/welcome-seen`
+- **New Components**: `WelcomeModal.tsx`, `GettingStartedChecklist.tsx`
+
 ### Application Structure
 ```
 client/           # React frontend
