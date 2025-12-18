@@ -9,11 +9,15 @@ import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { ArrowRight, ArrowLeft, Check, Rocket, ShoppingBag, MessageSquare, Building2, Users, Mic2, Sparkles, Loader2 } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check, Rocket, ShoppingBag, Building2, Users, Mic2, Sparkles, Loader2, ChevronDown, MessageSquare } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Slider } from "@/components/ui/slider";
 import { apiRequest } from "@/lib/queryClient";
 import { SUPPORTED_LANGUAGES } from "@shared/languages";
+import { INDUSTRY_GROUPS, getIndustryLabel } from "@shared/industries";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 
 const stepInfo = [
   { icon: Building2, label: "Brand" },
@@ -23,16 +27,6 @@ const stepInfo = [
   { icon: Sparkles, label: "Finish" },
 ];
 
-const industries = [
-  "D2C (Beauty & Personal Care)",
-  "D2C (Fashion)",
-  "D2C (Food & Beverage)",
-  "Restaurant / Cloud Kitchen",
-  "Coaching / Education",
-  "Services / Agency",
-  "Real Estate",
-  "Tech / SaaS",
-];
 
 const languageOptions = SUPPORTED_LANGUAGES.filter(lang => !lang.isCodeMix);
 
@@ -51,7 +45,9 @@ export default function Onboarding() {
   // Form state
   const [brandName, setBrandName] = useState("");
   const [description, setDescription] = useState("");
-  const [industry, setIndustry] = useState(industries[0]);
+  const [industry, setIndustry] = useState("beauty_personal_care");
+  const [customIndustry, setCustomIndustry] = useState("");
+  const [industryOpen, setIndustryOpen] = useState(false);
   const [locations, setLocations] = useState("");
   const [products, setProducts] = useState("");
   const [offers, setOffers] = useState("");
@@ -73,9 +69,10 @@ export default function Onboarding() {
 
   const saveBrandMutation = useMutation({
     mutationFn: async () => {
+      const finalIndustry = industry === "other" ? customIndustry : getIndustryLabel(industry);
       const profileData = {
         name: brandName || "My Brand",
-        industry,
+        industry: finalIndustry,
         description,
         website: websiteUrl,
         tagline: differentiator,
@@ -215,16 +212,63 @@ export default function Onboarding() {
                   </div>
                   <div className="space-y-2">
                     <Label className="text-sm font-medium">Industry</Label>
-                    <Select value={industry} onValueChange={setIndustry}>
-                      <SelectTrigger className="h-11 bg-white/5 border-white/10 focus:ring-purple-500/20" data-testid="select-industry">
-                        <SelectValue placeholder="Select your industry" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {industries.map(ind => (
-                          <SelectItem key={ind} value={ind}>{ind}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Popover open={industryOpen} onOpenChange={setIndustryOpen}>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          aria-expanded={industryOpen}
+                          className="w-full h-11 justify-between bg-white/5 border-white/10 hover:bg-white/10 focus:ring-purple-500/20 text-left font-normal"
+                          data-testid="select-industry"
+                        >
+                          {industry === "other" 
+                            ? (customIndustry || "Other (specify below)") 
+                            : getIndustryLabel(industry)}
+                          <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-[350px] p-0" align="start">
+                        <Command>
+                          <CommandInput placeholder="Search industries..." className="h-10" />
+                          <CommandList className="max-h-[300px]">
+                            <CommandEmpty>No industry found.</CommandEmpty>
+                            {INDUSTRY_GROUPS.map((group) => (
+                              <CommandGroup key={group.id} heading={group.label}>
+                                {group.industries.map((ind) => (
+                                  <CommandItem
+                                    key={ind.id}
+                                    value={ind.label}
+                                    onSelect={() => {
+                                      setIndustry(ind.id);
+                                      if (ind.id !== "other") setCustomIndustry("");
+                                      setIndustryOpen(false);
+                                    }}
+                                    data-testid={`industry-option-${ind.id}`}
+                                  >
+                                    <Check
+                                      className={cn(
+                                        "mr-2 h-4 w-4",
+                                        industry === ind.id ? "opacity-100" : "opacity-0"
+                                      )}
+                                    />
+                                    {ind.label}
+                                  </CommandItem>
+                                ))}
+                              </CommandGroup>
+                            ))}
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                    {industry === "other" && (
+                      <Input
+                        placeholder="Enter your industry..."
+                        value={customIndustry}
+                        onChange={(e) => setCustomIndustry(e.target.value)}
+                        className="mt-2 h-11 bg-white/5 border-white/10 focus:border-purple-500/50 focus:ring-purple-500/20 transition-colors"
+                        data-testid="input-custom-industry"
+                      />
+                    )}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="locations" className="text-sm font-medium">Target Locations</Label>
