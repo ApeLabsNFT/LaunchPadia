@@ -21,7 +21,9 @@ import {
   ExternalLink,
   Filter,
   Loader2,
-  Trash2
+  Trash2,
+  RefreshCw,
+  Zap
 } from "lucide-react";
 import { UpgradeModal } from "@/components/upgrade-modal";
 
@@ -50,8 +52,13 @@ type SavedIdea = {
   post: CompetitorPost;
 };
 
-type BrandProfile = {
-  industry?: string | null;
+
+type AIIdeasResponse = {
+  ideas: CompetitorPost[];
+  fromCache: boolean;
+  industry: string;
+  creditsRemaining?: number;
+  creditsExhausted?: boolean;
 };
 
 export default function IdeasPage() {
@@ -60,24 +67,61 @@ export default function IdeasPage() {
   const [activeTab, setActiveTab] = useState("trending");
   const [platformFilter, setPlatformFilter] = useState<string | null>(null);
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const { data: brandProfile } = useQuery<BrandProfile>({
-    queryKey: ['/api/brand-profile'],
-  });
-
-  const userIndustry = brandProfile?.industry;
-
-  const { data: competitorPosts = [], isLoading: loadingPosts } = useQuery<CompetitorPost[]>({
-    queryKey: ['competitor-posts', platformFilter, userIndustry],
+  const { data: aiIdeasData, isLoading: loadingPosts, error: ideasError, refetch } = useQuery<AIIdeasResponse>({
+    queryKey: ['generate-ideas'],
     queryFn: async () => {
-      const params = new URLSearchParams();
-      if (platformFilter) params.set('platform', platformFilter);
-      if (userIndustry) params.set('industry', userIndustry);
-      const res = await fetch(`/api/competitor-posts?${params}`);
-      if (!res.ok) throw new Error('Failed to fetch posts');
+      const res = await fetch('/api/generate-ideas');
+      if (res.status === 402) {
+        // Credits exhausted - try to parse any cached data from response
+        const data = await res.json();
+        if (data.ideas) {
+          return { ...data, creditsExhausted: true };
+        }
+        throw new Error('credits_exhausted');
+      }
+      if (!res.ok) throw new Error('Failed to fetch ideas');
       return res.json();
-    }
+    },
+    retry: false
   });
+
+  // Handle credits exhausted state
+  const showCreditsExhausted = aiIdeasData?.creditsExhausted || ideasError?.message === 'credits_exhausted';
+
+  const competitorPosts = aiIdeasData?.ideas || [];
+  const userIndustry = aiIdeasData?.industry;
+  
+  const handleRefreshIdeas = async () => {
+    setIsRefreshing(true);
+    try {
+      const res = await fetch('/api/generate-ideas?refresh=true');
+      if (res.status === 402) {
+        setIsUpgradeModalOpen(true);
+        toast({ 
+          title: "Out of Credits", 
+          description: "Upgrade to Pro for more AI credits.", 
+          variant: "destructive" 
+        });
+        return;
+      }
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Failed to refresh ideas');
+      }
+      queryClient.invalidateQueries({ queryKey: ['generate-ideas'] });
+      toast({ title: "Ideas Refreshed", description: "Generated fresh ideas for your industry." });
+    } catch (error: any) {
+      toast({ 
+        title: "Error", 
+        description: error.message || "Failed to refresh ideas. Try again.", 
+        variant: "destructive" 
+      });
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   const { data: savedIdeas = [], isLoading: loadingSaved } = useQuery<SavedIdea[]>({
     queryKey: ['saved-ideas'],
@@ -91,17 +135,24 @@ export default function IdeasPage() {
   const savedPostIds = new Set(savedIdeas.map(idea => idea.competitorPostId));
 
   const saveIdeaMutation = useMutation({
-    mutationFn: async (postId: string) => {
+    mutationFn: async ({ postId, ideaContent }: { postId: string; ideaContent?: CompetitorPost }) => {
+      const body: any = { competitorPostId: postId };
+      // If it's an AI-generated temp ID, include the full content for persistence
+      if (postId.startsWith('temp-') && ideaContent) {
+        body.ideaContent = ideaContent;
+      }
       const res = await fetch('/api/saved-ideas', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ competitorPostId: postId })
+        body: JSON.stringify(body)
       });
       if (!res.ok) throw new Error('Failed to save idea');
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      // Invalidate and refetch to get updated IDs
       queryClient.invalidateQueries({ queryKey: ['saved-ideas'] });
+      queryClient.invalidateQueries({ queryKey: ['generate-ideas'] });
       toast({ title: "Idea Saved", description: "Added to your saved ideas." });
     }
   });
@@ -118,8 +169,8 @@ export default function IdeasPage() {
     }
   });
 
-  const handleSaveIdea = (postId: string) => {
-    saveIdeaMutation.mutate(postId);
+  const handleSaveIdea = (post: CompetitorPost) => {
+    saveIdeaMutation.mutate({ postId: post.id, ideaContent: post });
   };
 
   const handleUnsaveIdea = (postId: string) => {
@@ -220,7 +271,7 @@ Key success factors: ${post.whyItWorked || 'High engagement, clear messaging'}`;
             variant="ghost"
             size="sm"
             className={`h-8 text-xs ${isSaved ? 'text-purple-400 hover:text-purple-300' : 'text-muted-foreground hover:text-white'}`}
-            onClick={() => isSaved ? handleUnsaveIdea(post.id) : handleSaveIdea(post.id)}
+            onClick={() => isSaved ? handleUnsaveIdea(post.id) : handleSaveIdea(post)}
             data-testid={`button-save-idea-${post.id}`}
           >
             {isSaved ? <BookmarkCheck className="w-4 h-4 mr-1" /> : <Bookmark className="w-4 h-4 mr-1" />}
@@ -257,9 +308,49 @@ Key success factors: ${post.whyItWorked || 'High engagement, clear messaging'}`;
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-3xl font-bold font-display tracking-tight text-white">Ideas</h2>
-            <p className="text-muted-foreground mt-1">Discover what's working for top D2C brands and generate similar content.</p>
+            <p className="text-muted-foreground mt-1">
+              AI-generated trending ideas for <span className="text-purple-400 font-medium">{userIndustry || "your industry"}</span>
+            </p>
           </div>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={handleRefreshIdeas} 
+            disabled={isRefreshing || loadingPosts}
+            className="border-purple-500/30 text-purple-400 hover:bg-purple-500/10"
+            data-testid="button-refresh-ideas"
+          >
+            {isRefreshing ? (
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+            ) : (
+              <RefreshCw className="w-4 h-4 mr-2" />
+            )}
+            Get Fresh Ideas
+          </Button>
         </div>
+        
+        {showCreditsExhausted && (
+          <div className="flex items-center justify-between gap-4 p-4 rounded-lg bg-amber-900/20 border border-amber-500/30">
+            <div className="flex items-center gap-2 text-sm text-amber-400">
+              <Zap className="w-4 h-4" />
+              <span>You've used all your AI credits this month. Showing cached ideas.</span>
+            </div>
+            <Button 
+              size="sm" 
+              className="bg-purple-600 hover:bg-purple-700"
+              onClick={() => setIsUpgradeModalOpen(true)}
+            >
+              Upgrade to Pro
+            </Button>
+          </div>
+        )}
+        
+        {aiIdeasData?.fromCache && !showCreditsExhausted && (
+          <div className="flex items-center gap-2 text-sm text-gray-500">
+            <Zap className="w-4 h-4" />
+            <span>Showing cached ideas. Click "Get Fresh Ideas" to generate new ones (uses 1 credit).</span>
+          </div>
+        )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

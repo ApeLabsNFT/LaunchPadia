@@ -159,6 +159,122 @@ export async function registerRoutes(
     }
   });
 
+  // In-memory cache for generated ideas (per industry)
+  const ideasCache: Map<string, { ideas: any[]; generatedAt: Date }> = new Map();
+  const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+  app.get("/api/generate-ideas", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const { refresh } = req.query;
+      
+      // Get user's brand profile for industry
+      const brandProfile = await storage.getBrandProfile(userId);
+      const industry = brandProfile?.industry || "General D2C";
+      
+      // Check cache first (unless refresh requested)
+      const cacheKey = industry.toLowerCase().replace(/\s+/g, "_");
+      const cached = ideasCache.get(cacheKey);
+      
+      if (cached && !refresh && (Date.now() - cached.generatedAt.getTime()) < CACHE_TTL_MS) {
+        return res.json({ ideas: cached.ideas, fromCache: true, industry });
+      }
+      
+      // Check credits before making AI call
+      const creditCheck = await checkAndDecrementCredits(userId);
+      if (!creditCheck.allowed) {
+        // If no credits but have cached data, return that
+        if (cached) {
+          return res.json({ ideas: cached.ideas, fromCache: true, industry, creditsExhausted: true });
+        }
+        return res.status(402).json({ 
+          error: "credits_exhausted",
+          message: "You've used all your AI credits for this month. Upgrade to Pro for more credits."
+        });
+      }
+      
+      const systemPrompt = `You are an expert Indian D2C marketing analyst who studies top-performing social media content from successful brands. Generate realistic, insightful competitor post examples that can inspire content creation.`;
+      
+      const userPrompt = `Generate 6 trending social media post examples from successful brands in the "${industry}" industry in India. These should be realistic examples that look like actual high-performing posts.
+
+For each post, provide:
+1. brandName: A realistic Indian brand name (can be fictional but believable)
+2. brandHandle: Instagram handle (e.g., @brandname)
+3. platform: "instagram" 
+4. postContent: The actual post caption (150-250 characters, include emojis and hashtags)
+5. likes: Realistic engagement number (5000-80000)
+6. comments: Realistic comment count (100-3000)
+7. shares: Realistic share count (50-2000)
+8. language: "English" or "Hinglish"
+9. whyItWorked: Brief analysis (1-2 sentences) explaining why this post format works
+
+Mix of content types: product launches, offers/sales, educational content, user testimonials, behind-the-scenes, trending/meme-style.
+
+Respond ONLY with a valid JSON array, no markdown or explanation:
+[
+  {
+    "brandName": "...",
+    "brandHandle": "@...",
+    "platform": "instagram",
+    "postContent": "...",
+    "likes": 12500,
+    "comments": 450,
+    "shares": 230,
+    "language": "Hinglish",
+    "whyItWorked": "..."
+  }
+]`;
+
+      const result = await generateWithAI({ systemPrompt, userPrompt });
+      
+      if (result.error) {
+        console.error("AI generation error:", result.error);
+        // Return cached data if available
+        if (cached) {
+          return res.json({ ideas: cached.ideas, fromCache: true, industry, error: result.error });
+        }
+        return res.status(500).json({ error: result.error });
+      }
+      
+      try {
+        // Parse AI response
+        const parsedIdeas = JSON.parse(result.content.replace(/```json\n?|\n?```/g, "").trim());
+        
+        // Add temporary IDs for frontend use (not persisted until user saves)
+        const ideasWithIds = parsedIdeas.map((idea: any, index: number) => ({
+          id: `temp-${cacheKey}-${Date.now()}-${index}`,
+          brandName: idea.brandName,
+          brandHandle: idea.brandHandle,
+          platform: idea.platform || "instagram",
+          postContent: idea.postContent,
+          postUrl: null,
+          likes: idea.likes || 0,
+          comments: idea.comments || 0,
+          shares: idea.shares || 0,
+          industry: industry,
+          language: idea.language || "English",
+          whyItWorked: idea.whyItWorked,
+          isAiGenerated: true,
+          createdAt: new Date().toISOString()
+        }));
+        
+        // Cache the results (with temporary IDs)
+        ideasCache.set(cacheKey, { ideas: ideasWithIds, generatedAt: new Date() });
+        
+        res.json({ ideas: ideasWithIds, fromCache: false, industry, creditsRemaining: creditCheck.creditsRemaining });
+      } catch (parseError) {
+        console.error("Failed to parse AI response:", result.content);
+        if (cached) {
+          return res.json({ ideas: cached.ideas, fromCache: true, industry, parseError: true });
+        }
+        return res.status(500).json({ error: "Failed to parse AI response" });
+      }
+    } catch (error) {
+      console.error("Error generating ideas:", error);
+      res.status(500).json({ error: "Failed to generate ideas" });
+    }
+  });
+
   app.get("/api/saved-ideas", isAuthenticated, async (req, res) => {
     try {
       const userId = getUserId(req);
@@ -173,9 +289,39 @@ export async function registerRoutes(
   app.post("/api/saved-ideas", isAuthenticated, async (req, res) => {
     try {
       const userId = getUserId(req);
-      const validated = insertSavedIdeaSchema.parse({ ...req.body, userId });
+      let { competitorPostId, ideaContent } = req.body;
+      const originalTempId = competitorPostId;
+      
+      // If it's a temp ID (AI-generated idea), persist it first
+      if (competitorPostId?.startsWith('temp-') && ideaContent) {
+        const persistedPost = await storage.createCompetitorPost({
+          brandName: ideaContent.brandName,
+          brandHandle: ideaContent.brandHandle,
+          platform: ideaContent.platform || "instagram",
+          postContent: ideaContent.postContent,
+          likes: ideaContent.likes || 0,
+          comments: ideaContent.comments || 0,
+          shares: ideaContent.shares || 0,
+          industry: ideaContent.industry,
+          language: ideaContent.language || "English",
+          whyItWorked: ideaContent.whyItWorked
+        });
+        competitorPostId = persistedPost.id;
+        
+        // Update the cache to replace the temp ID with the persisted ID
+        const cacheKey = (ideaContent.industry || "general").toLowerCase().replace(/\s+/g, "_");
+        const cached = ideasCache.get(cacheKey);
+        if (cached) {
+          cached.ideas = cached.ideas.map((idea: any) => 
+            idea.id === originalTempId ? { ...idea, id: persistedPost.id } : idea
+          );
+        }
+      }
+      
+      const validated = insertSavedIdeaSchema.parse({ competitorPostId, userId });
       const idea = await storage.saveIdea(validated);
-      res.json(idea);
+      // Return the saved idea with the persisted ID (for frontend to update its state)
+      res.json({ ...idea, persistedId: competitorPostId, originalTempId });
     } catch (error) {
       console.error("Error saving idea:", error);
       res.status(400).json({ error: "Invalid data" });

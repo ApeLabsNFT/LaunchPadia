@@ -63,9 +63,11 @@ export default function Dashboard() {
     queryKey: ["/api/credits"],
   });
 
-  const { data: competitorPosts = [] } = useQuery<any[]>({
-    queryKey: ["/api/competitor-posts"],
+  const { data: aiIdeasData, isLoading: loadingIdeas } = useQuery<{ ideas: any[]; fromCache: boolean; industry: string }>({
+    queryKey: ["/api/generate-ideas"],
   });
+  
+  const competitorPosts = aiIdeasData?.ideas || [];
 
   const { data: userProgress } = useQuery<UserProgress>({
     queryKey: ["/api/user-progress"],
