@@ -120,6 +120,29 @@ export async function registerRoutes(
     }
   });
 
+  // User Progress API (for FTUX)
+  app.get("/api/user-progress", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const progress = await storage.getUserProgress(userId);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error fetching user progress:", error);
+      res.status(500).json({ error: "Failed to fetch user progress" });
+    }
+  });
+
+  app.post("/api/user-progress/welcome-seen", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      await storage.markWelcomeSeen(userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error marking welcome seen:", error);
+      res.status(500).json({ error: "Failed to update progress" });
+    }
+  });
+
   // Competitor Posts / Ideas API
   app.get("/api/competitor-posts", isAuthenticated, async (req, res) => {
     try {
@@ -241,6 +264,9 @@ Your content should:
         return res.status(500).json({ error: result.error });
       }
 
+      // Track first content generation milestone
+      await storage.trackFirstContent(userId);
+
       res.json({ 
         content: result.content,
         contentType,
@@ -317,6 +343,10 @@ Your content should:
       const userId = getUserId(req);
       const validated = insertContentLibrarySchema.parse({ ...req.body, userId });
       const content = await storage.createContent(validated);
+      
+      // Track first save milestone
+      await storage.trackFirstSave(userId);
+      
       res.json(content);
     } catch (error) {
       console.error("Error creating content:", error);
@@ -361,6 +391,10 @@ Your content should:
       const userId = getUserId(req);
       const validated = insertScheduledContentSchema.parse({ ...req.body, userId });
       const scheduled = await storage.createScheduledContent(validated);
+      
+      // Track first schedule milestone
+      await storage.trackFirstSchedule(userId);
+      
       res.json(scheduled);
     } catch (error) {
       console.error("Error creating scheduled content:", error);

@@ -84,6 +84,13 @@ export interface IStorage {
   markTokenUsed(token: string): Promise<void>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUserByEmail(email: string): Promise<User>;
+  
+  // User progress tracking for FTUX
+  getUserProgress(userId: string): Promise<{ hasSeenWelcome: boolean; firstContentAt: Date | null; firstSaveAt: Date | null; firstScheduleAt: Date | null }>;
+  markWelcomeSeen(userId: string): Promise<void>;
+  trackFirstContent(userId: string): Promise<void>;
+  trackFirstSave(userId: string): Promise<void>;
+  trackFirstSchedule(userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -374,6 +381,57 @@ export class DatabaseStorage implements IStorage {
       .values({ email })
       .returning();
     return user;
+  }
+
+  // User progress tracking for FTUX
+  async getUserProgress(userId: string): Promise<{ hasSeenWelcome: boolean; firstContentAt: Date | null; firstSaveAt: Date | null; firstScheduleAt: Date | null }> {
+    const user = await this.getUser(userId);
+    if (!user) {
+      return { hasSeenWelcome: false, firstContentAt: null, firstSaveAt: null, firstScheduleAt: null };
+    }
+    return {
+      hasSeenWelcome: user.hasSeenWelcome ?? false,
+      firstContentAt: user.firstContentAt ?? null,
+      firstSaveAt: user.firstSaveAt ?? null,
+      firstScheduleAt: user.firstScheduleAt ?? null
+    };
+  }
+
+  async markWelcomeSeen(userId: string): Promise<void> {
+    await getDb()
+      .update(users)
+      .set({ hasSeenWelcome: true, updatedAt: new Date() })
+      .where(eq(users.id, userId));
+  }
+
+  async trackFirstContent(userId: string): Promise<void> {
+    const user = await this.getUser(userId);
+    if (user && !user.firstContentAt) {
+      await getDb()
+        .update(users)
+        .set({ firstContentAt: new Date(), updatedAt: new Date() })
+        .where(eq(users.id, userId));
+    }
+  }
+
+  async trackFirstSave(userId: string): Promise<void> {
+    const user = await this.getUser(userId);
+    if (user && !user.firstSaveAt) {
+      await getDb()
+        .update(users)
+        .set({ firstSaveAt: new Date(), updatedAt: new Date() })
+        .where(eq(users.id, userId));
+    }
+  }
+
+  async trackFirstSchedule(userId: string): Promise<void> {
+    const user = await this.getUser(userId);
+    if (user && !user.firstScheduleAt) {
+      await getDb()
+        .update(users)
+        .set({ firstScheduleAt: new Date(), updatedAt: new Date() })
+        .where(eq(users.id, userId));
+    }
   }
 }
 

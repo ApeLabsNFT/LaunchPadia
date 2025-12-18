@@ -25,7 +25,10 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 import { useLocation } from "wouter";
+import { useState, useEffect } from "react";
 import type { BrandProfile, Lead, ScheduledContent } from "@shared/schema";
+import { WelcomeModal } from "@/components/WelcomeModal";
+import { GettingStartedChecklist } from "@/components/GettingStartedChecklist";
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -34,8 +37,16 @@ function getGreeting() {
   return "Good Evening";
 }
 
+interface UserProgress {
+  hasSeenWelcome: boolean;
+  firstContentAt: string | null;
+  firstSaveAt: string | null;
+  firstScheduleAt: string | null;
+}
+
 export default function Dashboard() {
   const [, setLocation] = useLocation();
+  const [showWelcome, setShowWelcome] = useState(false);
   
   const { data: brandProfile } = useQuery<BrandProfile>({
     queryKey: ["/api/brand-profile"],
@@ -56,6 +67,16 @@ export default function Dashboard() {
   const { data: competitorPosts = [] } = useQuery<any[]>({
     queryKey: ["/api/competitor-posts"],
   });
+
+  const { data: userProgress } = useQuery<UserProgress>({
+    queryKey: ["/api/user-progress"],
+  });
+
+  useEffect(() => {
+    if (userProgress && !userProgress.hasSeenWelcome) {
+      setShowWelcome(true);
+    }
+  }, [userProgress]);
   
   const highIntentLeads = leads.filter(l => l.intent === "high");
   const topProduct = brandProfile?.products?.[0] || "your products";
@@ -103,9 +124,25 @@ export default function Dashboard() {
 
   const creditsPercentage = credits ? Math.round((credits.creditsUsed / credits.creditsLimit) * 100) : 0;
 
+  const hasCompletedAllMilestones = userProgress && 
+    userProgress.firstContentAt && 
+    userProgress.firstSaveAt && 
+    userProgress.firstScheduleAt;
+
   return (
     <AppLayout>
+      <WelcomeModal 
+        open={showWelcome} 
+        onClose={() => setShowWelcome(false)} 
+        brandName={brandProfile?.name}
+      />
+      
       <div className="space-y-8">
+        
+        {/* Getting Started Checklist - show until all milestones complete */}
+        {userProgress && !hasCompletedAllMilestones && (
+          <GettingStartedChecklist progress={userProgress} />
+        )}
         
         {/* Welcome Section */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

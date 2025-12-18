@@ -25,6 +25,10 @@ export const users = pgTable("users", {
   creditsUsed: integer("credits_used").default(0),
   creditsResetAt: timestamp("credits_reset_at"),
   billingCurrency: text("billing_currency").default("USD"),
+  hasSeenWelcome: boolean("has_seen_welcome").default(false),
+  firstContentAt: timestamp("first_content_at"),
+  firstSaveAt: timestamp("first_save_at"),
+  firstScheduleAt: timestamp("first_schedule_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
