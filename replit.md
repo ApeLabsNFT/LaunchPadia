@@ -78,6 +78,13 @@ Preferred communication style: Simple, everyday language.
 - **Content Studio Language Selector**: Generate tab has language dropdown to select output language for AI generation
 - **AI Prompt Enhancement**: Server prompts explicitly instruct the AI to generate content in the selected language with native script and expressions
 
+### December 18, 2025 - Industry Selection Expansion
+- **Industry Registry**: Centralized industry definitions in `shared/industries.ts` with 36 categories in 6 groups
+- **Industry Groups**: Product D2C (10), Food & Beverage (6), Health & Wellness (5), Services & Agencies (7), Creators & Media (5), Local & Professional (3)
+- **Searchable Dropdown**: Onboarding industry selector now uses Command/Combobox with search functionality
+- **Other Option**: Users can select "Other" and enter a custom industry
+- **Competitor Posts Updated**: 12 competitor post examples now align with new industry labels
+
 ### December 18, 2025 - First-Time User Experience (FTUX)
 - **User Progress Tracking**: Added database fields to track user milestones (hasSeenWelcome, firstContentAt, firstSaveAt, firstScheduleAt)
 - **Welcome Modal**: Shows on first dashboard visit with feature highlights and "Get Started" button
