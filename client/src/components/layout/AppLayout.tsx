@@ -16,6 +16,8 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { BrandProfile } from "@shared/schema";
 
 const NAVIGATION = [
   { name: "Dashboard", href: "/app/dashboard", icon: LayoutDashboard },
@@ -29,8 +31,31 @@ const NAVIGATION = [
 ];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { data: brandProfile } = useQuery<BrandProfile>({
+    queryKey: ["/api/brand-profile"],
+  });
+
+  const { data: credits } = useQuery<{ plan: string }>({
+    queryKey: ["/api/credits"],
+  });
+
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+      queryClient.clear();
+      setLocation("/");
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
+
+  const brandName = brandProfile?.name || "My Brand";
+  const brandInitials = brandName.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
+  const planLabel = credits?.plan === "pro" ? "Pro Plan" : "Free Plan";
 
   const NavContent = () => (
     <div className="flex flex-col h-full bg-black/95 text-white border-r border-white/10">
@@ -69,13 +94,19 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="p-4 border-t border-white/10">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 border border-white/10 flex items-center justify-center text-white font-medium">
-            JD
+            {brandInitials}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate text-white">Lumina Organics</p>
-            <p className="text-xs text-muted-foreground truncate">Pro Plan</p>
+            <p className="text-sm font-medium truncate text-white">{brandName}</p>
+            <p className="text-xs text-muted-foreground truncate">{planLabel}</p>
           </div>
-          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-white">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="text-muted-foreground hover:text-white"
+            onClick={handleLogout}
+            data-testid="button-logout"
+          >
             <LogOut className="w-4 h-4" />
           </Button>
         </div>

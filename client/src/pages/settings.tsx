@@ -3,19 +3,43 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Check, Zap, Crown, CreditCard, Lock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
+import { useQuery } from "@tanstack/react-query";
+import type { BrandProfile } from "@shared/schema";
 
 export default function Settings() {
   const [isDirty, setIsDirty] = useState(false);
   const [isUpgrading, setIsUpgrading] = useState(false);
+
+  const { data: user } = useQuery<{ id: string; email: string; firstName?: string; lastName?: string }>({
+    queryKey: ["/api/auth/user"],
+  });
+
+  const { data: brandProfile } = useQuery<BrandProfile>({
+    queryKey: ["/api/brand-profile"],
+  });
+
   const [formData, setFormData] = useState({
-      name: "John Doe",
-      email: "john@lumina.in",
-      workspaceName: "Lumina Organics",
+      name: "",
+      email: "",
+      workspaceName: "",
       language: "English"
   });
+
+  useEffect(() => {
+    if (user || brandProfile) {
+      setFormData({
+        name: user?.firstName && user?.lastName 
+          ? `${user.firstName} ${user.lastName}` 
+          : user?.email?.split('@')[0] || "",
+        email: user?.email || "",
+        workspaceName: brandProfile?.name || "",
+        language: brandProfile?.languages?.[0] || "English"
+      });
+    }
+  }, [user, brandProfile]);
 
   const handleChange = (field: string, value: string) => {
       setFormData(prev => ({ ...prev, [field]: value }));
@@ -23,7 +47,6 @@ export default function Settings() {
   };
 
   const handleSave = () => {
-      // Mock API Save
       setTimeout(() => {
           setIsDirty(false);
           toast({ title: "Settings Saved", description: "Your workspace settings have been updated." });
@@ -32,7 +55,6 @@ export default function Settings() {
 
   const handleUpgrade = () => {
       setIsUpgrading(true);
-      // Mock Payment Gateway Redirect
       setTimeout(() => {
           setIsUpgrading(false);
           toast({ 

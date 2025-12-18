@@ -50,6 +50,10 @@ type SavedIdea = {
   post: CompetitorPost;
 };
 
+type BrandProfile = {
+  industry?: string | null;
+};
+
 export default function IdeasPage() {
   const queryClient = useQueryClient();
   const [, navigate] = useLocation();
@@ -57,11 +61,18 @@ export default function IdeasPage() {
   const [platformFilter, setPlatformFilter] = useState<string | null>(null);
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
 
+  const { data: brandProfile } = useQuery<BrandProfile>({
+    queryKey: ['/api/brand-profile'],
+  });
+
+  const userIndustry = brandProfile?.industry;
+
   const { data: competitorPosts = [], isLoading: loadingPosts } = useQuery<CompetitorPost[]>({
-    queryKey: ['competitor-posts', platformFilter],
+    queryKey: ['competitor-posts', platformFilter, userIndustry],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (platformFilter) params.set('platform', platformFilter);
+      if (userIndustry) params.set('industry', userIndustry);
       const res = await fetch(`/api/competitor-posts?${params}`);
       if (!res.ok) throw new Error('Failed to fetch posts');
       return res.json();

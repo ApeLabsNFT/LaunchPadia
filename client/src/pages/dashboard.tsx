@@ -1,7 +1,6 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { INSIGHTS_DATA } from "@/lib/mock-data";
 import { useQuery } from "@tanstack/react-query";
 import { 
   ArrowRight, 
@@ -20,7 +19,7 @@ import {
   Zap,
   Heart
 } from "lucide-react";
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { Link2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
@@ -386,7 +385,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          {/* Insights Teaser */}
+          {/* Insights Teaser - Connect Accounts CTA */}
           <Card 
             className="shadow-sm border-indigo-500/30 bg-indigo-900/10 cursor-pointer hover:bg-indigo-900/20 transition-colors"
             onClick={handleViewInsights}
@@ -397,28 +396,13 @@ export default function Dashboard() {
                 Insight of the Week
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-lg font-medium leading-snug text-gray-200">
-                Instagram promos are driving <span className="text-indigo-400 font-bold">80%</span> of your WhatsApp inquiries this week. 🚀
-              </p>
-              <Separator className="bg-indigo-500/30"/>
-              <div className="h-[200px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={INSIGHTS_DATA}>
-                    <defs>
-                      <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#818cf8" stopOpacity={0.3}/>
-                        <stop offset="95%" stopColor="#818cf8" stopOpacity={0}/>
-                      </linearGradient>
-                    </defs>
-                    <XAxis dataKey="name" fontSize={10} tickLine={false} axisLine={false} stroke="#6b7280" />
-                    <Tooltip 
-                        contentStyle={{ backgroundColor: '#1f2937', borderRadius: '8px', border: '1px solid #374151', color: '#fff' }}
-                    />
-                    <Area type="monotone" dataKey="sales" stroke="#818cf8" fillOpacity={1} fill="url(#colorSales)" strokeWidth={2} />
-                  </AreaChart>
-                </ResponsiveContainer>
+            <CardContent className="flex flex-col items-center justify-center py-8">
+              <div className="w-12 h-12 rounded-full bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center mb-4">
+                <Link2 className="w-6 h-6 text-indigo-400" />
               </div>
+              <p className="text-gray-300 text-sm text-center mb-2">Connect your social accounts</p>
+              <p className="text-gray-500 text-xs text-center mb-4">Link Instagram or WhatsApp to see weekly performance insights</p>
+              <Badge variant="outline" className="text-indigo-400 border-indigo-500/30">Coming Soon</Badge>
             </CardContent>
           </Card>
         </div>
