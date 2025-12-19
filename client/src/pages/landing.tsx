@@ -8,33 +8,37 @@ export default function LandingPage() {
 
   useEffect(() => {
     const script = document.createElement('script');
-    script.src = "https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v1.4.34/dist/unicornStudio.umd.js";
+    script.src = "https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v1.4.29/dist/unicornStudio.umd.js";
     script.onload = () => {
       // @ts-ignore
-      if (window.UnicornStudio) window.UnicornStudio.init();
+      if (window.UnicornStudio && !window.UnicornStudio.isInitialized) {
+        // @ts-ignore
+        window.UnicornStudio.init();
+        // @ts-ignore
+        window.UnicornStudio.isInitialized = true;
+      }
     };
-    document.body.appendChild(script);
+    document.head.appendChild(script);
 
-    // Detect region for pricing
     fetch('https://ipapi.co/json/')
       .then(res => res.json())
       .then(data => {
         setIsIndia(data.country_code === 'IN');
       })
       .catch(() => {
-        setIsIndia(true); // Default to India pricing
+        setIsIndia(true);
       });
 
-    return () => { document.body.removeChild(script); }
+    return () => {};
   }, []);
 
   const proPrice = isIndia ? "₹999" : "$15";
   const proCurrency = isIndia ? "/month" : "/month";
 
   return (
-    <div className="min-h-screen bg-black text-white overflow-x-hidden font-sans selection:bg-purple-500/30">
+    <div className="min-h-screen text-white overflow-x-hidden font-sans selection:bg-purple-500/30">
 
-      <div data-us-project="bmaMERjX2VZDtPrh4Zwx" className="fixed w-full h-full left-0 top-0 -z-10 opacity-40 pointer-events-none"></div>
+      <div data-us-project="p7Ff6pfTrb5Gs59C7nLC" className="absolute w-full h-full left-0 top-0 -z-10"></div>
 
       {/* Navbar */}
       <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-black/50 border-b border-white/10">
@@ -58,7 +62,7 @@ export default function LandingPage() {
       </nav>
 
       {/* HERO SECTION */}
-      <section className="relative z-10 sm:p-8 animate-scaleIn animation-delay-200 bg-neutral-900/60 w-full max-w-7xl bg-cover border-white/10 border rounded-3xl mt-32 mx-auto pt-10 sm:pt-20 pb-20 px-6 sm:px-12 backdrop-blur-xl overflow-hidden">
+      <section className="relative z-10 sm:p-8 bg-neutral-900/60 w-full max-w-7xl bg-cover border-white/10 border rounded-3xl mt-32 mx-auto pt-10 sm:pt-20 pb-20 px-6 sm:px-12 backdrop-blur-xl overflow-hidden">
 
         <div className="absolute inset-0 overflow-hidden -z-10 rounded-3xl">
           <div className="absolute inset-0 bg-gradient-to-tr from-neutral-950 via-slate-900/80 to-neutral-950"></div>
@@ -72,18 +76,18 @@ export default function LandingPage() {
 
         <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-medium text-purple-300 backdrop-blur-sm animate-fadeIn" style={{ animationDelay: '0.1s' }}>
-              <Sparkles className="mr-2 h-3 w-3" /> AI Growth Workspace
+            <div className="inline-flex items-center rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-medium text-purple-300 backdrop-blur-sm">
+              <Sparkles className="mr-2 h-3 w-3" /> New: AI Insights & Content
             </div>
-            <h1 className="text-4xl sm:text-5xl md:text-7xl font-light text-white tracking-tighter leading-[1.05] animate-fadeInLeft animation-delay-300" data-testid="text-hero-title">
-              Grow faster than <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 font-normal">your competitors.</span>
+            <h1 className="text-4xl sm:text-5xl md:text-7xl font-light text-white tracking-tighter leading-[1.05]" data-testid="text-hero-title">
+              Grow your D2C <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 font-normal">Crush Your Competition</span>
             </h1>
-            <p className="text-lg text-neutral-400 max-w-[48ch] leading-relaxed animate-fadeInRight animation-delay-400" data-testid="text-hero-subtitle">
-              LaunchPadia is an AI growth workspace for D2C brands and creators. Generate content, track what competitors are posting, and convert leads on WhatsApp - all in one place.
+            <p className="text-lg text-neutral-400 max-w-[42ch] leading-relaxed" data-testid="text-hero-subtitle">
+              AI-powered insights and content. See what your competitors are doing and generate high-performing posts in seconds.
             </p>
 
-            <div className="flex flex-wrap gap-4 pt-4 animate-fadeInUp animation-delay-500">
+            <div className="flex flex-wrap gap-4 pt-4">
               <Link href="/signup">
                 <button className="group relative inline-flex items-center justify-center rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-black transition-all hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black" data-testid="button-hero-start-free">
                   Start Free
@@ -91,12 +95,12 @@ export default function LandingPage() {
                 </button>
               </Link>
               <a href="#how-it-works" className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-8 py-3.5 text-sm font-semibold text-white transition-all hover:bg-white/10 hover:border-white/30 backdrop-blur-sm" data-testid="button-hero-how-it-works">
-                See How It Works
+                How it Works
               </a>
             </div>
           </div>
 
-          <div className="lg:col-span-5 relative animate-scaleIn animation-delay-600 hidden lg:block">
+          <div className="lg:col-span-5 relative hidden lg:block">
             <div className="relative rounded-2xl border border-white/10 bg-white/5 p-2 shadow-2xl backdrop-blur-sm">
               <img
                 src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=1974&auto=format&fit=crop"
@@ -122,39 +126,78 @@ export default function LandingPage() {
         <div className="ring-1 ring-white/10 overflow-hidden bg-white/5 rounded-3xl backdrop-blur-sm">
           <div className="flex flex-col sm:flex-row items-end justify-between p-8 border-b border-white/10 gap-4">
             <div>
-              <h2 className="text-3xl sm:text-4xl tracking-tight font-semibold text-white" data-testid="text-who-title">D2C Brands & Creators</h2>
-              <p className="text-neutral-400 mt-2 max-w-md">If you sell products, build an audience, or run a brand - you belong here.</p>
+              <h2 className="text-3xl sm:text-4xl tracking-tight font-semibold text-white" data-testid="text-who-title">Who is this for?</h2>
+              <p className="text-neutral-400 mt-2 max-w-md">Built effectively for modern Indian commerce brands.</p>
+            </div>
+            <div className="hidden sm:flex items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium tracking-tight text-white bg-white/10 border border-white/5">
+                <Zap className="w-3.5 h-3.5 text-yellow-400" />
+                <span>Built for Speed</span>
+              </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
-            <div className="p-8 hover:bg-white/[0.02] transition-colors">
-              <div className="w-12 h-12 bg-purple-500/10 rounded-lg flex items-center justify-center mb-4">
-                <Users className="w-6 h-6 text-purple-400" />
+          {/* Row 1: D2C Founders */}
+          <div className="p-8 border-b border-white/10 hover:bg-white/[0.02] transition-colors">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+              <div className="md:col-span-1">
+                <div className="text-3xl font-medium tracking-tight text-white/30 tabular-nums">01</div>
               </div>
-              <h3 className="text-lg font-semibold text-white mb-2">Small & Growing D2C Brands</h3>
-              <p className="text-sm text-neutral-400">Solo founders matching competitor posts without hiring a team.</p>
+              <div className="md:col-span-8">
+                <h3 className="text-xl font-semibold text-white mb-4 md:hidden">D2C Founders</h3>
+                <ul className="space-y-3">
+                  <li className="flex items-start gap-3 text-sm text-neutral-300">
+                    <Check className="w-5 h-5 mt-0.5 text-purple-400 shrink-0" />
+                    <span>Solo founders who need to match or beat competitor posts without hiring a team.</span>
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-neutral-300">
+                    <Check className="w-5 h-5 mt-0.5 text-purple-400 shrink-0" />
+                    <span>Brands wanting consistent, high-performing social posts that stand out locally.</span>
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-neutral-300">
+                    <Check className="w-5 h-5 mt-0.5 text-purple-400 shrink-0" />
+                    <span>Owners looking for Hinglish or vernacular content that outperforms competitors.</span>
+                  </li>
+                </ul>
+                <div className="mt-6 flex items-center gap-4">
+                  <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&q=80&w=200" alt="Founder" className="w-24 h-16 object-cover rounded-lg opacity-60 grayscale hover:grayscale-0 transition-all" />
+                  <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&q=80&w=200" alt="Strategy" className="w-24 h-16 object-cover rounded-lg opacity-60 grayscale hover:grayscale-0 transition-all" />
+                </div>
+              </div>
+              <div className="md:col-span-3 md:text-right hidden md:block">
+                <h3 className="text-xl tracking-tight font-semibold text-white">D2C Founders</h3>
+                <p className="text-sm text-neutral-500 mt-1">Speed & Autonomy</p>
+              </div>
             </div>
-            <div className="p-8 hover:bg-white/[0.02] transition-colors">
-              <div className="w-12 h-12 bg-pink-500/10 rounded-lg flex items-center justify-center mb-4">
-                <Instagram className="w-6 h-6 text-pink-400" />
+          </div>
+
+          {/* Row 2: Marketing Teams */}
+          <div className="p-8 hover:bg-white/[0.02] transition-colors">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+              <div className="md:col-span-1">
+                <div className="text-3xl font-medium tracking-tight text-white/30 tabular-nums">02</div>
               </div>
-              <h3 className="text-lg font-semibold text-white mb-2">Instagram & WhatsApp-first</h3>
-              <p className="text-sm text-neutral-400">Businesses that live on social and messaging platforms.</p>
-            </div>
-            <div className="p-8 hover:bg-white/[0.02] transition-colors">
-              <div className="w-12 h-12 bg-blue-500/10 rounded-lg flex items-center justify-center mb-4">
-                <Sparkles className="w-6 h-6 text-blue-400" />
+              <div className="md:col-span-8">
+                <h3 className="text-xl font-semibold text-white mb-4 md:hidden">Small Marketing Teams</h3>
+                <ul className="space-y-3">
+                  <li className="flex items-start gap-3 text-sm text-neutral-300">
+                    <Check className="w-5 h-5 mt-0.5 text-blue-400 shrink-0" />
+                    <span>Teams managing multiple channels with limited resources, needing competitive benchmarks.</span>
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-neutral-300">
+                    <Check className="w-5 h-5 mt-0.5 text-blue-400 shrink-0" />
+                    <span>Require endless content ideas inspired by top posts from similar brands.</span>
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-neutral-300">
+                    <Check className="w-5 h-5 mt-0.5 text-blue-400 shrink-0" />
+                    <span>Want to automate resizing and copywriting while staying ahead of the competition.</span>
+                  </li>
+                </ul>
               </div>
-              <h3 className="text-lg font-semibold text-white mb-2">Creators with Products</h3>
-              <p className="text-sm text-neutral-400">Creators running their own product brands and merch.</p>
-            </div>
-            <div className="p-8 hover:bg-white/[0.02] transition-colors">
-              <div className="w-12 h-12 bg-green-500/10 rounded-lg flex items-center justify-center mb-4">
-                <TrendingUp className="w-6 h-6 text-green-400" />
+              <div className="md:col-span-3 md:text-right hidden md:block">
+                <h3 className="text-xl tracking-tight font-semibold text-white">Marketing Teams</h3>
+                <p className="text-sm text-neutral-500 mt-1">Scale & Consistency</p>
               </div>
-              <h3 className="text-lg font-semibold text-white mb-2">Founders Doing Marketing</h3>
-              <p className="text-sm text-neutral-400">Founders handling their own marketing themselves.</p>
             </div>
           </div>
         </div>
@@ -163,56 +206,77 @@ export default function LandingPage() {
       {/* PROBLEM SECTION */}
       <section className="py-24 px-6 relative">
         <div className="max-w-4xl mx-auto text-center space-y-6">
-          <h2 className="text-3xl sm:text-5xl font-semibold text-white tracking-tight" data-testid="text-problem-title">Stop guessing what to post.<br/>Stop missing leads.</h2>
-          <p className="text-lg text-neutral-400 leading-relaxed max-w-2xl mx-auto">
-            Brands post randomly without knowing what works. Competitors get engagement while you struggle. WhatsApp & DMs go unanswered. Content creation feels expensive & slow.
+          <h2 className="text-3xl sm:text-5xl font-semibold text-white tracking-tight" data-testid="text-problem-title">Stop Guessing. Start Winning.</h2>
+          <p className="text-lg text-neutral-400 leading-relaxed">
+            Running a D2C brand is hard. You're juggling inventory, logistics, and customers.<br />
+            Social media often becomes a stressful afterthought.
           </p>
-          <p className="text-xl text-purple-400 font-medium pt-4">LaunchPadia fixes this.</p>
         </div>
 
-        <div className="grid md:grid-cols-4 gap-6 max-w-6xl mx-auto mt-16">
+        <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto mt-16">
           <div className="bg-neutral-900/50 border border-white/5 p-8 rounded-2xl hover:border-red-500/20 transition-colors">
             <div className="w-12 h-12 bg-red-500/10 rounded-lg flex items-center justify-center text-red-500 mb-6 font-bold text-xl">!</div>
-            <h3 className="text-lg font-semibold text-white mb-3">Random Posting</h3>
-            <p className="text-neutral-400 text-sm">No strategy, no consistency, no results.</p>
+            <h3 className="text-xl font-semibold text-white mb-3">Inconsistent Posting</h3>
+            <p className="text-neutral-400 text-sm">Ghosting your audience for weeks because you're too busy packing orders.</p>
           </div>
           <div className="bg-neutral-900/50 border border-white/5 p-8 rounded-2xl hover:border-orange-500/20 transition-colors">
             <div className="w-12 h-12 bg-orange-500/10 rounded-lg flex items-center justify-center text-orange-500 mb-6">
               <MessageSquare className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-semibold text-white mb-3">Missed Leads</h3>
-            <p className="text-neutral-400 text-sm">DMs sitting unread, losing sales to competitors.</p>
+            <h3 className="text-xl font-semibold text-white mb-3">Missed Leads</h3>
+            <p className="text-neutral-400 text-sm">DMs sitting unread for days, losing potential sales to competitors.</p>
           </div>
           <div className="bg-neutral-900/50 border border-white/5 p-8 rounded-2xl hover:border-yellow-500/20 transition-colors">
             <div className="w-12 h-12 bg-yellow-500/10 rounded-lg flex items-center justify-center text-yellow-500 mb-6">
               <Layout className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-semibold text-white mb-3">Creative Block</h3>
-            <p className="text-neutral-400 text-sm">"What should I post today?" every single day.</p>
+            <h3 className="text-xl font-semibold text-white mb-3">Creative Block</h3>
+            <p className="text-neutral-400 text-sm">Staring at a blank screen wondering "What should I post today?". Wondering how competitors get all the likes? We'll show you.</p>
           </div>
-          <div className="bg-neutral-900/50 border border-white/5 p-8 rounded-2xl hover:border-purple-500/20 transition-colors">
-            <div className="w-12 h-12 bg-purple-500/10 rounded-lg flex items-center justify-center text-purple-500 mb-6">
-              <TrendingUp className="w-6 h-6" />
-            </div>
-            <h3 className="text-lg font-semibold text-white mb-3">Competitors Win</h3>
-            <p className="text-neutral-400 text-sm">They get engagement while you're still figuring it out.</p>
+        </div>
+      </section>
+
+      {/* TESTIMONIALS */}
+      <section className="py-20 relative overflow-hidden bg-white/[0.02]">
+        <div className="max-w-7xl mx-auto px-6 mb-12 text-center">
+          <span className="text-sm font-medium text-purple-400 uppercase tracking-widest">Trust</span>
+          <h2 className="mt-3 text-3xl sm:text-4xl font-semibold text-white">Why Founders choose LaunchPadia</h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-7xl mx-auto px-6">
+          <div className="space-y-6">
+            <TestimonialCard quote="The AI writes just like me. My engagement doubled in a week." author="Priya S." role="Jewelry Brand" />
+            <TestimonialCard quote="Finally organized my Instagram. The planner is a lifesaver." author="Rahul M." role="Fitness Coach" />
+            <TestimonialCard quote="WhatsApp reply templates saved me 2 hours a day." author="Sneha K." role="Home Decor" />
+            <TestimonialCard quote="I can generate a month's content in 10 minutes." author="Arjun R." role="D2C Snacks" />
+          </div>
+          <div className="space-y-6">
+            <TestimonialCard quote="Simple, fast, and actually effective. Love it." author="Meera P." role="Skincare Founder" />
+            <TestimonialCard quote="LaunchPadia understands the Indian market context." author="Vikram S." role="Apparel Brand" />
+            <TestimonialCard quote="No more agency fees. I do it all myself now." author="Ananya G." role="Organic Food" />
+            <TestimonialCard quote="The content ideas are endless and actually trendy." author="Karan B." role="Footwear" />
+          </div>
+          <div className="space-y-6">
+            <TestimonialCard quote="Best investment for my small business growth." author="Riya J." role="Handmade Gifts" />
+            <TestimonialCard quote="The AI is scary good at predicting what works." author="Amit D." role="Tech Gadgets" />
+            <TestimonialCard quote="Support team is super responsive and helpful." author="Neha T." role="Fashion Accessories" />
+            <TestimonialCard quote="A complete game changer for my marketing workflow." author="Sanjay L." role="Beverage Startup" />
           </div>
         </div>
       </section>
 
       {/* FEATURES SECTION */}
-      <section id="features" className="py-20 relative overflow-hidden bg-white/[0.02]">
+      <section id="features" className="py-20 relative overflow-hidden border-t border-white/5">
         <div className="max-w-7xl mx-auto px-6 mb-12 text-center">
           <span className="text-sm font-medium text-purple-400 uppercase tracking-widest">Features</span>
           <h2 className="mt-3 text-3xl sm:text-4xl font-semibold text-white" data-testid="text-features-title">What LaunchPadia Does</h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto px-6">
-          {/* Live Features */}
           <FeatureCard 
             icon={<Sparkles className="w-6 h-6 text-purple-400" />}
             title="AI Content Generation"
-            description="Generate posts, captions & ideas using your brand voice."
+            description="Generate posts, captions & ideas using your brand voice in 18 Indian languages."
             status="live"
           />
           <FeatureCard 
@@ -223,12 +287,10 @@ export default function LandingPage() {
           />
           <FeatureCard 
             icon={<MessageSquare className="w-6 h-6 text-green-400" />}
-            title="WhatsApp Lead Replies"
-            description="Reply faster using AI-suggested responses."
+            title="Lead Inbox"
+            description="Manage WhatsApp & DM inquiries with AI-suggested responses."
             status="live"
           />
-          
-          {/* Coming Soon Features */}
           <FeatureCard 
             icon={<Image className="w-6 h-6 text-pink-400" />}
             title="Post Image Generation"
@@ -254,14 +316,14 @@ export default function LandingPage() {
       <section id="how-it-works" className="py-24 px-6 border-t border-white/5">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-semibold text-white" data-testid="text-how-it-works-title">How It Works</h2>
+            <h2 className="text-3xl sm:text-4xl font-semibold text-white" data-testid="text-how-it-works-title">From Idea to Revenue in 4 Steps</h2>
           </div>
 
           <div className="grid md:grid-cols-4 gap-8">
-            <StepCard number="01" title="Tell us about your brand" desc="Share your products, audience, and brand voice." />
-            <StepCard number="02" title="See competitor posts" desc="Discover what's performing well in your industry." />
-            <StepCard number="03" title="Generate content using AI" desc="Create posts and captions in your brand's tone." />
-            <StepCard number="04" title="Convert leads & grow" desc="Reply to inquiries and track your growth." />
+            <StepCard number="01" title="Onboard" desc="Tell us about your brand, products, and voice." />
+            <StepCard number="02" title="Generate" desc="AI creates endless posts, captions, and stories." />
+            <StepCard number="03" title="Plan" desc="Schedule your content across all channels." />
+            <StepCard number="04" title="Grow" desc="Engage leads and track your sales growth." />
           </div>
         </div>
       </section>
@@ -291,7 +353,7 @@ export default function LandingPage() {
                 </li>
                 <li className="flex items-center gap-3 text-neutral-300">
                   <Check className="w-5 h-5 text-purple-400" />
-                  Content generation
+                  Content generation in 18 languages
                 </li>
                 <li className="flex items-center gap-3 text-neutral-300">
                   <Check className="w-5 h-5 text-purple-400" />
@@ -361,12 +423,15 @@ export default function LandingPage() {
         <div className="relative max-w-5xl mx-auto rounded-3xl overflow-hidden bg-gradient-to-br from-purple-900/50 to-indigo-900/50 border border-purple-500/30 p-12 text-center">
           <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20"></div>
           <div className="relative z-10 space-y-6">
-            <h2 className="text-4xl sm:text-5xl font-bold text-white tracking-tight" data-testid="text-cta-title">Ready to grow faster?</h2>
-            <p className="text-lg text-purple-200 max-w-xl mx-auto">Join D2C brands and creators growing with LaunchPadia today.</p>
+            <h2 className="text-4xl sm:text-5xl font-bold text-white tracking-tight" data-testid="text-cta-title">Ready to take off?</h2>
+            <p className="text-lg text-purple-200 max-w-xl mx-auto">Join hundreds of D2C founders growing their brands with LaunchPadia today.</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
               <Link href="/signup">
-                <Button size="lg" className="bg-white text-black hover:bg-gray-100 rounded-full px-8 h-12 text-base" data-testid="button-cta-get-started">Start Free</Button>
+                <Button size="lg" className="bg-white text-black hover:bg-gray-100 rounded-full px-8 h-12 text-base" data-testid="button-cta-get-started">Get Started for Free</Button>
               </Link>
+              <a href="mailto:hello@launchpadia.com?subject=Demo Request" data-testid="button-cta-demo">
+                <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10 rounded-full px-8 h-12">Book Demo</Button>
+              </a>
             </div>
           </div>
         </div>
@@ -380,7 +445,7 @@ export default function LandingPage() {
               <div className="w-6 h-6 rounded bg-purple-600 flex items-center justify-center text-xs">L</div>
               LaunchPadia
             </div>
-            <p className="text-neutral-500">AI Growth OS for D2C brands and creators.</p>
+            <p className="text-neutral-500">Empowering Indian D2C brands with AI-driven growth tools.</p>
           </div>
           <div>
             <h4 className="font-semibold text-white mb-4">Product</h4>
@@ -394,6 +459,7 @@ export default function LandingPage() {
             <h4 className="font-semibold text-white mb-4">Company</h4>
             <ul className="space-y-2 text-neutral-500">
               <li><a href="#" className="hover:text-white">About Us</a></li>
+              <li><a href="#" className="hover:text-white">Careers</a></li>
               <li><a href="#" className="hover:text-white">Contact</a></li>
             </ul>
           </div>
@@ -408,6 +474,38 @@ export default function LandingPage() {
       </footer>
     </div>
   );
+}
+
+function TestimonialCard({ quote, author, role }: { quote: string, author: string, role: string }) {
+  return (
+    <div className="rounded-2xl border p-6 border-white/10 bg-neutral-900/40 backdrop-blur-sm">
+      <blockquote className="text-base text-neutral-200 mb-4">
+        <span className="flex gap-2">
+          <Quote className="w-4 h-4 text-purple-500/50 shrink-0" />
+          "{quote}"
+        </span>
+      </blockquote>
+      <div className="flex items-center gap-3">
+        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-gray-700 to-gray-600 flex items-center justify-center text-xs font-bold text-white">
+          {author.charAt(0)}
+        </div>
+        <div>
+          <div className="text-sm font-medium text-white">{author}</div>
+          <div className="text-xs text-neutral-500">{role}</div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function StepCard({ number, title, desc }: { number: string, title: string, desc: string }) {
+  return (
+    <div className="p-6 rounded-2xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-colors relative overflow-hidden group">
+      <div className="absolute top-0 right-0 p-4 opacity-10 font-bold text-4xl text-white group-hover:scale-110 transition-transform">{number}</div>
+      <h3 className="text-xl font-semibold text-white mb-2 relative z-10">{title}</h3>
+      <p className="text-sm text-neutral-400 relative z-10">{desc}</p>
+    </div>
+  )
 }
 
 function FeatureCard({ icon, title, description, status }: { icon: React.ReactNode, title: string, description: string, status: 'live' | 'coming-soon' }) {
@@ -432,16 +530,6 @@ function FeatureCard({ icon, title, description, status }: { icon: React.ReactNo
       </div>
       <h3 className="text-lg font-semibold text-white mb-2">{title}</h3>
       <p className="text-sm text-neutral-400">{description}</p>
-    </div>
-  )
-}
-
-function StepCard({ number, title, desc }: { number: string, title: string, desc: string }) {
-  return (
-    <div className="p-6 rounded-2xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-colors relative overflow-hidden group">
-      <div className="absolute top-0 right-0 p-4 opacity-10 font-bold text-4xl text-white group-hover:scale-110 transition-transform">{number}</div>
-      <h3 className="text-xl font-semibold text-white mb-2 relative z-10">{title}</h3>
-      <p className="text-sm text-neutral-400 relative z-10">{desc}</p>
     </div>
   )
 }
