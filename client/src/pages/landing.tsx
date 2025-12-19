@@ -38,7 +38,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen text-white overflow-x-hidden font-sans selection:bg-purple-500/30">
 
-      <div data-us-project="p7Ff6pfTrb5Gs59C7nLC" className="absolute w-full h-full left-0 top-0 -z-10"></div>
+      <div data-us-project="p7Ff6pfTrb5Gs59C7nLC" className="fixed w-full h-full left-0 top-0 -z-10 opacity-40 pointer-events-none"></div>
 
       {/* Navbar */}
       <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-black/50 border-b border-white/10">
