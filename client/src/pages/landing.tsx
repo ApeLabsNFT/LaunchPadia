@@ -218,8 +218,8 @@ export default function LandingPage() {
         <div className="max-w-4xl mx-auto text-center space-y-6">
           <h2 className="text-3xl sm:text-5xl font-semibold text-white tracking-tight" data-testid="text-problem-title">Stop Guessing. Start Winning.</h2>
           <p className="text-lg text-neutral-400 leading-relaxed">
-            Running a D2C brand is hard. You're juggling inventory, logistics, and customers.<br />
-            Social media often becomes a stressful afterthought.
+            Running a brand is already hard.<br />
+            Content should not make it harder.
           </p>
         </div>
 
@@ -227,21 +227,21 @@ export default function LandingPage() {
           <div className="bg-neutral-900/50 border border-white/5 p-8 rounded-2xl hover:border-red-500/20 transition-colors">
             <div className="w-12 h-12 bg-red-500/10 rounded-lg flex items-center justify-center text-red-500 mb-6 font-bold text-xl">!</div>
             <h3 className="text-xl font-semibold text-white mb-3">Inconsistent Posting</h3>
-            <p className="text-neutral-400 text-sm">Ghosting your audience for weeks because you're too busy packing orders.</p>
+            <p className="text-neutral-400 text-sm">You want to post regularly, but daily work takes over. Days turn into weeks, and your audience forgets you.</p>
           </div>
           <div className="bg-neutral-900/50 border border-white/5 p-8 rounded-2xl hover:border-orange-500/20 transition-colors">
             <div className="w-12 h-12 bg-orange-500/10 rounded-lg flex items-center justify-center text-orange-500 mb-6">
               <MessageSquare className="w-6 h-6" />
             </div>
             <h3 className="text-xl font-semibold text-white mb-3">Missed Leads</h3>
-            <p className="text-neutral-400 text-sm">DMs sitting unread for days, losing potential sales to competitors.</p>
+            <p className="text-neutral-400 text-sm">Messages and DMs come in when you're busy. Replies get delayed and customers move on.</p>
           </div>
           <div className="bg-neutral-900/50 border border-white/5 p-8 rounded-2xl hover:border-yellow-500/20 transition-colors">
             <div className="w-12 h-12 bg-yellow-500/10 rounded-lg flex items-center justify-center text-yellow-500 mb-6">
               <Layout className="w-6 h-6" />
             </div>
             <h3 className="text-xl font-semibold text-white mb-3">Creative Block</h3>
-            <p className="text-neutral-400 text-sm">Staring at a blank screen wondering "What should I post today?". Wondering how competitors get all the likes? We'll show you.</p>
+            <p className="text-neutral-400 text-sm">You open Instagram and don't know what to post. Meanwhile, other brands keep getting likes and comments.</p>
           </div>
         </div>
       </section>
