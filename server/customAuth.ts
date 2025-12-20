@@ -69,7 +69,7 @@ export async function setupCustomAuth(app: Express) {
   // Send magic link
   app.post("/api/auth/magic-link", async (req, res) => {
     try {
-      const { email } = req.body;
+      const { email, timezone } = req.body;
       
       if (!email || typeof email !== 'string') {
         return res.status(400).json({ error: "Email is required" });
@@ -84,8 +84,8 @@ export async function setupCustomAuth(app: Express) {
       // Generate secure token
       const token = crypto.randomBytes(32).toString('hex');
       
-      // Store token in database
-      await storage.createMagicToken(email.toLowerCase(), token);
+      // Store token in database with timezone for billing currency detection
+      await storage.createMagicToken(email.toLowerCase(), token, timezone);
       
       // Determine base URL
       const protocol = req.protocol;
@@ -130,9 +130,18 @@ export async function setupCustomAuth(app: Express) {
       // Get or create user
       let user = await storage.getUserByEmail(magicToken.email);
       
+      // Determine billing currency based on timezone (India = INR, others = USD)
+      const isIndia = magicToken.timezone === 'Asia/Kolkata' || magicToken.timezone === 'Asia/Calcutta';
+      const billingCurrency = isIndia ? 'INR' : 'USD';
+      
       if (!user) {
         console.log("Verify: Creating new user for:", magicToken.email);
-        user = await storage.createUserByEmail(magicToken.email);
+        user = await storage.createUserByEmail(magicToken.email, billingCurrency);
+      } else if (user.billingCurrency === 'USD' && isIndia) {
+        // Update existing user's billing currency if they're from India but still have USD default
+        console.log("Verify: Updating billing currency to INR for:", magicToken.email);
+        await storage.updateUserBillingCurrency(user.id, 'INR');
+        user = { ...user, billingCurrency: 'INR' };
       }
 
       console.log("Verify: User found/created, id:", user.id);

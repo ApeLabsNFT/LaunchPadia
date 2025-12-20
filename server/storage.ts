@@ -80,11 +80,12 @@ export interface IStorage {
   deleteSavedIdea(id: string): Promise<void>;
   
   // Magic tokens for custom auth
-  createMagicToken(email: string, token: string): Promise<MagicToken>;
+  createMagicToken(email: string, token: string, timezone?: string): Promise<MagicToken>;
   verifyMagicToken(token: string): Promise<MagicToken | null>;
   markTokenUsed(token: string): Promise<void>;
   getUserByEmail(email: string): Promise<User | undefined>;
-  createUserByEmail(email: string): Promise<User>;
+  createUserByEmail(email: string, billingCurrency?: string): Promise<User>;
+  updateUserBillingCurrency(userId: string, billingCurrency: string): Promise<void>;
   
   // User progress tracking for FTUX
   getUserProgress(userId: string): Promise<{ hasSeenWelcome: boolean; firstContentAt: Date | null; firstSaveAt: Date | null; firstScheduleAt: Date | null }>;
@@ -352,11 +353,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Magic token methods for custom auth
-  async createMagicToken(email: string, token: string): Promise<MagicToken> {
+  async createMagicToken(email: string, token: string, timezone?: string): Promise<MagicToken> {
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
     const [created] = await getDb()
       .insert(magicTokens)
-      .values({ email, token, expiresAt })
+      .values({ email, token, timezone, expiresAt })
       .returning();
     return created;
   }
@@ -390,12 +391,19 @@ export class DatabaseStorage implements IStorage {
     return user || undefined;
   }
 
-  async createUserByEmail(email: string): Promise<User> {
+  async createUserByEmail(email: string, billingCurrency: string = 'USD'): Promise<User> {
     const [user] = await getDb()
       .insert(users)
-      .values({ email })
+      .values({ email, billingCurrency })
       .returning();
     return user;
+  }
+
+  async updateUserBillingCurrency(userId: string, billingCurrency: string): Promise<void> {
+    await getDb()
+      .update(users)
+      .set({ billingCurrency, updatedAt: new Date() })
+      .where(eq(users.id, userId));
   }
 
   // User progress tracking for FTUX

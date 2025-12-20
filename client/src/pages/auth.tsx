@@ -33,12 +33,13 @@ export default function AuthPage() {
     setIsLoading(true);
     
     try {
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const response = await fetch("/api/auth/magic-link", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: email.trim(), timezone }),
       });
 
       const data = await response.json();
