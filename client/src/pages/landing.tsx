@@ -80,11 +80,11 @@ export default function LandingPage() {
               <Sparkles className="mr-2 h-3 w-3" /> AI Insights & Content for D2C
             </div>
             <h1 className="text-3xl sm:text-5xl md:text-6xl font-semibold text-white tracking-tight leading-[1.1]" data-testid="text-hero-title">
-              Grow your D2C brand faster
+              Save hours on content every week
             </h1>
             <p className="text-base sm:text-lg text-neutral-400 max-w-[40ch] leading-relaxed" data-testid="text-hero-subtitle">
-              See what competitors are posting.<br />
-              Generate content that actually converts.
+              LaunchPadia shows what works for brands like yours<br />
+              and helps you create better posts instantly.
             </p>
 
             <div className="flex flex-wrap gap-3 pt-2">
