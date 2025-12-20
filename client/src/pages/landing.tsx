@@ -127,7 +127,7 @@ export default function LandingPage() {
           <div className="flex flex-col sm:flex-row items-end justify-between p-8 border-b border-white/10 gap-4">
             <div>
               <h2 className="text-3xl sm:text-4xl tracking-tight font-semibold text-white" data-testid="text-who-title">Who is this for?</h2>
-              <p className="text-neutral-400 mt-2 max-w-md">Built effectively for modern Indian commerce brands.</p>
+              <p className="text-neutral-400 mt-2 max-w-md">Built for modern business owners and creators who sell online.</p>
             </div>
             <div className="hidden sm:flex items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium tracking-tight text-white bg-white/10 border border-white/5">
@@ -137,65 +137,75 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Row 1: D2C Founders */}
+          {/* Row 1: Business Owners */}
           <div className="p-8 border-b border-white/10 hover:bg-white/[0.02] transition-colors">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
               <div className="md:col-span-1">
                 <div className="text-3xl font-medium tracking-tight text-white/30 tabular-nums">01</div>
               </div>
               <div className="md:col-span-8">
-                <h3 className="text-xl font-semibold text-white mb-4 md:hidden">D2C Founders</h3>
+                <h3 className="text-xl font-semibold text-white mb-4 md:hidden">Business Owners</h3>
                 <ul className="space-y-3">
                   <li className="flex items-start gap-3 text-sm text-neutral-300">
                     <Check className="w-5 h-5 mt-0.5 text-purple-400 shrink-0" />
-                    <span>Solo founders who need to match or beat competitor posts without hiring a team.</span>
+                    <span>Founders running product-based businesses who want consistent, high-performing content without hiring an agency.</span>
                   </li>
                   <li className="flex items-start gap-3 text-sm text-neutral-300">
                     <Check className="w-5 h-5 mt-0.5 text-purple-400 shrink-0" />
-                    <span>Brands wanting consistent, high-performing social posts that stand out locally.</span>
+                    <span>Brands that need to understand what competitors are posting and replicate what actually works.</span>
                   </li>
                   <li className="flex items-start gap-3 text-sm text-neutral-300">
                     <Check className="w-5 h-5 mt-0.5 text-purple-400 shrink-0" />
-                    <span>Owners looking for Hinglish or vernacular content that outperforms competitors.</span>
+                    <span>Owners who want local, Hinglish or regional content that connects better with their audience.</span>
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-neutral-300">
+                    <Check className="w-5 h-5 mt-0.5 text-purple-400 shrink-0" />
+                    <span>Businesses that rely on Instagram and WhatsApp to drive sales and inquiries.</span>
                   </li>
                 </ul>
-                <div className="mt-6 flex items-center gap-4">
-                  <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&q=80&w=200" alt="Founder" className="w-24 h-16 object-cover rounded-lg opacity-60 grayscale hover:grayscale-0 transition-all" />
-                  <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&q=80&w=200" alt="Strategy" className="w-24 h-16 object-cover rounded-lg opacity-60 grayscale hover:grayscale-0 transition-all" />
-                </div>
+                <p className="mt-6 text-sm text-purple-300">
+                  <span className="font-medium">Use LaunchPadia to</span> See competitor trends, generate content faster, and convert attention into sales.
+                </p>
               </div>
               <div className="md:col-span-3 md:text-right hidden md:block">
-                <h3 className="text-xl tracking-tight font-semibold text-white">D2C Founders</h3>
+                <h3 className="text-xl tracking-tight font-semibold text-white">Business Owners</h3>
                 <p className="text-sm text-neutral-500 mt-1">Speed & Autonomy</p>
               </div>
             </div>
           </div>
 
-          {/* Row 2: Marketing Teams */}
+          {/* Row 2: Creators Building Their Own Brands */}
           <div className="p-8 hover:bg-white/[0.02] transition-colors">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
               <div className="md:col-span-1">
                 <div className="text-3xl font-medium tracking-tight text-white/30 tabular-nums">02</div>
               </div>
               <div className="md:col-span-8">
-                <h3 className="text-xl font-semibold text-white mb-4 md:hidden">Small Marketing Teams</h3>
+                <h3 className="text-xl font-semibold text-white mb-4 md:hidden">Creators Building Their Own Brands</h3>
                 <ul className="space-y-3">
                   <li className="flex items-start gap-3 text-sm text-neutral-300">
                     <Check className="w-5 h-5 mt-0.5 text-blue-400 shrink-0" />
-                    <span>Teams managing multiple channels with limited resources, needing competitive benchmarks.</span>
+                    <span>Creators selling products, services, or digital offerings under their own brand.</span>
                   </li>
                   <li className="flex items-start gap-3 text-sm text-neutral-300">
                     <Check className="w-5 h-5 mt-0.5 text-blue-400 shrink-0" />
-                    <span>Require endless content ideas inspired by top posts from similar brands.</span>
+                    <span>Creators who want their content to look professional, on-brand, and consistent.</span>
                   </li>
                   <li className="flex items-start gap-3 text-sm text-neutral-300">
                     <Check className="w-5 h-5 mt-0.5 text-blue-400 shrink-0" />
-                    <span>Want to automate resizing and copywriting while staying ahead of the competition.</span>
+                    <span>Solo operators who manage everything themselves and need speed over complexity.</span>
+                  </li>
+                  <li className="flex items-start gap-3 text-sm text-neutral-300">
+                    <Check className="w-5 h-5 mt-0.5 text-blue-400 shrink-0" />
+                    <span>Creators who want ideas based on what's already performing in their niche.</span>
                   </li>
                 </ul>
+                <p className="mt-6 text-sm text-blue-300">
+                  <span className="font-medium">Use LaunchPadia to</span> Turn content into a system, not a daily struggle.
+                </p>
               </div>
               <div className="md:col-span-3 md:text-right hidden md:block">
-                <h3 className="text-xl tracking-tight font-semibold text-white">Marketing Teams</h3>
+                <h3 className="text-xl tracking-tight font-semibold text-white">Creators</h3>
                 <p className="text-sm text-neutral-500 mt-1">Scale & Consistency</p>
               </div>
             </div>
