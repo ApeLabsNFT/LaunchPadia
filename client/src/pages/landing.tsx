@@ -122,7 +122,7 @@ export default function LandingPage() {
       </section>
 
       {/* WHO IS THIS FOR */}
-      <section className="mx-4 sm:mx-6 lg:mx-auto max-w-7xl px-0 mt-6 sm:mt-12">
+      <section className="mx-4 sm:mx-6 lg:mx-auto max-w-7xl px-0 mt-20 sm:mt-32">
         <div className="ring-1 ring-white/10 overflow-hidden bg-white/5 rounded-3xl backdrop-blur-sm">
           <div className="flex flex-col sm:flex-row items-end justify-between p-8 border-b border-white/10 gap-4">
             <div>
