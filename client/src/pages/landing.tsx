@@ -246,35 +246,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
-      <section className="py-20 relative overflow-hidden bg-white/[0.02]">
-        <div className="max-w-7xl mx-auto px-6 mb-12 text-center">
-          <span className="text-sm font-medium text-purple-400 uppercase tracking-widest">Trust</span>
-          <h2 className="mt-3 text-3xl sm:text-4xl font-semibold text-white">Why Founders choose LaunchPadia</h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-7xl mx-auto px-6">
-          <div className="space-y-6">
-            <TestimonialCard quote="The AI writes just like me. My engagement doubled in a week." author="Priya S." role="Jewelry Brand" />
-            <TestimonialCard quote="Finally organized my Instagram. The planner is a lifesaver." author="Rahul M." role="Fitness Coach" />
-            <TestimonialCard quote="WhatsApp reply templates saved me 2 hours a day." author="Sneha K." role="Home Decor" />
-            <TestimonialCard quote="I can generate a month's content in 10 minutes." author="Arjun R." role="D2C Snacks" />
-          </div>
-          <div className="space-y-6">
-            <TestimonialCard quote="Simple, fast, and actually effective. Love it." author="Meera P." role="Skincare Founder" />
-            <TestimonialCard quote="LaunchPadia understands the Indian market context." author="Vikram S." role="Apparel Brand" />
-            <TestimonialCard quote="No more agency fees. I do it all myself now." author="Ananya G." role="Organic Food" />
-            <TestimonialCard quote="The content ideas are endless and actually trendy." author="Karan B." role="Footwear" />
-          </div>
-          <div className="space-y-6">
-            <TestimonialCard quote="Best investment for my small business growth." author="Riya J." role="Handmade Gifts" />
-            <TestimonialCard quote="The AI is scary good at predicting what works." author="Amit D." role="Tech Gadgets" />
-            <TestimonialCard quote="Support team is super responsive and helpful." author="Neha T." role="Fashion Accessories" />
-            <TestimonialCard quote="A complete game changer for my marketing workflow." author="Sanjay L." role="Beverage Startup" />
-          </div>
-        </div>
-      </section>
-
       {/* FEATURES SECTION */}
       <section id="features" className="py-20 relative overflow-hidden border-t border-white/5">
         <div className="max-w-7xl mx-auto px-6 mb-12 text-center">
@@ -424,6 +395,35 @@ export default function LandingPage() {
                 </Button>
               </Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* TESTIMONIALS */}
+      <section className="py-20 relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 mb-12 text-center">
+          <span className="text-sm font-medium text-purple-400 uppercase tracking-widest">Trust</span>
+          <h2 className="mt-3 text-3xl sm:text-4xl font-semibold text-white">Why Founders choose LaunchPadia</h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-7xl mx-auto px-6">
+          <div className="space-y-6">
+            <TestimonialCard quote="The AI writes just like me. My engagement doubled in a week." author="Priya S." role="Jewelry Brand" />
+            <TestimonialCard quote="Finally organized my Instagram. The planner is a lifesaver." author="Rahul M." role="Fitness Coach" />
+            <TestimonialCard quote="WhatsApp reply templates saved me 2 hours a day." author="Sneha K." role="Home Decor" />
+            <TestimonialCard quote="I can generate a month's content in 10 minutes." author="Arjun R." role="D2C Snacks" />
+          </div>
+          <div className="space-y-6">
+            <TestimonialCard quote="Simple, fast, and actually effective. Love it." author="Meera P." role="Skincare Founder" />
+            <TestimonialCard quote="LaunchPadia understands the Indian market context." author="Vikram S." role="Apparel Brand" />
+            <TestimonialCard quote="No more agency fees. I do it all myself now." author="Ananya G." role="Organic Food" />
+            <TestimonialCard quote="The content ideas are endless and actually trendy." author="Karan B." role="Footwear" />
+          </div>
+          <div className="space-y-6">
+            <TestimonialCard quote="Best investment for my small business growth." author="Riya J." role="Handmade Gifts" />
+            <TestimonialCard quote="The AI is scary good at predicting what works." author="Amit D." role="Tech Gadgets" />
+            <TestimonialCard quote="Support team is super responsive and helpful." author="Neha T." role="Fashion Accessories" />
+            <TestimonialCard quote="A complete game changer for my marketing workflow." author="Sanjay L." role="Beverage Startup" />
           </div>
         </div>
       </section>
