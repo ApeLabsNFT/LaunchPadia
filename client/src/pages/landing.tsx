@@ -62,7 +62,7 @@ export default function LandingPage() {
       </nav>
 
       {/* HERO SECTION */}
-      <section className="relative z-10 sm:p-8 bg-neutral-900/60 w-full max-w-7xl bg-cover border-white/10 border rounded-3xl mt-32 mx-auto pt-10 sm:pt-20 pb-20 px-6 sm:px-12 backdrop-blur-xl overflow-hidden">
+      <section className="relative z-10 mx-4 sm:mx-6 lg:mx-auto sm:p-8 bg-neutral-900/60 w-auto max-w-7xl bg-cover border-white/10 border rounded-3xl mt-24 pt-8 sm:pt-16 pb-12 sm:pb-20 px-6 sm:px-12 backdrop-blur-xl overflow-hidden">
 
         <div className="absolute inset-0 overflow-hidden -z-10 rounded-3xl">
           <div className="absolute inset-0 bg-gradient-to-tr from-neutral-950 via-slate-900/80 to-neutral-950"></div>
@@ -75,26 +75,26 @@ export default function LandingPage() {
         </div>
 
         <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-7 space-y-5">
             <div className="inline-flex items-center rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-medium text-purple-300 backdrop-blur-sm">
-              <Sparkles className="mr-2 h-3 w-3" /> New: AI Insights & Content
+              <Sparkles className="mr-2 h-3 w-3" /> AI Insights & Content for D2C
             </div>
-            <h1 className="text-4xl sm:text-5xl md:text-7xl font-light text-white tracking-tighter leading-[1.05]" data-testid="text-hero-title">
-              Grow your D2C <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 font-normal">Crush Your Competition</span>
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-semibold text-white tracking-tight leading-[1.1]" data-testid="text-hero-title">
+              Grow your D2C brand faster
             </h1>
-            <p className="text-lg text-neutral-400 max-w-[42ch] leading-relaxed" data-testid="text-hero-subtitle">
-              AI-powered insights and content. See what your competitors are doing and generate high-performing posts in seconds.
+            <p className="text-base sm:text-lg text-neutral-400 max-w-[40ch] leading-relaxed" data-testid="text-hero-subtitle">
+              See what competitors are posting.<br />
+              Generate content that actually converts.
             </p>
 
-            <div className="flex flex-wrap gap-4 pt-4">
+            <div className="flex flex-wrap gap-3 pt-2">
               <Link href="/signup">
-                <button className="group relative inline-flex items-center justify-center rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-black transition-all hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black" data-testid="button-hero-start-free">
+                <button className="group relative inline-flex items-center justify-center rounded-full bg-white px-6 py-3 text-sm font-semibold text-black transition-all hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black" data-testid="button-hero-start-free">
                   Start Free
                   <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </button>
               </Link>
-              <a href="#how-it-works" className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-8 py-3.5 text-sm font-semibold text-white transition-all hover:bg-white/10 hover:border-white/30 backdrop-blur-sm" data-testid="button-hero-how-it-works">
+              <a href="#how-it-works" className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-white/10 hover:border-white/30 backdrop-blur-sm" data-testid="button-hero-how-it-works">
                 How it Works
               </a>
             </div>
@@ -122,7 +122,7 @@ export default function LandingPage() {
       </section>
 
       {/* WHO IS THIS FOR */}
-      <section className="max-w-7xl mx-auto px-6 mt-20 sm:mt-32">
+      <section className="mx-4 sm:mx-6 lg:mx-auto max-w-7xl px-0 mt-6 sm:mt-12">
         <div className="ring-1 ring-white/10 overflow-hidden bg-white/5 rounded-3xl backdrop-blur-sm">
           <div className="flex flex-col sm:flex-row items-end justify-between p-8 border-b border-white/10 gap-4">
             <div>
