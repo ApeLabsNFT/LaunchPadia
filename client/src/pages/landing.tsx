@@ -435,13 +435,10 @@ export default function LandingPage() {
           <div className="relative z-10 space-y-6">
             <h2 className="text-4xl sm:text-5xl font-bold text-white tracking-tight" data-testid="text-cta-title">Ready to take off?</h2>
             <p className="text-lg text-purple-200 max-w-xl mx-auto">Join hundreds of D2C founders growing their brands with LaunchPadia today.</p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+            <div className="pt-4">
               <Link href="/signup">
                 <Button size="lg" className="bg-white text-black hover:bg-gray-100 rounded-full px-8 h-12 text-base" data-testid="button-cta-get-started">Get Started for Free</Button>
               </Link>
-              <a href="mailto:hello@launchpadia.com?subject=Demo Request" data-testid="button-cta-demo">
-                <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10 rounded-full px-8 h-12">Book Demo</Button>
-              </a>
             </div>
           </div>
         </div>
