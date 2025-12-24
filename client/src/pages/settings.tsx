@@ -1,25 +1,46 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Check, Zap, Crown, CreditCard, Lock } from "lucide-react";
+import { Check, Zap, Crown, Lock, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useState, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { BrandProfile } from "@shared/schema";
+
+declare global {
+  interface Window {
+    Razorpay: any;
+  }
+}
 
 export default function Settings() {
   const [isDirty, setIsDirty] = useState(false);
   const [isUpgrading, setIsUpgrading] = useState(false);
+  const queryClient = useQueryClient();
 
-  const { data: user } = useQuery<{ id: string; email: string; firstName?: string; lastName?: string }>({
+  const { data: user } = useQuery<{ id: string; email: string; firstName?: string; lastName?: string; plan?: string }>({
     queryKey: ["/api/auth/user"],
   });
 
   const { data: brandProfile } = useQuery<BrandProfile>({
     queryKey: ["/api/brand-profile"],
   });
+
+  const { data: pricing } = useQuery<{ amount: number; currency: string; display: string; keyId: string }>({
+    queryKey: ["/api/payment/pricing"],
+  });
+
+  // Dynamically load Razorpay script if not already loaded
+  useEffect(() => {
+    if (!window.Razorpay) {
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  }, []);
 
   const [formData, setFormData] = useState({
       name: "",
@@ -53,16 +74,96 @@ export default function Settings() {
       }, 500);
   };
 
-  const handleUpgrade = () => {
-      setIsUpgrading(true);
-      setTimeout(() => {
-          setIsUpgrading(false);
-          toast({ 
-              title: "Payment Gateway", 
-              description: "Redirecting to secure checkout...", 
-              duration: 3000 
+  const handleUpgrade = async () => {
+      if (!window.Razorpay) {
+          toast({
+              title: "Payment system not loaded",
+              description: "Please refresh the page and try again.",
+              variant: "destructive",
           });
-      }, 1000);
+          return;
+      }
+
+      setIsUpgrading(true);
+
+      try {
+          // Create order
+          const orderRes = await fetch("/api/payment/create-order", {
+              method: "POST",
+              credentials: "include",
+          });
+          
+          if (!orderRes.ok) {
+              const error = await orderRes.json();
+              throw new Error(error.error || "Failed to create order");
+          }
+          
+          const orderData = await orderRes.json();
+
+          // Open Razorpay checkout
+          const options = {
+              key: orderData.keyId,
+              amount: orderData.amount,
+              currency: orderData.currency,
+              name: "LaunchPadia",
+              description: "Pro Plan Subscription",
+              order_id: orderData.orderId,
+              prefill: {
+                  email: orderData.userEmail || "",
+                  name: orderData.userName || "",
+              },
+              theme: {
+                  color: "#7c3aed",
+              },
+              handler: async function (response: {
+                  razorpay_order_id: string;
+                  razorpay_payment_id: string;
+                  razorpay_signature: string;
+              }) {
+                  // Verify payment on server
+                  const verifyRes = await fetch("/api/payment/verify", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      credentials: "include",
+                      body: JSON.stringify(response),
+                  });
+                  
+                  if (!verifyRes.ok) {
+                      const error = await verifyRes.json();
+                      setIsUpgrading(false);
+                      toast({
+                          title: "Payment verification failed",
+                          description: error.error || "Please contact support.",
+                          variant: "destructive",
+                      });
+                      return;
+                  }
+                  
+                  setIsUpgrading(false);
+                  queryClient.invalidateQueries({ queryKey: ["/api/credits"] });
+                  queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+                  toast({
+                      title: "Welcome to Pro! 🎉",
+                      description: "Your account has been upgraded. Enjoy 240 AI credits per month!",
+                  });
+              },
+              modal: {
+                  ondismiss: function () {
+                      setIsUpgrading(false);
+                  },
+              },
+          };
+
+          const razorpay = new window.Razorpay(options);
+          razorpay.open();
+      } catch (error: any) {
+          toast({
+              title: "Failed to start payment",
+              description: error.message || "Please try again later.",
+              variant: "destructive",
+          });
+          setIsUpgrading(false);
+      }
   };
 
   return (
@@ -192,14 +293,14 @@ export default function Settings() {
                         <div className="flex items-center gap-2">
                              Pro <Crown className="w-5 h-5 text-yellow-500 fill-yellow-500" />
                         </div>
-                        <span className="text-2xl font-bold">₹999<span className="text-sm font-normal text-muted-foreground">/mo</span></span>
+                        <span className="text-2xl font-bold">{pricing?.display || "₹999"}<span className="text-sm font-normal text-muted-foreground">/mo</span></span>
                     </CardTitle>
                     <CardDescription>Unlock full growth potential.</CardDescription>
                  </CardHeader>
                  <CardContent>
                     <ul className="space-y-3 text-sm text-gray-300">
                         <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400"/> Everything in Free</li>
-                        <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400"/> 90 AI Credits/month</li>
+                        <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400"/> 240 AI Credits/month</li>
                         <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400"/> 5 Brand Profiles</li>
                         <li className="flex items-center gap-2"><Zap className="w-4 h-4 text-yellow-400 fill-yellow-400"/> Priority Support</li>
                         <li className="flex items-center gap-2"><Check className="w-4 h-4 text-purple-400"/> Advanced Insights</li>
@@ -211,7 +312,12 @@ export default function Settings() {
                         onClick={handleUpgrade}
                         disabled={isUpgrading}
                     >
-                        {isUpgrading ? "Processing..." : "Upgrade to Pro"}
+                        {isUpgrading ? (
+                            <>
+                                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                Processing...
+                            </>
+                        ) : "Upgrade to Pro"}
                     </Button>
                  </CardFooter>
               </Card>

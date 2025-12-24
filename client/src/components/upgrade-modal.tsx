@@ -35,7 +35,7 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
   });
 
   const features = [
-    { name: "AI Credits / month", free: "30", pro: "90" },
+    { name: "AI Credits / month", free: "30", pro: "240" },
     { name: "Brand Profiles", free: "1", pro: "5" },
     { name: "Content Library", free: "100 posts", pro: "Unlimited" },
     { name: "Competitor Intelligence", free: "View only", pro: "Full access" },
@@ -81,7 +81,7 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       toast({
         title: "Welcome to Pro! 🎉",
-        description: "Your account has been upgraded. Enjoy 90 AI credits per month!",
+        description: "Your account has been upgraded. Enjoy 240 AI credits per month!",
       });
       onOpenChange(false);
     },

@@ -50,7 +50,7 @@ function getUserId(req: Request): string {
 // Credit limits by plan
 const CREDIT_LIMITS = {
   free: 30,
-  pro: 90
+  pro: 240
 };
 
 async function checkAndDecrementCredits(userId: string): Promise<{ allowed: boolean; error?: string; creditsRemaining?: number }> {

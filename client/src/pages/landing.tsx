@@ -370,7 +370,7 @@ export default function LandingPage() {
               <ul className="space-y-4 mb-8">
                 <li className="flex items-center gap-3 text-neutral-300">
                   <Check className="w-5 h-5 text-purple-400" />
-                  90 AI generations / month
+                  240 AI generations / month
                 </li>
                 <li className="flex items-center gap-3 text-neutral-300">
                   <Check className="w-5 h-5 text-purple-400" />

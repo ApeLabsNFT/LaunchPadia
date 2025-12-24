@@ -191,7 +191,7 @@ To seed production:
 
 ### Credit Limits
 - **Free Plan**: 30 AI credits/month, 1 brand profile
-- **Pro Plan**: 90 AI credits/month at ₹999 ($9.99 USD), 5 brand profiles
+- **Pro Plan**: 240 AI credits/month at ₹999 ($15 USD), 5 brand profiles
 - Credits reset monthly based on `users.creditsResetAt` timestamp
 - Server enforces limits via `/api/credits` endpoint, returns HTTP 402 when exhausted
 
