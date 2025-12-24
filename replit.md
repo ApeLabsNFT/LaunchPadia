@@ -169,10 +169,11 @@ shared/           # Shared code between client/server
   - `GET /api/payment/pricing` - Returns pricing based on user's billing currency
   - `POST /api/payment/create-order` - Creates Razorpay order for Pro upgrade
   - `POST /api/payment/verify` - Verifies payment signature and upgrades user
-- **Frontend Integration**: Upgrade modal now triggers Razorpay checkout with dynamic pricing
+- **Frontend Integration**: Upgrade modal and Settings page both trigger Razorpay checkout with dynamic pricing
 - **Storage Method**: `upgradeUserToPro(userId)` - Sets plan to 'pro', resets credits
 - **Security**: Razorpay signature verification using HMAC-SHA256
 - **Required Secrets**: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`
+- **Pro Plan Credits**: 240 AI credits per month (updated from 90)
 
 ## Production Deployment
 
