@@ -1,8 +1,36 @@
 import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
+import Razorpay from "razorpay";
+import crypto from "crypto";
 import { storage } from "./storage";
 import { setupCustomAuth, isAuthenticated } from "./customAuth";
 import { generateWithAI } from "./aiClient";
+
+// Lazy initialization of Razorpay to ensure env vars are loaded
+let razorpayInstance: Razorpay | null = null;
+
+function getRazorpay(): Razorpay {
+  if (!razorpayInstance) {
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    
+    if (!keyId || !keySecret) {
+      throw new Error("Razorpay credentials not configured");
+    }
+    
+    razorpayInstance = new Razorpay({
+      key_id: keyId,
+      key_secret: keySecret,
+    });
+  }
+  return razorpayInstance;
+}
+
+// Pricing configuration
+const PRICING = {
+  INR: { amount: 99900, currency: "INR", display: "₹999" }, // Amount in paise
+  USD: { amount: 1500, currency: "USD", display: "$15" },    // Amount in cents
+};
 import { 
   insertBrandProfileSchema,
   insertContentIdeaSchema,
@@ -857,6 +885,113 @@ Respond with just the reply text, no quotes or formatting.`;
     } catch (error) {
       console.error("Error generating reply:", error);
       res.status(500).json({ error: "Failed to generate reply" });
+    }
+  });
+
+  // Payment Routes
+  
+  // Get pricing info based on user's billing currency
+  app.get("/api/payment/pricing", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const user = await storage.getUser(userId);
+      const currency = user?.billingCurrency === "INR" ? "INR" : "USD";
+      const pricing = PRICING[currency];
+      
+      res.json({
+        amount: pricing.amount,
+        currency: pricing.currency,
+        display: pricing.display,
+        keyId: process.env.RAZORPAY_KEY_ID
+      });
+    } catch (error) {
+      console.error("Error fetching pricing:", error);
+      res.status(500).json({ error: "Failed to fetch pricing" });
+    }
+  });
+
+  // Create Razorpay order for Pro upgrade
+  app.post("/api/payment/create-order", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      // Check if already Pro
+      if (user.plan === "pro") {
+        return res.status(400).json({ error: "Already on Pro plan" });
+      }
+      
+      // Get pricing based on billing currency
+      const currency = user.billingCurrency === "INR" ? "INR" : "USD";
+      const pricing = PRICING[currency];
+      
+      // Create Razorpay order
+      const order = await getRazorpay().orders.create({
+        amount: pricing.amount,
+        currency: pricing.currency,
+        receipt: `pro_upgrade_${userId}_${Date.now()}`,
+        notes: {
+          userId: userId,
+          plan: "pro",
+          email: user.email || ""
+        }
+      });
+      
+      res.json({
+        orderId: order.id,
+        amount: order.amount,
+        currency: order.currency,
+        keyId: process.env.RAZORPAY_KEY_ID,
+        userEmail: user.email,
+        userName: user.firstName || ""
+      });
+    } catch (error) {
+      console.error("Error creating payment order:", error);
+      res.status(500).json({ error: "Failed to create payment order" });
+    }
+  });
+
+  // Verify Razorpay payment and upgrade user
+  app.post("/api/payment/verify", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+      
+      if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+        return res.status(400).json({ error: "Missing payment details" });
+      }
+      
+      // Verify signature
+      const keySecret = process.env.RAZORPAY_KEY_SECRET;
+      if (!keySecret) {
+        return res.status(500).json({ error: "Payment verification not configured" });
+      }
+      
+      const body = razorpay_order_id + "|" + razorpay_payment_id;
+      const expectedSignature = crypto
+        .createHmac("sha256", keySecret)
+        .update(body)
+        .digest("hex");
+      
+      if (expectedSignature !== razorpay_signature) {
+        return res.status(400).json({ error: "Invalid payment signature" });
+      }
+      
+      // Upgrade user to Pro
+      await storage.upgradeUserToPro(userId);
+      
+      res.json({ 
+        success: true, 
+        message: "Payment verified and account upgraded to Pro!",
+        plan: "pro"
+      });
+    } catch (error) {
+      console.error("Error verifying payment:", error);
+      res.status(500).json({ error: "Failed to verify payment" });
     }
   });
 

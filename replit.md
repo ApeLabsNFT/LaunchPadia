@@ -156,10 +156,23 @@ shared/           # Shared code between client/server
 - esbuild for server bundling
 - TypeScript for type checking
 
-### Planned Integrations (from attached requirements)
-- Resend for magic link email delivery
-- Stripe for billing/payments
-- AI content generation (OpenAI/Google Generative AI packages present)
+### Implemented Integrations
+- **Resend**: Magic link email delivery for passwordless authentication
+- **Razorpay**: Payment gateway for Pro plan upgrades with region-aware pricing (INR for India, USD elsewhere)
+- **DeepSeek AI**: Content generation with brand profile context
+
+### December 24, 2025 - Razorpay Payment Integration
+- **Payment Gateway**: Full Razorpay integration for Pro plan upgrades
+- **Region-aware Pricing**: ₹999/month for India (INR), $15/month for international (USD)
+- **Billing Currency Detection**: Timezone-based currency assignment during signup (Asia/Kolkata → INR)
+- **New API Endpoints**:
+  - `GET /api/payment/pricing` - Returns pricing based on user's billing currency
+  - `POST /api/payment/create-order` - Creates Razorpay order for Pro upgrade
+  - `POST /api/payment/verify` - Verifies payment signature and upgrades user
+- **Frontend Integration**: Upgrade modal now triggers Razorpay checkout with dynamic pricing
+- **Storage Method**: `upgradeUserToPro(userId)` - Sets plan to 'pro', resets credits
+- **Security**: Razorpay signature verification using HMAC-SHA256
+- **Required Secrets**: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`
 
 ## Production Deployment
 

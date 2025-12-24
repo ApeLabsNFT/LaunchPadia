@@ -98,6 +98,9 @@ export interface IStorage {
   getIdeasRefreshInfo(userId: string): Promise<{ plan: string; refreshCount: number; lastRefreshAt: Date | null }>;
   trackIdeasRefresh(userId: string): Promise<void>;
   canRefreshIdeas(userId: string): Promise<{ allowed: boolean; reason?: string; remaining?: number }>;
+  
+  // Plan upgrade
+  upgradeUserToPro(userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -529,6 +532,24 @@ export class DatabaseStorage implements IStorage {
         remaining: 1
       };
     }
+  }
+
+  // Plan upgrade
+  async upgradeUserToPro(userId: string): Promise<void> {
+    const nextReset = new Date();
+    nextReset.setMonth(nextReset.getMonth() + 1);
+    nextReset.setDate(1);
+    nextReset.setHours(0, 0, 0, 0);
+
+    await getDb()
+      .update(users)
+      .set({ 
+        plan: "pro",
+        creditsUsed: 0,
+        creditsResetAt: nextReset,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId));
   }
 }
 
