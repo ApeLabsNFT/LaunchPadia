@@ -42,6 +42,7 @@ export default function Settings() {
     }
   }, []);
 
+
   const [formData, setFormData] = useState({
       name: "",
       email: "",
@@ -95,7 +96,7 @@ export default function Settings() {
           
           if (!orderRes.ok) {
               const error = await orderRes.json();
-              throw new Error(error.error || "Failed to create order");
+              throw new Error(error.details || error.error || "Failed to create order");
           }
           
           const orderData = await orderRes.json();

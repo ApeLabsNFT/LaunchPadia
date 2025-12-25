@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Zap, Check, X, Loader2 } from "lucide-react";
@@ -34,6 +34,7 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
     enabled: open,
   });
 
+
   const features = [
     { name: "AI Credits / month", free: "30", pro: "240" },
     { name: "Brand Profiles", free: "1", pro: "5" },
@@ -50,7 +51,7 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
       });
       if (!res.ok) {
         const error = await res.json();
-        throw new Error(error.error || "Failed to create order");
+        throw new Error(error.details || error.error || "Failed to create order");
       }
       return res.json();
     },

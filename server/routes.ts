@@ -949,9 +949,90 @@ Respond with just the reply text, no quotes or formatting.`;
         userEmail: user.email,
         userName: user.firstName || ""
       });
+    } catch (error: any) {
+      // Comprehensive Razorpay error logging
+      console.error("=== RAZORPAY ORDER CREATION FAILED ===");
+      console.error("Full error object:", JSON.stringify(error, null, 2));
+      console.error("Error code:", error?.error?.code);
+      console.error("Error description:", error?.error?.description);
+      console.error("Error source:", error?.error?.source);
+      console.error("Error step:", error?.error?.step);
+      console.error("Error reason:", error?.error?.reason);
+      console.error("Error metadata:", error?.error?.metadata);
+      console.error("Error message:", error?.message);
+      console.error("Error stack:", error?.stack);
+      console.error("========================================");
+      
+      const errorDetails = error?.error?.description || 
+                          error?.error?.reason || 
+                          error?.message || 
+                          "Unknown error - check server logs";
+      
+      res.status(500).json({ 
+        error: "Failed to create payment order",
+        details: errorDetails,
+        code: error?.error?.code
+      });
+    }
+  });
+  
+  // Update user's billing currency based on TRUSTED server-side geolocation ONLY
+  // SECURITY: Only trusts Cloudflare's CF-IPCountry header which cannot be spoofed by clients
+  // If running behind other infrastructure, add those trusted headers here
+  app.post("/api/user/billing-currency", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      // ONLY trust infrastructure-provided country headers
+      // These are set by the CDN/proxy and CANNOT be spoofed by clients
+      const cfIpCountry = req.headers['cf-ipcountry'] as string | undefined;
+      const vercelCountry = req.headers['x-vercel-ip-country'] as string | undefined;
+      
+      // Get country from trusted infrastructure headers ONLY
+      let countryCode: string | null = null;
+      
+      if (cfIpCountry && cfIpCountry !== 'XX' && cfIpCountry !== 'T1') {
+        // Cloudflare's geo header - most reliable in production
+        countryCode = cfIpCountry;
+      } else if (vercelCountry) {
+        // Vercel's geo header
+        countryCode = vercelCountry;
+      }
+      
+      // Only update currency if we have a TRUSTED country code from infrastructure
+      // This prevents spoofing since clients cannot set these headers
+      if (countryCode) {
+        const isIndia = countryCode === 'IN';
+        const billingCurrency = isIndia ? "INR" : "USD";
+        
+        // Only update if currency is different
+        if (user.billingCurrency !== billingCurrency) {
+          await storage.updateUserBillingCurrency(userId, billingCurrency);
+          console.log(`Updated billing currency for user ${userId} to ${billingCurrency} (country: ${countryCode})`);
+        }
+        
+        res.json({ 
+          success: true, 
+          billingCurrency,
+          message: `Billing currency set to ${billingCurrency}`
+        });
+      } else {
+        // No trusted location data available - keep existing currency
+        // This is the secure fallback: don't change currency without verified location
+        res.json({ 
+          success: true, 
+          billingCurrency: user.billingCurrency || "USD",
+          message: "Using existing billing currency"
+        });
+      }
     } catch (error) {
-      console.error("Error creating payment order:", error);
-      res.status(500).json({ error: "Failed to create payment order" });
+      console.error("Error updating billing currency:", error);
+      res.status(500).json({ error: "Failed to update billing currency" });
     }
   });
 
