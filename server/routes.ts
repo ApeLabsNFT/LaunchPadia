@@ -933,7 +933,7 @@ Respond with just the reply text, no quotes or formatting.`;
       const order = await getRazorpay().orders.create({
         amount: pricing.amount,
         currency: pricing.currency,
-        receipt: `pro_upgrade_${userId}_${Date.now()}`,
+        receipt: `pro_${userId.substring(0, 10)}_${Date.now().toString(36)}`,
         notes: {
           userId: userId,
           plan: "pro",
