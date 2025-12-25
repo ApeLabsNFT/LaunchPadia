@@ -134,20 +134,33 @@ export class DatabaseStorage implements IStorage {
   }
 
   async upsertBrandProfile(profile: InsertBrandProfile): Promise<BrandProfile> {
+    console.log("[DB] Upserting brand profile for user:", profile.userId);
+    console.log("[DB] Brand profile data:", JSON.stringify({
+      name: profile.name,
+      industry: profile.industry,
+      targetAudience: profile.targetAudience,
+      onboardingComplete: profile.onboardingComplete,
+      languages: profile.languages
+    }, null, 2));
+    
     const existing = await this.getBrandProfile(profile.userId);
     
     if (existing) {
+      console.log("[DB] Existing profile found, updating...");
       const [updated] = await getDb()
         .update(brandProfiles)
         .set({ ...profile, updatedAt: new Date() })
         .where(eq(brandProfiles.userId, profile.userId))
         .returning();
+      console.log("[DB] Brand profile updated - ID:", updated.id, "Name:", updated.name, "Onboarding complete:", updated.onboardingComplete);
       return updated;
     } else {
+      console.log("[DB] No existing profile, creating new...");
       const [created] = await getDb()
         .insert(brandProfiles)
         .values(profile)
         .returning();
+      console.log("[DB] Brand profile created - ID:", created.id, "Name:", created.name, "Onboarding complete:", created.onboardingComplete);
       return created;
     }
   }
@@ -357,11 +370,13 @@ export class DatabaseStorage implements IStorage {
 
   // Magic token methods for custom auth
   async createMagicToken(email: string, token: string, timezone?: string): Promise<MagicToken> {
+    console.log("[DB] Creating magic token for email:", email, "timezone:", timezone);
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
     const [created] = await getDb()
       .insert(magicTokens)
       .values({ email, token, timezone, expiresAt })
       .returning();
+    console.log("[DB] Magic token created with ID:", created.id);
     return created;
   }
 
@@ -387,26 +402,32 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
+    console.log("[DB] Looking up user by email:", email);
     const [user] = await getDb()
       .select()
       .from(users)
       .where(eq(users.email, email));
+    console.log("[DB] User lookup result:", user ? `Found ID ${user.id}` : "Not found");
     return user || undefined;
   }
 
   async createUserByEmail(email: string, billingCurrency: string = 'USD'): Promise<User> {
+    console.log("[DB] Creating new user - Email:", email, "Billing:", billingCurrency);
     const [user] = await getDb()
       .insert(users)
       .values({ email, billingCurrency })
       .returning();
+    console.log("[DB] New user created - ID:", user.id, "Email:", user.email, "Billing:", user.billingCurrency);
     return user;
   }
 
   async updateUserBillingCurrency(userId: string, billingCurrency: string): Promise<void> {
+    console.log("[DB] Updating billing currency for user:", userId, "to:", billingCurrency);
     await getDb()
       .update(users)
       .set({ billingCurrency, updatedAt: new Date() })
       .where(eq(users.id, userId));
+    console.log("[DB] Billing currency updated successfully");
   }
 
   // User progress tracking for FTUX

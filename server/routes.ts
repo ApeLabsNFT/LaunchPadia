@@ -118,11 +118,28 @@ export async function registerRoutes(
   app.post("/api/brand-profile", isAuthenticated, async (req, res) => {
     try {
       const userId = getUserId(req);
+      console.log("=== SAVE BRAND PROFILE ===");
+      console.log("User ID:", userId);
+      console.log("Request body:", JSON.stringify(req.body, null, 2));
+      
       const validated = insertBrandProfileSchema.parse({ ...req.body, userId });
+      console.log("Validated data:", JSON.stringify({
+        userId: validated.userId,
+        name: validated.name,
+        industry: validated.industry,
+        onboardingComplete: validated.onboardingComplete
+      }, null, 2));
+      
       const profile = await storage.upsertBrandProfile(validated);
+      console.log("Profile saved successfully - ID:", profile.id);
+      console.log("=== END SAVE BRAND PROFILE ===");
+      
       res.json(profile);
-    } catch (error) {
-      console.error("Error saving brand profile:", error);
+    } catch (error: any) {
+      console.error("=== BRAND PROFILE SAVE ERROR ===");
+      console.error("Error message:", error.message);
+      console.error("Error stack:", error.stack);
+      console.error("=== END BRAND PROFILE SAVE ERROR ===");
       res.status(400).json({ error: "Invalid data" });
     }
   });
