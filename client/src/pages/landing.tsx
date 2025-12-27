@@ -7,37 +7,6 @@ export default function LandingPage() {
   const revealRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Initialize UnicornStudio background with retry until canvas is created
-    let retryCount = 0;
-    const maxRetries = 20;
-    let retryTimer: NodeJS.Timeout;
-    
-    const tryInitUnicornStudio = () => {
-      // @ts-ignore
-      if (window.UnicornStudio) {
-        // Check if canvas already exists in hero section
-        const heroSection = document.querySelector('.hero-section');
-        const existingCanvas = heroSection?.querySelector('canvas');
-        
-        if (!existingCanvas && retryCount < maxRetries) {
-          // @ts-ignore
-          window.UnicornStudio.isInitialized = false;
-          // @ts-ignore
-          window.UnicornStudio.init();
-          retryCount++;
-          // Check again after a short delay
-          retryTimer = setTimeout(tryInitUnicornStudio, 200);
-        }
-      } else if (retryCount < maxRetries) {
-        // Script not loaded yet, retry
-        retryCount++;
-        retryTimer = setTimeout(tryInitUnicornStudio, 200);
-      }
-    };
-
-    // Start initialization after a brief delay for DOM to be ready
-    const initialTimer = setTimeout(tryInitUnicornStudio, 150);
-
     // Detect India region
     fetch('https://ipapi.co/json/')
       .then(res => res.json())
@@ -68,8 +37,6 @@ export default function LandingPage() {
     handleScroll();
 
     return () => {
-      clearTimeout(initialTimer);
-      clearTimeout(retryTimer);
       window.removeEventListener('scroll', handleScroll);
     };
   }, []);
@@ -99,8 +66,16 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <header className="hero-section">
-        {/* Animated Background - Hero Only */}
-        <div data-us-project="p7Ff6pfTrb5Gs59C7nLC" className="absolute w-full h-full left-0 top-0 -z-10"></div>
+        {/* Spline Animated Background - Hero Only */}
+        <div className="spline-container absolute top-0 left-0 w-full h-full -z-10">
+          <iframe
+            src="https://my.spline.design/glasswave-6HLEnvJfCRsq1aKT2xqlgme7"
+            frameBorder="0"
+            width="100%"
+            height="100%"
+            id="aura-spline"
+          ></iframe>
+        </div>
         
         <div className="hero-bg-glows">
           <div className="glow-orb orb-1"></div>
