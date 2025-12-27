@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaunchPadia - AI Decision Engine for D2C Founders</title>
+    <meta name="description"
+        content="Know what to post before you post. LaunchPadia analyzes what’s working for D2C brands and helps you create converts.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo">LaunchPadia<span class="dot">.</span></a>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#process">How it Works</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#" class="btn btn-secondary btn-sm">Sign In</a>
+                <a href="#" class="btn btn-primary btn-sm">Start Trial</a>
+            </div>
+            <button class="mobile-menu-btn" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- PART 1: Hero Section -->
+    <!-- PART 1: Hero Section (Refined Match) -->
+    <header class="hero-section">
+        <div class="hero-bg-glows">
+            <div class="glow-orb orb-1"></div>
+            <div class="glow-orb orb-2"></div>
+        </div>
+
+        <div class="container hero-container-centered">
+            <!-- Centered Text Content -->
+            <div class="hero-content text-center">
+                <div class="micro-positioning-wrapper">
+                    <span class="micro-rating">
+                        <span class="stars">★★★★★</span> AI decision engine for Social-first D2C founders
+                    </span>
+                </div>
+
+                <h1>Know what to post <br> <span class="italic-serif">before you post.</span></h1>
+                <p class="sub-headline">LaunchPadia shows you what’s already working for D2C brands in your niche, then
+                    turns those insights into ready-to-post content in your brand voice.</p>
+
+                <div class="cta-group justify-center">
+                    <a href="#" class="btn btn-primary btn-glow">Start 7-day Pro Trial</a>
+                </div>
+                <p class="trust-line">Used by D2C founders to post consistently and convert attention into sales
+                </p>
+            </div>
+
+            <!-- The 3 Dashboards Mockup (Images) -->
+            <div class="hero-visual-fan">
+                <div class="dashboard-stack-fan">
+                    <!-- Images -->
+                    <img src="assets/images/dashboard-left.png" alt="Ideas Dashboard" class="hero-img img-left">
+                    <img src="assets/images/dashboard-center.png" alt="Content Studio Dashboard"
+                        class="hero-img img-center">
+                    <img src="assets/images/dashboard-right.png" alt="Daily Drafts Dashboard"
+                        class="hero-img img-right">
+                </div>
+            </div>
+            <!-- End Three Dashboards -->
+
+        </div>
+    </header>
+
+    <!-- NEW SECTION: Why Choose (Scroll Reveal) -->
+    <section class="why-choose-section">
+        <div class="container">
+            <div class="text-reveal-container">
+                <p class="reveal-text">
+                    <span class="reveal-word block-header">Why founders choose LaunchPadia</span>
+                    <br><br>
+                    <span class="reveal-word">Most</span> <span class="reveal-word">tools</span> <span
+                        class="reveal-word">help</span> <span class="reveal-word">you</span> <span
+                        class="reveal-word">write.</span>
+                    <br>
+                    <span class="reveal-word highlight-blue">LaunchPadia</span> <span class="reveal-word">helps</span>
+                    <span class="reveal-word">you</span> <span class="reveal-word">decide.</span>
+                    <br><br>
+                    <span class="reveal-word">Instead</span> <span class="reveal-word">of</span> <span
+                        class="reveal-word">starting</span> <span class="reveal-word">from</span> <span
+                        class="reveal-word">a</span> <span class="reveal-word">blank</span> <span
+                        class="reveal-word">prompt,</span>
+                    <br>
+                    <span class="reveal-word">you</span> <span class="reveal-word">start</span> <span
+                        class="reveal-word">with</span> <span class="reveal-word italic">proven</span> <span
+                        class="reveal-word italic">patterns</span> <span class="reveal-word">from</span> <span
+                        class="reveal-word">brands</span> <span class="reveal-word">like</span> <span
+                        class="reveal-word">yours.</span>
+                    <br><br>
+                    <span class="reveal-word">That’s</span> <span class="reveal-word">the</span> <span
+                        class="reveal-word">difference</span> <span class="reveal-word">between</span> <span
+                        class="reveal-word">posting</span> <span class="reveal-word">more</span>
+                    <br>
+                    <span class="reveal-word">and</span> <span class="reveal-word highlight-blue">posting</span> <span
+                        class="reveal-word highlight-blue">with</span> <span
+                        class="reveal-word highlight-blue">confidence.</span>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PART 2: Who is this for? -->
+    <section class="who-section">
+        <div class="container">
+            <div class="section-header text-center">
+                <h2>Built for D2C founders who rely on Instagram & WhatsApp to sell</h2>
+                <p class="subtitle">If content directly impacts your sales, LaunchPadia is built for you.</p>
+            </div>
+
+            <div class="who-grid">
+                <!-- Column 1: For You -->
+                <div class="who-card for-you">
+                    <div class="badge-success">This is for you if</div>
+                    <ul class="check-list">
+                        <li>You run a D2C brand doing ₹2L–₹50L/month</li>
+                        <li>Instagram or WhatsApp drives leads, DMs, or sales</li>
+                        <li>You don’t know which content actually converts</li>
+                        <li>You want consistency without hiring an agency</li>
+                    </ul>
+                    <div class="card-outcome">
+                        <h4>What LaunchPadia does for you:</h4>
+                        <div class="outcome-pill">Removes guesswork from content decisions</div>
+                        <div class="outcome-pill">Gives weekly posting direction based on real data</div>
+                        <div class="outcome-pill">Helps you post with confidence, not hope</div>
+                    </div>
+                </div>
+
+                <!-- Column 2: Not For You -->
+                <div class="who-card not-for-you">
+                    <div class="badge-danger">This is NOT for</div>
+                    <ul class="cross-list">
+                        <li>Creators looking for free or experimental tools</li>
+                        <li>Agencies managing multiple client accounts</li>
+                        <li>Beginners who aren’t selling yet</li>
+                        <li>Anyone who wants AI “just to try it out”</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PART 3: Problem Section -->
+    <section class="problem-section">
+        <div class="container">
+            <div class="problem-wrapper">
+                <h2>The real problem isn’t posting. <span class="highlight-red">It’s deciding what will work.</span>
+                </h2>
+                <div class="problem-grid">
+                    <div class="problem-item">
+                        <span class="problem-icon">🤔</span>
+                        <p>You don’t know what content will perform this week</p>
+                    </div>
+                    <div class="problem-item">
+                        <span class="problem-icon">🐑</span>
+                        <p>You copy competitors and still don’t see results</p>
+                    </div>
+                    <div class="problem-item">
+                        <span class="problem-icon">⏳</span>
+                        <p>You spend time creating posts that go nowhere</p>
+                    </div>
+                    <div class="problem-item">
+                        <span class="problem-icon">📉</span>
+                        <p>You post inconsistently because you’re unsure</p>
+                    </div>
+                </div>
+                <p class="problem-closer">Bad content wastes time. Uncertain content kills momentum.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PART 4: LaunchPadia vs ChatGPT -->
+    <section class="comparison-section">
+        <div class="container">
+            <h2 class="section-title text-center">Why LaunchPadia is not ChatGPT</h2>
+
+            <div class="comparison-table">
+                <!-- ChatGPT Column -->
+                <div class="col-chatgpt">
+                    <h3>ChatGPT</h3>
+                    <div class="comp-row">Starts with a blank prompt</div>
+                    <div class="comp-row">Needs constant instructions</div>
+                    <div class="comp-row">Has no understanding of your niche</div>
+                    <div class="comp-row">Produces generic content</div>
+                    <div class="comp-row">Doesn’t know what actually performs</div>
+                    <div class="comp-summary">Helps you write content</div>
+                </div>
+
+                <!-- LaunchPadia Column -->
+                <div class="col-launchpadia">
+                    <div class="vs-badge">VS</div>
+                    <h3>LaunchPadia</h3>
+                    <div class="comp-row">Starts with your D2C category</div>
+                    <div class="comp-row">Shows what’s already working</div>
+                    <div class="comp-row">Learns from competitor performance</div>
+                    <div class="comp-row">Gives you weekly content direction</div>
+                    <div class="comp-row">Built specifically for posting & conversion</div>
+                    <div class="comp-summary">Helps you decide what to post</div>
+                </div>
+            </div>
+
+            <div class="text-center" style="margin-top: 40px; color: var(--text-muted);">
+                <p>ChatGPT is a general AI. <br> LaunchPadia is a focused decision system for D2C growth.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PART 5: Features -> Outcomes -->
+    <section id="features" class="features-section">
+        <div class="container">
+            <h2 class="section-title text-center">What you get every week as a D2C founder</h2>
+
+            <div class="features-grid">
+                <!-- Feature 1 -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper gradient-1">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <h3>What’s working in your niche</h3>
+                    <ul class="feature-list">
+                        <li>Proven hooks and angles</li>
+                        <li>High-performing formats</li>
+                        <li>Real competitor examples</li>
+                    </ul>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card featured">
+                    <div class="feature-icon-wrapper gradient-2">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M9 11l3 3L22 4" />
+                            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+                        </svg>
+                    </div>
+                    <h3>Weekly content direction</h3>
+                    <ul class="feature-list">
+                        <li>Exactly what to post next</li>
+                        <li>Why it works</li>
+                        <li>Where to use it</li>
+                    </ul>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper gradient-3">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
+                    </div>
+                    <h3>Ready-to-post drafts</h3>
+                    <ul class="feature-list">
+                        <li>Captions and reel scripts</li>
+                        <li>Written in your brand voice</li>
+                        <li>Available in Indian languages</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="feature-outcome-bar">
+                <span>Consistency without mental effort:</span>
+                <span class="pill">No blank page</span>
+                <span class="dot">•</span>
+                <span class="pill">No daily decision fatigue</span>
+                <span class="dot">•</span>
+                <span class="pill">No guesswork</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- PART 6: Roadmap -->
+    <section id="process" class="process-section">
+        <div class="container">
+            <h2 class="section-title text-center">From insight to impact in 4 steps</h2>
+
+            <div class="steps-wrapper">
+                <div class="step-item">
+                    <div class="step-number">01</div>
+                    <h4>Understand your brand & niche</h4>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step-item">
+                    <div class="step-number">02</div>
+                    <h4>See what’s working right now</h4>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step-item">
+                    <div class="step-number">03</div>
+                    <h4>Generate posts in your voice</h4>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step-item">
+                    <div class="step-number">04</div>
+                    <h4>Post consistently & convert</h4>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PART 8: Testimonials (Moved Up) -->
+    <section class="testimonials-section">
+        <div class="container">
+            <div class="testimonial-card">
+                <div class="quote-mark">“</div>
+                <blockquote>LaunchPadia helped me stop guessing what to post. I finally have clarity.</blockquote>
+                <div class="author">
+                    <div class="author-info">
+                        <strong>Founder</strong>
+                        <span>Skincare D2C Brand</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PART 7: Pricing -->
+    <section id="pricing" class="pricing-section">
+        <div class="container">
+            <!-- <h2 class="section-title text-center">Simple Pricing</h2> -->
+
+            <div class="pricing-grid">
+                <!-- Free/Trial -->
+                <div class="pricing-card">
+                    <h3 class="plan-name">Trial (7 days)</h3>
+                    <p class="plan-desc">For testing LaunchPadia’s full workflow</p>
+                    <div class="price">Free</div>
+                    <a href="#" class="btn btn-outline btn-block">Start Trial</a>
+                </div>
+
+                <!-- Pro -->
+                <div class="pricing-card pro-card">
+                    <div class="best-value">Best Value</div>
+                    <h3 class="plan-name">Pro</h3>
+                    <p class="plan-desc">One sale covers this.</p>
+                    <div class="price">₹999<span class="period">/month</span></div>
+
+                    <ul class="pricing-features">
+                        <li>Weekly content direction</li>
+                        <li>Competitor insights</li>
+                        <li>Ready-to-post drafts</li>
+                        <li>Indian language support</li>
+                    </ul>
+                    <a href="#" class="btn btn-primary btn-block">Get Started</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PART 9: Final CTA -->
+    <section class="final-cta-section">
+        <div class="container text-center">
+            <h2>Stop guessing. Start posting with confidence.</h2>
+            <div class="final-cta-wrapper">
+                <a href="#" class="btn btn-primary btn-lg">Start 7-day Pro Trial</a>
+                <p class="subtext">Built for D2C founders who care about results.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">LaunchPadia.</div>
+                <div class="copyright">© 2025 LaunchPadia. All rights reserved.</div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+
+</html>
