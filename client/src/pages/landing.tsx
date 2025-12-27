@@ -31,14 +31,17 @@ export default function LandingPage() {
         setIsIndia(true);
       });
 
-    // Scroll reveal effect for Why Choose section
+    // Scroll reveal effect for Why Choose section with staggered delays
     const handleScroll = () => {
       if (!revealRef.current) return;
       const words = revealRef.current.querySelectorAll('.reveal-word');
-      words.forEach((word) => {
+      const windowHeight = window.innerHeight;
+      
+      words.forEach((word, index) => {
         const rect = word.getBoundingClientRect();
-        const windowHeight = window.innerHeight;
-        if (rect.top < windowHeight * 0.85) {
+        if (rect.top < windowHeight * 0.9) {
+          const htmlWord = word as HTMLElement;
+          htmlWord.style.transitionDelay = `${index * 40}ms`;
           word.classList.add('revealed');
         }
       });
@@ -117,21 +120,27 @@ export default function LandingPage() {
       <section className="why-choose-section" ref={revealRef}>
         <div className="container">
           <div className="text-reveal-container">
-            <p className="reveal-text">
+            <div className="reveal-text">
               <span className="reveal-word block-header">Why founders choose LaunchPadia</span>
-              <br /><br />
-              <span className="reveal-word">Most</span> <span className="reveal-word">tools</span> <span className="reveal-word">help</span> <span className="reveal-word">you</span> <span className="reveal-word">write.</span>
-              <br />
-              <span className="reveal-word highlight-blue">LaunchPadia</span> <span className="reveal-word">helps</span> <span className="reveal-word">you</span> <span className="reveal-word">decide.</span>
-              <br /><br />
-              <span className="reveal-word">Instead</span> <span className="reveal-word">of</span> <span className="reveal-word">starting</span> <span className="reveal-word">from</span> <span className="reveal-word">a</span> <span className="reveal-word">blank</span> <span className="reveal-word">prompt,</span>
-              <br />
-              <span className="reveal-word">you</span> <span className="reveal-word">start</span> <span className="reveal-word">with</span> <span className="reveal-word italic">proven</span> <span className="reveal-word italic">patterns</span> <span className="reveal-word">from</span> <span className="reveal-word">brands</span> <span className="reveal-word">like</span> <span className="reveal-word">yours.</span>
-              <br /><br />
-              <span className="reveal-word">That's</span> <span className="reveal-word">the</span> <span className="reveal-word">difference</span> <span className="reveal-word">between</span> <span className="reveal-word">posting</span> <span className="reveal-word">more</span>
-              <br />
-              <span className="reveal-word">and</span> <span className="reveal-word highlight-blue">posting</span> <span className="reveal-word highlight-blue">with</span> <span className="reveal-word highlight-blue">confidence.</span>
-            </p>
+              <span className="reveal-line">
+                <span className="reveal-word">Most</span> <span className="reveal-word">tools</span> <span className="reveal-word">help</span> <span className="reveal-word">you</span> <span className="reveal-word">write.</span>
+              </span>
+              <span className="reveal-line">
+                <span className="reveal-word highlight-blue">LaunchPadia</span> <span className="reveal-word">helps</span> <span className="reveal-word">you</span> <span className="reveal-word">decide.</span>
+              </span>
+              <span className="reveal-line spaced">
+                <span className="reveal-word">Instead</span> <span className="reveal-word">of</span> <span className="reveal-word">starting</span> <span className="reveal-word">from</span> <span className="reveal-word">a</span> <span className="reveal-word">blank</span> <span className="reveal-word">prompt,</span>
+              </span>
+              <span className="reveal-line">
+                <span className="reveal-word">you</span> <span className="reveal-word">start</span> <span className="reveal-word">with</span> <span className="reveal-word italic">proven</span> <span className="reveal-word italic">patterns</span> <span className="reveal-word">from</span> <span className="reveal-word">brands</span> <span className="reveal-word">like</span> <span className="reveal-word">yours.</span>
+              </span>
+              <span className="reveal-line spaced">
+                <span className="reveal-word">That's</span> <span className="reveal-word">the</span> <span className="reveal-word">difference</span> <span className="reveal-word">between</span> <span className="reveal-word">posting</span> <span className="reveal-word">more</span>
+              </span>
+              <span className="reveal-line">
+                <span className="reveal-word">and</span> <span className="reveal-word highlight-blue">posting</span> <span className="reveal-word highlight-blue">with</span> <span className="reveal-word highlight-blue">confidence.</span>
+              </span>
+            </div>
           </div>
         </div>
       </section>

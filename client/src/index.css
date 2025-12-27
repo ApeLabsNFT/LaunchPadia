@@ -605,8 +605,9 @@
 }
 
 .landing-page .img-center {
+  left: 50%;
   z-index: 3;
-  transform: translateY(-30px) scale(1.1);
+  transform: translateX(-50%) translateY(-30px) scale(1.1);
   box-shadow: 0 50px 100px -25px rgba(0, 0, 0, 0.7);
 }
 
@@ -621,7 +622,7 @@
 }
 
 .landing-page .dashboard-stack-fan:hover .img-center {
-  transform: translateY(-40px) scale(1.12);
+  transform: translateX(-50%) translateY(-40px) scale(1.12);
 }
 
 .landing-page .dashboard-stack-fan:hover .img-right {
@@ -630,7 +631,7 @@
 
 /* Why Choose Section */
 .landing-page .why-choose-section {
-  padding: 120px 0;
+  padding: 80px 0;
   background: linear-gradient(180deg, var(--bg-dark) 0%, rgba(15, 15, 25, 1) 100%);
 }
 
@@ -640,29 +641,40 @@
 }
 
 .landing-page .reveal-text {
-  font-size: clamp(1.5rem, 4vw, 2.25rem);
-  line-height: 1.5;
+  font-size: clamp(1.4rem, 3.5vw, 2rem);
+  line-height: 1.6;
   text-align: center;
   color: var(--text-secondary);
 }
 
+.landing-page .reveal-line {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.landing-page .reveal-line.spaced {
+  margin-top: 20px;
+}
+
 .landing-page .reveal-word {
   display: inline-block;
-  opacity: 0.2;
-  transition: opacity 0.5s ease, color 0.5s ease;
+  opacity: 0.15;
+  transform: translateY(8px);
+  transition: opacity 0.4s ease, transform 0.4s ease, color 0.4s ease;
 }
 
 .landing-page .reveal-word.revealed {
   opacity: 1;
+  transform: translateY(0);
 }
 
 .landing-page .reveal-word.block-header {
   display: block;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 3px;
   color: var(--accent-purple);
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
 .landing-page .reveal-word.highlight-blue {
@@ -1301,7 +1313,7 @@
   }
 
   .landing-page .img-center {
-    transform: translateY(-10px) scale(1.05);
+    transform: translateX(-50%) translateY(-10px) scale(1.05);
   }
 
   .landing-page .img-right {
