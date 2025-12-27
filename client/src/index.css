@@ -470,8 +470,9 @@
 /* Hero Section */
 .landing-page .hero-section {
   position: relative;
-  padding: 140px 0 80px;
+  padding: 120px 0 60px;
   overflow: hidden;
+  min-height: 100vh;
 }
 
 .landing-page .hero-bg-glows {
@@ -484,23 +485,33 @@
 .landing-page .glow-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(100px);
+  filter: blur(120px);
+  opacity: 0.4;
 }
 
-.landing-page .orb-1 {
-  width: 600px;
-  height: 600px;
+.landing-page .orb-teal {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.5) 0%, transparent 70%);
+  top: 15%;
+  left: 20%;
+}
+
+.landing-page .orb-blue {
+  width: 350px;
+  height: 350px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.4) 0%, transparent 70%);
+  top: 10%;
+  right: 25%;
+}
+
+.landing-page .orb-purple {
+  width: 300px;
+  height: 300px;
   background: radial-gradient(circle, rgba(139, 92, 246, 0.3) 0%, transparent 70%);
-  top: -200px;
-  left: -200px;
-}
-
-.landing-page .orb-2 {
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, transparent 70%);
-  bottom: -100px;
-  right: -100px;
+  top: 30%;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .landing-page .hero-container-centered {
@@ -511,49 +522,85 @@
 
 .landing-page .hero-content {
   max-width: 800px;
-  margin-bottom: 60px;
+  margin-bottom: 80px;
 }
 
-.landing-page .micro-positioning-wrapper {
-  margin-bottom: 24px;
+/* Rating Badge with Avatars */
+.landing-page .rating-badge-wrapper {
+  margin-bottom: 32px;
 }
 
-.landing-page .micro-rating {
+.landing-page .rating-badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
+  gap: 12px;
+  padding: 8px 20px 8px 8px;
   border-radius: 9999px;
-  background: rgba(139, 92, 246, 0.1);
-  border: 1px solid rgba(139, 92, 246, 0.2);
-  font-size: 0.85rem;
-  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
 }
 
-.landing-page .micro-rating .stars {
+.landing-page .avatar-cluster {
+  display: flex;
+  align-items: center;
+}
+
+.landing-page .avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+  border: 2px solid var(--bg-dark);
+  margin-left: -8px;
+}
+
+.landing-page .avatar:first-child {
+  margin-left: 0;
+}
+
+.landing-page .rating-star {
   color: #fbbf24;
+  font-size: 1rem;
+}
+
+.landing-page .rating-text {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
 }
 
 .landing-page .hero-section h1 {
-  font-size: clamp(2.5rem, 6vw, 4rem);
-  font-weight: 700;
+  font-size: clamp(2.8rem, 7vw, 4.5rem);
+  font-weight: 600;
   line-height: 1.1;
   margin-bottom: 24px;
-  letter-spacing: -1px;
+  letter-spacing: -2px;
+}
+
+.landing-page .hero-title-regular {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 500;
 }
 
 .landing-page .italic-serif {
   font-style: italic;
   font-family: Georgia, 'Times New Roman', serif;
-  color: rgba(255, 255, 255, 0.9);
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .landing-page .sub-headline {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   color: var(--text-secondary);
-  max-width: 600px;
-  margin: 0 auto 32px;
-  line-height: 1.6;
+  max-width: 620px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+  opacity: 0.8;
 }
 
 .landing-page .cta-group {
@@ -566,58 +613,95 @@
   justify-content: center;
 }
 
-.landing-page .trust-line {
-  margin-top: 24px;
-  font-size: 0.85rem;
-  color: var(--text-muted);
+/* Hero CTA Button - Light style like reference */
+.landing-page .btn-hero-cta {
+  background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+  color: #1e293b;
+  padding: 14px 36px;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: all 0.3s ease;
 }
 
-/* Dashboard Fan Layout */
-.landing-page .hero-visual-fan {
+.landing-page .btn-hero-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* Dashboard Stacked Perspective Layout */
+.landing-page .hero-dashboard-stack {
   width: 100%;
-  max-width: 1000px;
-  perspective: 1000px;
+  max-width: 1100px;
+  margin: 0 auto;
+  perspective: 1500px;
 }
 
-.landing-page .dashboard-stack-fan {
+.landing-page .dashboard-perspective-container {
   position: relative;
   display: flex;
   justify-content: center;
-  align-items: center;
-  height: 400px;
+  align-items: flex-end;
+  height: 500px;
+  padding: 0 40px;
 }
 
-.landing-page .hero-img {
+.landing-page .stack-img {
   position: absolute;
-  width: 45%;
-  max-width: 400px;
   border-radius: 16px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-  transition: transform 0.4s ease;
-  border: 1px solid var(--border-subtle);
+  background: #0f172a;
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.landing-page .img-left {
-  transform: translateX(-60%) rotate(-8deg);
+/* Left image - behind and left */
+.landing-page .stack-left {
+  width: 35%;
+  max-width: 380px;
+  left: 0;
+  bottom: 0;
   z-index: 1;
+  transform: translateX(5%) translateY(20px) rotateY(8deg) scale(0.88);
+  box-shadow: -20px 30px 60px rgba(0, 0, 0, 0.4);
+  filter: brightness(0.9);
 }
 
-.landing-page .img-center {
+/* Center image - front and prominent */
+.landing-page .stack-center {
+  width: 48%;
+  max-width: 520px;
+  left: 50%;
+  bottom: 0;
   z-index: 3;
-  transform: translateY(-20px) scale(1.05);
+  transform: translateX(-50%) translateY(-10px) scale(1);
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
 }
 
-.landing-page .img-right {
-  transform: translateX(60%) rotate(8deg);
+/* Right image - behind and right */
+.landing-page .stack-right {
+  width: 35%;
+  max-width: 380px;
+  right: 0;
+  bottom: 0;
   z-index: 2;
+  transform: translateX(-5%) translateY(30px) rotateY(-8deg) scale(0.85);
+  box-shadow: 20px 30px 60px rgba(0, 0, 0, 0.4);
+  filter: brightness(0.85);
 }
 
-.landing-page .dashboard-stack-fan:hover .img-left {
-  transform: translateX(-70%) rotate(-12deg);
+/* Subtle hover effect */
+.landing-page .dashboard-perspective-container:hover .stack-left {
+  transform: translateX(0%) translateY(15px) rotateY(10deg) scale(0.9);
 }
 
-.landing-page .dashboard-stack-fan:hover .img-right {
-  transform: translateX(70%) rotate(12deg);
+.landing-page .dashboard-perspective-container:hover .stack-center {
+  transform: translateX(-50%) translateY(-20px) scale(1.02);
+}
+
+.landing-page .dashboard-perspective-container:hover .stack-right {
+  transform: translateX(0%) translateY(25px) rotateY(-10deg) scale(0.87);
 }
 
 /* Why Choose Section */
@@ -1258,20 +1342,56 @@
     display: flex;
   }
 
-  .landing-page .dashboard-stack-fan {
-    height: 250px;
+  .landing-page .hero-section {
+    padding: 100px 0 40px;
+    min-height: auto;
   }
 
-  .landing-page .hero-img {
-    width: 60%;
+  .landing-page .hero-content {
+    margin-bottom: 40px;
   }
 
-  .landing-page .img-left {
-    transform: translateX(-40%) rotate(-5deg);
+  .landing-page .rating-badge {
+    padding: 6px 14px 6px 6px;
+    gap: 8px;
   }
 
-  .landing-page .img-right {
-    transform: translateX(40%) rotate(5deg);
+  .landing-page .avatar {
+    width: 26px;
+    height: 26px;
+    font-size: 0.65rem;
+  }
+
+  .landing-page .rating-text {
+    font-size: 0.8rem;
+  }
+
+  .landing-page .hero-dashboard-stack {
+    margin-top: 20px;
+  }
+
+  .landing-page .dashboard-perspective-container {
+    height: 280px;
+    padding: 0 16px;
+  }
+
+  .landing-page .stack-img {
+    border-radius: 10px;
+  }
+
+  .landing-page .stack-left {
+    width: 40%;
+    transform: translateX(10%) translateY(30px) rotateY(5deg) scale(0.85);
+  }
+
+  .landing-page .stack-center {
+    width: 55%;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
+  .landing-page .stack-right {
+    width: 40%;
+    transform: translateX(-10%) translateY(35px) rotateY(-5deg) scale(0.82);
   }
 
   .landing-page .comparison-table {

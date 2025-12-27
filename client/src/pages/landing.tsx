@@ -80,34 +80,42 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <header className="hero-section">
+        {/* Background Glow Effects */}
         <div className="hero-bg-glows">
-          <div className="glow-orb orb-1"></div>
-          <div className="glow-orb orb-2"></div>
+          <div className="glow-orb orb-teal"></div>
+          <div className="glow-orb orb-blue"></div>
+          <div className="glow-orb orb-purple"></div>
         </div>
 
         <div className="container hero-container-centered">
           <div className="hero-content text-center">
-            <div className="micro-positioning-wrapper">
-              <span className="micro-rating">
-                <span className="stars">★★★★★</span> AI decision engine for Social-first D2C founders
-              </span>
+            {/* Rating Badge with Avatars */}
+            <div className="rating-badge-wrapper">
+              <div className="rating-badge">
+                <div className="avatar-cluster">
+                  <div className="avatar" style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }}>D</div>
+                  <div className="avatar" style={{ background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)' }}>S</div>
+                  <div className="avatar" style={{ background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)' }}>A</div>
+                </div>
+                <span className="rating-star">★</span>
+                <span className="rating-text">4.8 Rating from 500+ founders</span>
+              </div>
             </div>
 
-            <h1>Know what to post <br /> <span className="italic-serif">before you post.</span></h1>
+            <h1><span className="hero-title-regular">Know what to post</span> <br /> <span className="italic-serif">before you post.</span></h1>
             <p className="sub-headline">LaunchPadia shows you what's already working for D2C brands in your niche, then turns those insights into ready-to-post content in your brand voice.</p>
 
             <div className="cta-group justify-center">
-              <Link href="/signup" className="btn btn-primary btn-glow">Start 7-day Pro Trial</Link>
+              <Link href="/signup" className="btn btn-hero-cta">Get Started Now</Link>
             </div>
-            <p className="trust-line">Used by D2C founders to post consistently and convert attention into sales</p>
           </div>
 
-          {/* Dashboard Fan Layout */}
-          <div className="hero-visual-fan">
-            <div className="dashboard-stack-fan">
-              <img src="/assets/images/dashboard-left.png" alt="Dashboard Overview" className="hero-img img-left" />
-              <img src="/assets/images/dashboard-center.png" alt="Content Studio Dashboard" className="hero-img img-center" />
-              <img src="/assets/images/dashboard-right.png" alt="Ideas Dashboard" className="hero-img img-right" />
+          {/* Dashboard Stacked Perspective Layout */}
+          <div className="hero-dashboard-stack">
+            <div className="dashboard-perspective-container">
+              <img src="/assets/images/dashboard-left.png" alt="Dashboard Overview" className="stack-img stack-left" />
+              <img src="/assets/images/dashboard-center.png" alt="Content Studio Dashboard" className="stack-img stack-center" />
+              <img src="/assets/images/dashboard-right.png" alt="Ideas Dashboard" className="stack-img stack-right" />
             </div>
           </div>
         </div>
