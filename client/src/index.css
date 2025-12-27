@@ -314,7 +314,6 @@
   position: relative;
   font-family: 'Outfit', 'Inter', sans-serif;
   color: var(--text-primary);
-  background: var(--bg-dark);
   min-height: 100vh;
   overflow-x: hidden;
 }
@@ -473,6 +472,27 @@
   position: relative;
   padding: 140px 0 80px;
   overflow: hidden;
+  background: transparent;
+}
+
+.landing-page .hero-section .spline-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.landing-page .hero-section .spline-container iframe {
+  display: block;
+  border: none;
+}
+
+.landing-page .hero-section .hero-bg-glows,
+.landing-page .hero-section .container {
+  position: relative;
+  z-index: 1;
 }
 
 .landing-page .hero-bg-glows {
@@ -689,6 +709,7 @@
 /* Who Section */
 .landing-page .who-section {
   padding: 100px 0;
+  background: var(--bg-dark);
 }
 
 .landing-page .section-header {
@@ -855,6 +876,7 @@
 /* Comparison Section */
 .landing-page .comparison-section {
   padding: 100px 0;
+  background: var(--bg-dark);
 }
 
 .landing-page .section-title {
@@ -1054,6 +1076,7 @@
 /* Process Section */
 .landing-page .process-section {
   padding: 100px 0;
+  background: var(--bg-dark);
 }
 
 .landing-page .steps-grid {
@@ -1140,6 +1163,7 @@
 /* Pricing Section */
 .landing-page .pricing-section {
   padding: 100px 0;
+  background: var(--bg-dark);
 }
 
 .landing-page .pricing-grid {
@@ -1272,6 +1296,7 @@
 .landing-page .landing-footer {
   padding: 40px 0;
   border-top: 1px solid var(--border-subtle);
+  background: var(--bg-dark);
 }
 
 .landing-page .footer-content {

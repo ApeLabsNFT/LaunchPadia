@@ -67,13 +67,14 @@ export default function LandingPage() {
       {/* Hero Section */}
       <header className="hero-section">
         {/* Spline Animated Background - Hero Only */}
-        <div className="spline-container absolute top-0 left-0 w-full h-full -z-10">
+        <div className="spline-container absolute top-0 left-0 w-full h-full" style={{ zIndex: 0 }}>
           <iframe
             src="https://my.spline.design/glasswave-6HLEnvJfCRsq1aKT2xqlgme7"
             frameBorder="0"
             width="100%"
             height="100%"
             id="aura-spline"
+            style={{ display: 'block', border: 'none' }}
           ></iframe>
         </div>
         
