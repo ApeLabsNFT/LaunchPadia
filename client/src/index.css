@@ -574,9 +574,10 @@
 
 /* Dashboard Fan Layout */
 .landing-page .hero-visual-fan {
-  width: 100%;
-  max-width: 1000px;
-  perspective: 1000px;
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  perspective: 2000px;
+  overflow: visible;
 }
 
 .landing-page .dashboard-stack-fan {
@@ -584,40 +585,47 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 400px;
+  height: 600px;
+  padding: 0;
 }
 
 .landing-page .hero-img {
   position: absolute;
-  width: 45%;
-  max-width: 400px;
-  border-radius: 16px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-  transition: transform 0.4s ease;
-  border: 1px solid var(--border-subtle);
+  width: 55%;
+  border-radius: 20px;
+  box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.6);
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .landing-page .img-left {
-  transform: translateX(-60%) rotate(-8deg);
+  left: -8%;
+  transform: rotate(-8deg) translateY(40px);
   z-index: 1;
 }
 
 .landing-page .img-center {
   z-index: 3;
-  transform: translateY(-20px) scale(1.05);
+  transform: translateY(-30px) scale(1.1);
+  box-shadow: 0 50px 100px -25px rgba(0, 0, 0, 0.7);
 }
 
 .landing-page .img-right {
-  transform: translateX(60%) rotate(8deg);
+  right: -8%;
+  transform: rotate(8deg) translateY(40px);
   z-index: 2;
 }
 
 .landing-page .dashboard-stack-fan:hover .img-left {
-  transform: translateX(-70%) rotate(-12deg);
+  transform: rotate(-12deg) translateY(30px) translateX(-20px);
+}
+
+.landing-page .dashboard-stack-fan:hover .img-center {
+  transform: translateY(-40px) scale(1.12);
 }
 
 .landing-page .dashboard-stack-fan:hover .img-right {
-  transform: translateX(70%) rotate(12deg);
+  transform: rotate(12deg) translateY(30px) translateX(20px);
 }
 
 /* Why Choose Section */
@@ -1259,19 +1267,25 @@
   }
 
   .landing-page .dashboard-stack-fan {
-    height: 250px;
+    height: 280px;
   }
 
   .landing-page .hero-img {
-    width: 60%;
+    width: 65%;
   }
 
   .landing-page .img-left {
-    transform: translateX(-40%) rotate(-5deg);
+    left: -10%;
+    transform: rotate(-5deg) translateY(25px);
+  }
+
+  .landing-page .img-center {
+    transform: translateY(-10px) scale(1.05);
   }
 
   .landing-page .img-right {
-    transform: translateX(40%) rotate(5deg);
+    right: -10%;
+    transform: rotate(5deg) translateY(25px);
   }
 
   .landing-page .comparison-table {
