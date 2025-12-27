@@ -66,17 +66,8 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <header className="hero-section">
-        {/* Spline Animated Background - Hero Only */}
-        <div className="spline-container absolute top-0 left-0 w-full h-full" style={{ zIndex: 0 }}>
-          <iframe
-            src="https://my.spline.design/glasswave-6HLEnvJfCRsq1aKT2xqlgme7"
-            frameBorder="0"
-            width="100%"
-            height="100%"
-            id="aura-spline"
-            style={{ display: 'block', border: 'none' }}
-          ></iframe>
-        </div>
+        {/* UnicornStudio Animated Background - Hero */}
+        <div data-us-project="p7Ff6pfTrb5Gs59C7nLC" className="absolute w-full h-full left-0 top-0 -z-10"></div>
         
         <div className="hero-bg-glows">
           <div className="glow-orb orb-1"></div>
@@ -342,6 +333,8 @@ export default function LandingPage() {
 
       {/* Pricing Section */}
       <section id="pricing" className="pricing-section">
+        {/* UnicornStudio Animated Background - Pricing */}
+        <div data-us-project="p7Ff6pfTrb5Gs59C7nLC" className="absolute w-full h-full left-0 top-0 -z-10"></div>
         <div className="container">
           <div className="pricing-grid">
             <div className="pricing-card">
