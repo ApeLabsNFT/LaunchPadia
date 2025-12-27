@@ -207,26 +207,29 @@ export default function LandingPage() {
         <div className="container">
           <h2 className="section-title text-center">Why LaunchPadia is not ChatGPT</h2>
 
-          <div className="comparison-table">
-            <div className="col-chatgpt">
-              <h3>ChatGPT</h3>
-              <div className="comp-row">Starts with a blank prompt</div>
-              <div className="comp-row">Needs constant instructions</div>
-              <div className="comp-row">Has no understanding of your niche</div>
-              <div className="comp-row">Produces generic content</div>
-              <div className="comp-row">Doesn't know what actually performs</div>
-              <div className="comp-summary">Helps you write content</div>
-            </div>
+          <div className="comparison-table-wrapper">
+            <div className="comparison-table">
+              <div className="col-chatgpt">
+                <h3>ChatGPT</h3>
+                <div className="comp-row">Starts with a blank prompt</div>
+                <div className="comp-row">Needs constant instructions</div>
+                <div className="comp-row">Has no understanding of your niche</div>
+                <div className="comp-row">Produces generic content</div>
+                <div className="comp-row">Doesn't know what actually performs</div>
+                <div className="comp-summary">Helps you write content</div>
+              </div>
 
-            <div className="col-launchpadia">
-              <div className="vs-badge">VS</div>
-              <h3>LaunchPadia</h3>
-              <div className="comp-row">Starts with your D2C category</div>
-              <div className="comp-row">Shows what's already working</div>
-              <div className="comp-row">Learns from competitor performance</div>
-              <div className="comp-row">Gives you weekly content direction</div>
-              <div className="comp-row">Built specifically for posting & conversion</div>
-              <div className="comp-summary">Helps you decide what to post</div>
+              <div className="vs-badge-center">VS</div>
+
+              <div className="col-launchpadia">
+                <h3>LaunchPadia</h3>
+                <div className="comp-row">Starts with your D2C category</div>
+                <div className="comp-row">Shows what's already working</div>
+                <div className="comp-row">Learns from competitor performance</div>
+                <div className="comp-row">Gives you weekly content direction</div>
+                <div className="comp-row">Built specifically for posting & conversion</div>
+                <div className="comp-summary highlight">Helps you decide what to post</div>
+              </div>
             </div>
           </div>
 
@@ -298,46 +301,36 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Process Section */}
+      {/* Process Section with Testimonial */}
       <section id="process" className="process-section">
         <div className="container">
           <h2 className="section-title text-center">From insight to impact in 4 steps</h2>
 
-          <div className="steps-wrapper">
+          <div className="steps-grid">
             <div className="step-item">
-              <div className="step-number">01</div>
+              <div className="step-number-bg">01</div>
               <h4>Understand your brand & niche</h4>
             </div>
-            <div className="step-connector"></div>
             <div className="step-item">
-              <div className="step-number">02</div>
+              <div className="step-number-bg">02</div>
               <h4>See what's working right now</h4>
             </div>
-            <div className="step-connector"></div>
             <div className="step-item">
-              <div className="step-number">03</div>
+              <div className="step-number-bg">03</div>
               <h4>Generate posts in your voice</h4>
             </div>
-            <div className="step-connector"></div>
             <div className="step-item">
-              <div className="step-number">04</div>
+              <div className="step-number-bg">04</div>
               <h4>Post consistently & convert</h4>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Testimonials */}
-      <section className="testimonials-section">
-        <div className="container">
-          <div className="testimonial-card">
-            <div className="quote-mark">"</div>
+          <div className="testimonial-card-inline">
+            <div className="quote-marks">"</div>
             <blockquote>LaunchPadia helped me stop guessing what to post. I finally have clarity.</blockquote>
-            <div className="author">
-              <div className="author-info">
-                <strong>Founder</strong>
-                <span>Skincare D2C Brand</span>
-              </div>
+            <div className="author-inline">
+              <span className="author-role">Founder</span>
+              <span className="author-brand">Skincare D2C Brand</span>
             </div>
           </div>
         </div>
