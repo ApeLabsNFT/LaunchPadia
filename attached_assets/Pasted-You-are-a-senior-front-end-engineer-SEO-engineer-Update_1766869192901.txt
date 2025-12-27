@@ -1,0 +1,118 @@
+You are a senior front-end engineer + SEO engineer. Update the LaunchPadia marketing site with the following requirements. Follow instructions exactly, do not change anything not requested.
+
+GOAL
+- Keep the layout/design mostly the same.
+- Improve clarity and conversion: “LaunchPadia = AI decision engine for social-first D2C founders” and “Not ChatGPT.”
+- Implement favicon + India-focused technical SEO improvements.
+
+SCOPE
+1) HOMEPAGE REVAMP (CONTENT + STRUCTURE)
+- Use the EXACT homepage HTML below as the base. Preserve class names and overall section order unless a change is explicitly required.
+- Replace copy only where needed to match the strategy: certainty/decision engine, niche focus, not ChatGPT, outcomes > features.
+- Do NOT introduce generic AI/tool language. Avoid “automation platform.” Use “decision engine,” “what’s working,” “weekly direction,” “ready-to-post drafts,” “brand voice,” “conversion.”
+- Keep the 3-dashboard hero visuals and ensure alt text is descriptive and SEO-friendly for India/D2C.
+
+BASE HTML (must remain the structure you output, with only improvements applied):
+[PASTE THE FULL HTML EXACTLY AS PROVIDED IN THIS MESSAGE]
+(IMPORTANT: Output the full revised HTML, not partial snippets.)
+
+CONTENT REQUIREMENTS (apply within the existing sections)
+A) Hero section:
+- Micro-positioning must say: “AI decision engine for Social-first D2C founders”
+- Headline stays: “Know what to post before you post.”
+- Sub-headline must remain conceptually: “Shows what’s already working… turns insights into ready-to-post content… brand voice.”
+- Add a secondary CTA next to Start Trial: “See real examples” that anchors to #features (or add an #examples section if needed without major redesign).
+- Trust line should emphasize outcomes: “post consistently” and “convert attention into sales.”
+
+B) Why Choose (scroll reveal):
+- Keep the reveal effect and structure.
+- Copy must match the strategic narrative: “Most tools help you write. LaunchPadia helps you decide…” and “proven patterns from brands like yours.”
+
+C) Who section:
+- Keep “for you” and “not for you.”
+- Ensure bullets remain practical and India/D2C appropriate.
+- Keep strict “NOT for” language.
+
+D) Problem section:
+- Ensure pain statements are sharp and founder-realistic (decision fatigue, copying competitors, wasted posts).
+- Keep closer line: “Bad content wastes time. Uncertain content kills momentum.”
+
+E) Comparison section:
+- Must clearly differentiate from ChatGPT.
+- Keep the 2-column structure and the final line: “ChatGPT is a general AI… LaunchPadia is a focused decision system…”
+
+F) Features outcomes section:
+- Keep only outcomes/deliverables language.
+- Ensure “Indian languages” is mentioned accurately (only if supported).
+- Keep the “Consistency without mental effort” bar.
+
+G) Process section:
+- Keep 4 steps, sharpen language (insight → impact).
+
+H) Testimonials:
+- Improve testimonial to be specific and credible (avoid vague praise). Add placeholder fields if real proof isn’t available:
+  - Founder name initials
+  - Category (e.g., Skincare D2C)
+  - Outcome metric placeholder (e.g., “saved ~X hours/week” or “posted X times/week”)
+
+I) Pricing:
+- Keep Trial (7 days) and Pro ₹999/month.
+- Ensure CTAs are consistent: “Start Trial” and “Go Pro.”
+- Add a short risk-reversal line under Trial: “No card required” ONLY if true. If not true, do not claim it.
+
+2) FAVICON CHANGE
+- Replace existing favicon with LaunchPadia logo image.
+- Add appropriate <link rel="icon"> tags for:
+  - favicon.ico
+  - 16x16 and 32x32 PNG
+  - apple-touch-icon (180x180)
+  - webmanifest
+- Assume logo assets will be available at:
+  /assets/branding/favicon.ico
+  /assets/branding/favicon-16x16.png
+  /assets/branding/favicon-32x32.png
+  /assets/branding/apple-touch-icon.png
+  /assets/branding/site.webmanifest
+- Update HTML <head> accordingly.
+
+3) TECHNICAL SEO CHANGES (INDIA-FOCUSED)
+Implement the following in <head> and site structure (only if they do not require major redesign):
+A) Metadata
+- Ensure <title> includes primary keyword + brand: “LaunchPadia – AI Decision Engine for D2C Content in India”
+- Meta description should be India-specific and benefit-led (no keyword stuffing).
+- Add canonical tag: https://launchpadia.com/
+- Add robots meta: index,follow,max-image-preview:large
+
+B) Open Graph + Twitter
+- Add OG tags (title, description, url, type=website, image).
+- Add Twitter card tags (summary_large_image).
+- Use placeholder og:image URL: https://launchpadia.com/assets/og/launchpadia-og.png
+
+C) Structured Data (JSON-LD)
+Add JSON-LD blocks for:
+- Organization (name, url, logo, sameAs placeholders)
+- WebSite (name, url, potentialAction SearchAction if site search exists; if not, omit SearchAction)
+- SoftwareApplication (category: “BusinessApplication”, applicationCategory)
+Include “India” as areaServed where valid.
+
+D) Performance/Indexation best practices
+- Ensure fonts are loaded efficiently (preconnect already exists). Add font-display: swap in CSS if applicable; if not in scope, mention it in comments.
+- Add “hreflang” tags ONLY if you actually have language variants; otherwise skip.
+- Ensure all hero images have width/height attributes or CSS prevents CLS; add attributes if possible.
+- Ensure internal anchor links (#features, #process, #pricing) work.
+- Ensure heading hierarchy is correct (one H1 only; H2 per section).
+
+E) India SEO
+- Ensure copy includes India context naturally: “Indian D2C founders,” “WhatsApp,” “Indian languages.”
+- Add a lightweight “FAQs” section (below pricing, above final CTA) with 5 FAQs targeting India D2C queries, without changing layout drastically:
+  1) Is this for Indian D2C brands?
+  2) Does it support WhatsApp-first selling?
+  3) Which Indian languages are supported?
+  4) How is it different from ChatGPT?
+  5) What results should I expect in the first week?
+Use <details><summary> for accessibility.
+
+OUTPUT REQUIREMENTS
+- Return the COMPLETE revised HTML file (including <head> updates) in one block.
+- Add comments where you made significant SEO changes.
+- Do not include explanations outside the code block. Only output the final HTML.

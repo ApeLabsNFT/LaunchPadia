@@ -1,0 +1,22 @@
+{
+  "name": "LaunchPadia",
+  "short_name": "LaunchPadia",
+  "description": "AI Decision Engine for D2C Content in India",
+  "icons": [
+    {
+      "src": "/assets/branding/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/branding/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#8B5CF6",
+  "background_color": "#0A0A0F",
+  "display": "standalone",
+  "start_url": "/",
+  "scope": "/"
+}
