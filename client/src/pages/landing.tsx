@@ -7,19 +7,14 @@ export default function LandingPage() {
   const revealRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Load UnicornStudio background
-    const script = document.createElement('script');
-    script.src = "https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v1.4.29/dist/unicornStudio.umd.js";
-    script.onload = () => {
+    // Initialize UnicornStudio background if not already done
+    // @ts-ignore
+    if (window.UnicornStudio && !window.UnicornStudio.isInitialized) {
       // @ts-ignore
-      if (window.UnicornStudio && !window.UnicornStudio.isInitialized) {
-        // @ts-ignore
-        window.UnicornStudio.init();
-        // @ts-ignore
-        window.UnicornStudio.isInitialized = true;
-      }
-    };
-    document.head.appendChild(script);
+      window.UnicornStudio.init();
+      // @ts-ignore
+      window.UnicornStudio.isInitialized = true;
+    }
 
     // Detect India region
     fetch('https://ipapi.co/json/')
@@ -60,7 +55,7 @@ export default function LandingPage() {
   return (
     <div className="landing-page">
       {/* Background Effect */}
-      <div data-us-project="p7Ff6pfTrb5Gs59C7nLC" className="fixed w-full h-full left-0 top-0 -z-10 opacity-40 pointer-events-none"></div>
+      <div data-us-project="p7Ff6pfTrb5Gs59C7nLC" className="absolute w-full h-full left-0 top-0 -z-10"></div>
 
       {/* Navigation */}
       <nav className="navbar">
