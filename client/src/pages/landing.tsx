@@ -7,14 +7,22 @@ export default function LandingPage() {
   const revealRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Initialize UnicornStudio background if not already done
-    // @ts-ignore
-    if (window.UnicornStudio && !window.UnicornStudio.isInitialized) {
+    // Initialize UnicornStudio background after component mounts
+    // Must reset isInitialized to force re-scan of DOM since script may have loaded before React
+    const initUnicornStudio = () => {
       // @ts-ignore
-      window.UnicornStudio.init();
-      // @ts-ignore
-      window.UnicornStudio.isInitialized = true;
-    }
+      if (window.UnicornStudio) {
+        // @ts-ignore
+        window.UnicornStudio.isInitialized = false;
+        // @ts-ignore
+        window.UnicornStudio.init();
+        // @ts-ignore
+        window.UnicornStudio.isInitialized = true;
+      }
+    };
+
+    // Small delay to ensure DOM is fully rendered
+    const timer = setTimeout(initUnicornStudio, 100);
 
     // Detect India region
     fetch('https://ipapi.co/json/')
@@ -46,6 +54,7 @@ export default function LandingPage() {
     handleScroll();
 
     return () => {
+      clearTimeout(timer);
       window.removeEventListener('scroll', handleScroll);
     };
   }, []);
