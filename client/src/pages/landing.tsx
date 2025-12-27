@@ -67,7 +67,9 @@ export default function LandingPage() {
       {/* Hero Section */}
       <header className="hero-section">
         {/* UnicornStudio Animated Background - Hero */}
-        <div data-us-project="p7Ff6pfTrb5Gs59C7nLC" className="absolute w-full h-full left-0 top-0 -z-10"></div>
+        <div className="aura-background-component top-0 w-full -z-10 absolute h-full">
+          <div data-us-project="yWZ2Tbe094Fsjgy9NRnD" className="absolute w-full h-full left-0 top-0 -z-10"></div>
+        </div>
         
         <div className="hero-bg-glows">
           <div className="glow-orb orb-1"></div>
@@ -334,7 +336,9 @@ export default function LandingPage() {
       {/* Pricing Section */}
       <section id="pricing" className="pricing-section">
         {/* UnicornStudio Animated Background - Pricing */}
-        <div data-us-project="p7Ff6pfTrb5Gs59C7nLC" className="absolute w-full h-full left-0 top-0 -z-10"></div>
+        <div className="aura-background-component top-0 w-full -z-10 absolute h-full">
+          <div data-us-project="yWZ2Tbe094Fsjgy9NRnD" className="absolute w-full h-full left-0 top-0 -z-10"></div>
+        </div>
         <div className="container">
           <div className="pricing-grid">
             <div className="pricing-card">
