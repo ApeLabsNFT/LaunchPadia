@@ -7,22 +7,36 @@ export default function LandingPage() {
   const revealRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Initialize UnicornStudio background after component mounts
-    // Must reset isInitialized to force re-scan of DOM since script may have loaded before React
-    const initUnicornStudio = () => {
+    // Initialize UnicornStudio background with retry until canvas is created
+    let retryCount = 0;
+    const maxRetries = 20;
+    let retryTimer: NodeJS.Timeout;
+    
+    const tryInitUnicornStudio = () => {
       // @ts-ignore
       if (window.UnicornStudio) {
-        // @ts-ignore
-        window.UnicornStudio.isInitialized = false;
-        // @ts-ignore
-        window.UnicornStudio.init();
-        // @ts-ignore
-        window.UnicornStudio.isInitialized = true;
+        // Check if canvas already exists in hero section
+        const heroSection = document.querySelector('.hero-section');
+        const existingCanvas = heroSection?.querySelector('canvas');
+        
+        if (!existingCanvas && retryCount < maxRetries) {
+          // @ts-ignore
+          window.UnicornStudio.isInitialized = false;
+          // @ts-ignore
+          window.UnicornStudio.init();
+          retryCount++;
+          // Check again after a short delay
+          retryTimer = setTimeout(tryInitUnicornStudio, 200);
+        }
+      } else if (retryCount < maxRetries) {
+        // Script not loaded yet, retry
+        retryCount++;
+        retryTimer = setTimeout(tryInitUnicornStudio, 200);
       }
     };
 
-    // Small delay to ensure DOM is fully rendered
-    const timer = setTimeout(initUnicornStudio, 100);
+    // Start initialization after a brief delay for DOM to be ready
+    const initialTimer = setTimeout(tryInitUnicornStudio, 150);
 
     // Detect India region
     fetch('https://ipapi.co/json/')
@@ -54,7 +68,8 @@ export default function LandingPage() {
     handleScroll();
 
     return () => {
-      clearTimeout(timer);
+      clearTimeout(initialTimer);
+      clearTimeout(retryTimer);
       window.removeEventListener('scroll', handleScroll);
     };
   }, []);
