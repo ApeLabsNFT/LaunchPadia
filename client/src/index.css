@@ -475,15 +475,32 @@
   background: transparent;
 }
 
+.landing-page .spline-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.landing-page .spline-container iframe {
+  display: block;
+  border: none;
+  width: 100%;
+  height: 100%;
+}
+
 .landing-page .hero-section .hero-bg-glows,
 .landing-page .hero-section .container {
   position: relative;
-  z-index: 1;
+  z-index: 10;
 }
 
 .landing-page .pricing-section .container {
   position: relative;
-  z-index: 1;
+  z-index: 10;
 }
 
 .landing-page .hero-bg-glows {

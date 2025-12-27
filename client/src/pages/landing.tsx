@@ -66,9 +66,15 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <header className="hero-section">
-        {/* UnicornStudio Animated Background - Hero */}
-        <div className="aura-background-component top-0 w-full -z-10 absolute h-full">
-          <div data-us-project="yWZ2Tbe094Fsjgy9NRnD" className="absolute w-full h-full left-0 top-0 -z-10"></div>
+        {/* Spline Animated Background - Hero */}
+        <div className="spline-container absolute top-0 left-0 w-full h-full">
+          <iframe
+            src="https://my.spline.design/aidatamodelinteraction-mdTL3FktFVHgDvFr5TKtnYDV"
+            frameBorder="0"
+            width="100%"
+            height="100%"
+            id="aura-spline-hero"
+          ></iframe>
         </div>
         
         <div className="hero-bg-glows">
@@ -335,9 +341,15 @@ export default function LandingPage() {
 
       {/* Pricing Section */}
       <section id="pricing" className="pricing-section">
-        {/* UnicornStudio Animated Background - Pricing */}
-        <div className="aura-background-component top-0 w-full -z-10 absolute h-full">
-          <div data-us-project="yWZ2Tbe094Fsjgy9NRnD" className="absolute w-full h-full left-0 top-0 -z-10"></div>
+        {/* Spline Animated Background - Pricing */}
+        <div className="spline-container absolute top-0 left-0 w-full h-full">
+          <iframe
+            src="https://my.spline.design/aidatamodelinteraction-mdTL3FktFVHgDvFr5TKtnYDV"
+            frameBorder="0"
+            width="100%"
+            height="100%"
+            id="aura-spline-pricing"
+          ></iframe>
         </div>
         <div className="container">
           <div className="pricing-grid">
