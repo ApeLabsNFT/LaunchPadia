@@ -54,9 +54,6 @@ export default function LandingPage() {
 
   return (
     <div className="landing-page">
-      {/* Background Effect */}
-      <div data-us-project="p7Ff6pfTrb5Gs59C7nLC" className="absolute w-full h-full left-0 top-0 -z-10"></div>
-
       {/* Navigation */}
       <nav className="navbar">
         <div className="container nav-container">
@@ -78,6 +75,9 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <header className="hero-section">
+        {/* Animated Background - Hero Only */}
+        <div data-us-project="p7Ff6pfTrb5Gs59C7nLC" className="absolute w-full h-full left-0 top-0 -z-10"></div>
+        
         <div className="hero-bg-glows">
           <div className="glow-orb orb-1"></div>
           <div className="glow-orb orb-2"></div>
