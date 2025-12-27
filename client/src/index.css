@@ -1441,4 +1441,12 @@
     z-index: 2;
     background: var(--bg-dark);
   }
+
+  .landing-page .pricing-section .spline-container {
+    display: none;
+  }
+
+  .landing-page .pricing-section {
+    background: var(--bg-dark);
+  }
 }
