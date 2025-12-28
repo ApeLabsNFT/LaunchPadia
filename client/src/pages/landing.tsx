@@ -97,6 +97,7 @@ export default function LandingPage() {
               <Link href="/signup" className="btn btn-primary btn-glow">Start 7-day Pro Trial</Link>
             </div>
             <p className="trust-line">Used by D2C founders to post consistently and convert attention into sales</p>
+            <p className="existing-customer-link">Already a customer? <Link href="/login">Log in to your dashboard →</Link></p>
           </div>
 
           {/* Dashboard Fan Layout */}
@@ -394,6 +395,12 @@ export default function LandingPage() {
         <div className="container">
           <div className="footer-content">
             <div className="footer-logo">LaunchPadia.</div>
+            <div className="footer-links">
+              <a href="#features">Features</a>
+              <a href="#pricing">Pricing</a>
+              <Link href="/login">Login</Link>
+              <Link href="/signup">Sign Up</Link>
+            </div>
             <div className="copyright">© 2025 LaunchPadia. All rights reserved.</div>
           </div>
         </div>

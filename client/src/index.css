@@ -1324,6 +1324,40 @@
   font-size: 0.85rem;
 }
 
+.landing-page .footer-links {
+  display: flex;
+  gap: 24px;
+}
+
+.landing-page .footer-links a {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.landing-page .footer-links a:hover {
+  color: var(--text-primary);
+}
+
+.landing-page .existing-customer-link {
+  margin-top: 16px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.landing-page .existing-customer-link a {
+  color: var(--accent-blue);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.landing-page .existing-customer-link a:hover {
+  color: #60a5fa;
+  text-decoration: underline;
+}
+
 /* Mobile Responsive */
 @media (max-width: 768px) {
   .landing-page .nav-links {
@@ -1448,5 +1482,17 @@
 
   .landing-page .pricing-section {
     background: var(--bg-dark);
+  }
+
+  .landing-page .footer-content {
+    flex-direction: column;
+    gap: 20px;
+    text-align: center;
+  }
+
+  .landing-page .footer-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
   }
 }
